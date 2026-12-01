@@ -1,6 +1,6 @@
 # Montero, "El Machismo Prima"
 
-**Pirate boss.**  Leader of the Flaming Skulls.  Built in COMP/CON on 2026-11-21.  **Being trimmed:** Nathan is cutting her down and will re-export.  She is an optional boss, only for when the party forces the fight.
+**Pirate boss.**  Leader of the Flaming Skulls.  Built in COMP/CON on 2026-11-21.  She is an optional boss, only for when the party forces the fight.
 
 | | |
 | --- | --- |
@@ -34,6 +34,8 @@ Names only.  Rules text is in the book and in COMP/CON.
 | Ultra picks | Slivershielding, Argus Armor, Devastator |
 
 ## Build check (for Nathan)
+
+**Deferred.**  Nathan is keeping the bosses as they are for now.  These notes are for a later pass and don't block anything.
 
 - **Optional systems:** she has 8, five from the Seeder list and three from the Pirate list.  The core book suggests 0 to 2 from the class, and Advanced Kit on an Ultra adds 1 to 2 more, so 4 at most.
 - **Resilient and Slivershielding:** Slivershielding replaces Resilient, but both are on her sheet.  Her HP doesn't include Resilient's +5, so only the label needs to come off.
