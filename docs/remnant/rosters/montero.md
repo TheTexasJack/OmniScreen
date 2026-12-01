@@ -1,6 +1,6 @@
 # Montero, "El Machismo Prima"
 
-**Pirate boss.**  Leader of the Flaming Skulls.  Built in COMP/CON on 2026-11-21.
+**Pirate boss.**  Leader of the Flaming Skulls.  Built in COMP/CON on 2026-11-21.  **Being trimmed:** Nathan is cutting her down and will re-export.  She is an optional boss, only for when the party forces the fight.
 
 | | |
 | --- | --- |
@@ -26,7 +26,7 @@ Names only.  Rules text is in the book and in COMP/CON.
 
 | Source | Features |
 | --- | --- |
-| Seeder base | Lay Mines |
+| Seeder base | Lay Mines (Grav-Grenade Launcher missing, see below) |
 | Seeder optional | Hopping Mines, Tripwires, Speed Deployer, Grav Spike, Det Spike |
 | Pirate template | Deadly |
 | Pirate optional | Splinter Rounds, Slaver Signal, Prying Claws |
@@ -37,6 +37,7 @@ Names only.  Rules text is in the book and in COMP/CON.
 
 - **Optional systems:** she has 8, five from the Seeder list and three from the Pirate list.  The core book suggests 0 to 2 from the class, and Advanced Kit on an Ultra adds 1 to 2 more, so 4 at most.
 - **Resilient and Slivershielding:** Slivershielding replaces Resilient, but both are on her sheet.  Her HP doesn't include Resilient's +5, so only the label needs to come off.
+- **Missing Grav-Grenade Launcher.**  It is one of the Seeder's two base systems, and it isn't on her sheet.
 - **Ultra picks:** three, which is inside the 1 to 3 limit.
 - **Deadly twice:** she gets it from both the Pirate and the Ultra template.  On a crit, that's +2d6 plus Splinter Rounds' +3.
 - Permanent Invisible, 6 Armor, Legendary, and two turns a round against an LL2 lance is a lot.  That may be the point for a boss, so it's Nathan's call.
