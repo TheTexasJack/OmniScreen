@@ -56,6 +56,11 @@
       if (u.cond.indexOf('LOCK ON') === -1) u.cond.push('LOCK ON');
     },
 
+    // Lock On is consumed by an attack.  Clearing it drops only the condition: the reveal and snapshot stay.
+    clearLock: function (u) {
+      u.cond = u.cond.filter(function (c) { return c !== 'LOCK ON'; });
+    },
+
     // Is this field on the TV for this enemy?  An override wins, then LIVE, then the reveal level.
     visible: function (u, f) {
       var o = u.ov && u.ov[f.k];

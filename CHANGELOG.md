@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.4.1 (2026-12-01)
+
+- Combat control: the LOCK ON button is now a toggle.  Once an enemy is locked, it reads CONSUME LOCK ON, and one tap removes the condition.  The reveal level and the AS OF snapshot stay.
+
 ## v0.4.0 (2026-12-01)
 
 - Combat HUD.  Round banner with ACTED tallies (no initiative), four Lancer cards (HP and heat bars, structure and stress pips, conditions, MITOSIS tag), enemy cards, and a clocks strip.  The chatter column stays on the right with SYS lines hidden unless the GM shows them.

@@ -117,7 +117,11 @@
     var lvBtns = [], lock, live, dead, hide, intel, stamp;
     if (u.side === 'enemy') {
       var rv = el('div', 'row wrap');
-      lock = btn('LOCK ON', 'sm primary', function () { K.lockOn(unit(uid), S().round); api.commit(); });
+      lock = btn('LOCK ON', 'sm primary', function () {
+        var x = unit(uid);
+        if (x.cond.indexOf('LOCK ON') !== -1) K.clearLock(x); else K.lockOn(x, S().round);
+        api.commit();
+      });
       rv.appendChild(lock);
       C.combat.levels.forEach(function (name, i) {
         var b = btn(name, 'sm', function () {
@@ -161,6 +165,9 @@
       if (x.side === 'enemy') {
         if (document.activeElement !== name) name.value = x.label;
         lvBtns.forEach(function (b, i) { b.classList.toggle('on', x.reveal === i); });
+        var locked = x.cond.indexOf('LOCK ON') !== -1;
+        lock.textContent = locked ? 'CONSUME LOCK ON' : 'LOCK ON';
+        lock.classList.toggle('on', locked);
         live.classList.toggle('on', x.live);
         live.textContent = L.live + (x.live ? ': ON' : ': OFF' + (x.snap ? ' (' + L.asOf + x.snap.round + ')' : ''));
         dead.classList.toggle('on', x.destroyed);
