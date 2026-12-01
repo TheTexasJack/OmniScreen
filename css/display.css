@@ -33,31 +33,13 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 /* ---------- Idle ---------- */
 .idle-main{position:absolute;left:0;right:0;top:96px;bottom:200px;display:grid;grid-template-columns:860px 1fr}
 .idle-rock{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:2px solid var(--line)}
-.rock{width:var(--rock-size,420px);height:auto;overflow:visible;animation:bob var(--bob-s,4.2s) ease-in-out infinite}
+.rock{width:var(--rock-size,420px);height:auto;animation:bob var(--bob-s,4.2s) ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(calc(var(--bob-px,18px) * -1))}50%{transform:translateY(var(--bob-px,18px))}}
-.rock .ink{stroke:var(--line-hi);stroke-width:4;stroke-linecap:round;fill:none}
-.rock .ink.thin{stroke-width:2.5}
-.rock .fill-ink{fill:var(--line-hi)}
-.rock .hole{fill:var(--bg);stroke:var(--line-hi);stroke-width:3.5}
-.rock .body{fill:#0f2a14;stroke:var(--line-hi);stroke-width:4.5;stroke-linejoin:round}
-.rock .top{fill:#1a4421;stroke:var(--line-hi);stroke-width:2.5;stroke-linejoin:round}
-.rock .side{fill:#08170b;stroke:var(--line-hi);stroke-width:2.5;stroke-linejoin:round}
-.rock .visor{fill:#000;stroke:var(--line-hi);stroke-width:4}
-.rock .thrust{fill:var(--accent);opacity:.85;animation:thrust .22s steps(2) infinite}
-@keyframes thrust{50%{opacity:.35}}
-.rock .flame{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round}
-.rock .skull{fill:none;stroke:var(--text);stroke-width:2}
-.rock .skull-eye{fill:var(--text)}
-.rock .eyes{animation:blink 6s infinite;transform-origin:117px 100px}
-@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-.rock .blink-tip{animation:tip 1.4s steps(1) infinite}
-@keyframes tip{50%{fill:var(--accent)}}
-.rock .dish{animation:dish 7s ease-in-out infinite;transform-origin:36px 44px}
-@keyframes dish{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}
-.rock-name{margin-top:54px;font-size:56px;letter-spacing:.3em;color:var(--line-hi)}
-.rock-line{margin-top:14px;font-size:28px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
-.rock-line .sep{color:var(--line)}
-#rockLine{color:var(--text)}
+.rock-name{margin-top:28px;font-size:56px;letter-spacing:.3em;color:var(--line-hi)}
+.rock{filter:drop-shadow(0 0 24px rgba(102,224,122,.18))}
+.rock-status,.rock-line{max-width:780px;padding:0 24px;text-align:center;text-transform:uppercase}
+.rock-status{margin-top:14px;font-size:28px;letter-spacing:.2em;color:var(--dim)}
+.rock-line{margin-top:10px;min-height:1.3em;font-size:30px;letter-spacing:.12em;color:var(--text)}
 
 .idle-locks{padding:44px 64px;display:flex;flex-direction:column}
 .panel-title{font-size:30px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;padding-bottom:18px;border-bottom:2px solid var(--line)}

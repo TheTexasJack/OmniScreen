@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.1.0';
+  OMS.VERSION = '0.1.1';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -18,7 +18,7 @@
 
     // Idle screen
     idle: {
-      rockSize: 420,         // px, R.O.C.K. placeholder width on the stage
+      rockSize: 400,         // px, R.O.C.K. token width on the stage
       rockBobPx: 18,         // how far he floats up and down
       rockBobSeconds: 4.2,   // one float cycle
       rockLineSeconds: 8,    // how long each R.O.C.K. status line stays up

@@ -2,6 +2,11 @@
 
 Newest at the top.
 
+## v0.1.1 (2026-12-01)
+
+- Idle screen: R.O.C.K. is now Nathan's pirate-tagged token, recolored green (`assets/rock-token-green.png`).  The original is kept at `assets/rock-pirate-tagged.png`.
+- R.O.C.K.'s status and activity lines sit on their own centered rows, so long lines no longer run to the left edge.
+
 ## v0.1.0 (2026-12-01)
 
 - First app code.  D-008 records the stack: plain static pages, no build, no server.
