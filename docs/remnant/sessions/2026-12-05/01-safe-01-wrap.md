@@ -25,6 +25,8 @@ Four Tier 2 pirates from the pool started this fight.  **Fill in:** current HP a
 
 **Table ruling on Invisible (Nathan, 1 December).**  Invisible is only the mechanic: every attack against the Invisible mech has a chance to miss.  An Invisible mech stays on the map where everyone can see it.  The only things the players can't see are the mines.
 
+**The fair answer to the mines: R.O.C.K.**  The Goat or Alpha (whoever has it out) can throw R.O.C.K. into a hex they suspect, like any thrown object.  If there's a mine there, it goes off on the rock, and the rock doesn't care.  It has no HP, so nothing happens to it.  Tell the table plainly whether a mine went off.  Four unseen mines and one rock that wants to be a rock is a good puzzle, and it gives those two players a spotlight.  See [PARTY.md](../../PARTY.md).
+
 **TV:** don't show mine positions.  A counter reading MINES: 4 UNSEEN keeps the threat on the wall without giving anything away.
 
 ### Pacing this fight

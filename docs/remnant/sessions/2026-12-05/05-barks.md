@@ -73,6 +73,8 @@ Number them upward from about 2280 through the session, so the players can see t
 | REM | "Amber lamp.  Manual.  Thank you." |
 | REM | "There are four mines on this spine.  I can't tell you where.  I am sorry.  I can tell you there are four." |
 | RHANT | "Stop hiding behind that Mirage and fight me!" |
+| REM | "That object is an NHP.  It believes it is a rock.  I have decided not to argue with it." |
+| RHANT | "Throw the rock!  THROW THE ROCK!" |
 | `[STATIC]` | A low hum that rises in pitch as the T-handle moves, like something leaning in to listen. |
 
 ## ISOLATION ARMED
