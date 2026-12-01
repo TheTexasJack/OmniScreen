@@ -27,6 +27,16 @@ Four Tier 2 pirates from the pool started this fight.  **Fill in:** current HP a
 
 **The fair answer to the mines: R.O.C.K.**  The Goat or Alpha (whoever has it out) can throw R.O.C.K. into a hex they suspect, like any thrown object.  If there's a mine there, it goes off on the rock, and the rock doesn't care.  It has no HP, so nothing happens to it.  Tell the table plainly whether a mine went off.  Four unseen mines and one rock that wants to be a rock is a good puzzle, and it gives those two players a spotlight.  See [PARTY.md](../../PARTY.md).
 
+### R.O.C.K. nudges (GM, use sparingly)
+
+R.O.C.K. floats around on its own and bumps into things, so the GM can use it to push a stuck moment forward.  Once a session at most.  Only when the players are truly stuck or refusing, never to take a choice away from them.
+
+| Where | The nudge |
+| --- | --- |
+| SAFE-01 | R.O.C.K. drifts off over the deck and stops dead over one hex.  It doesn't move.  A mine is under it.  Same as the OMNISLATE idler, where he clears mines with his face. |
+| E-17 | If the players hang back in the debris, R.O.C.K. floats out into the lane toward the enclosure door, in no hurry.  The Rainmaker shells it and nothing happens to it.  The players now know where the Rainmaker is firing from. |
+| SC-1 (next session) | If nobody will open the key locker or select STAGED DISCONNECT, R.O.C.K. bumps into it.  The locker clicks open, or the console takes the input.  REMNANT's screen: `THANK YOU`.  Never let it press EMERGENCY DUMP.  That one stays a player choice. |
+
 **TV:** don't show mine positions.  A counter reading MINES: 4 UNSEEN keeps the threat on the wall without giving anything away.
 
 ### Pacing this fight

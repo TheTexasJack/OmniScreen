@@ -40,7 +40,8 @@ Listed as exotic gear for both **The Goat** and **Alpha** (Drake).  Only one of 
 
 - **What it is.**  An NHP in a casket that was told it is a rock.  So it wants to be a rock.
 - **Rules at the table (Nathan, 1 December).**  No HP.  It can't be destroyed.  It doesn't follow commands.  It can be thrown like any other object under the normal Lancer rules, which makes it a way to set off motion triggers and mines.
-- **To confirm:** Nathan's note says both "they can control it" and "it doesn't follow commands."  Read here as: the pilot can carry and throw it, and it won't take orders.
+- **Confirmed (1 December):** the pilots can carry and throw R.O.C.K., and it won't take orders.  It also floats around on its own, bumps into things, and can move them.  Sometimes it just flies off.
+- **GM tool.**  Since R.O.C.K. does what it likes, the GM can have it bump a button or set something off when the story needs it and the players won't do it themselves.  Use it rarely, or the players stop feeling like their choices matter.
 
 OMNISLATE has an R.O.C.K. idle screen in its Generic content, if OMNISCREEN ever wants one.
 
