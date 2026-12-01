@@ -48,6 +48,6 @@ The title is the heading.  "Known details" is what the pilots know going in, wri
 These are story calls I didn't want to guess at.  Each file marks where the answer goes.
 
 1. ~~What is on the board at SAFE-01 right now?~~  Answered 1 December: Mirage, Assault, and Seeder Type 2 still up (Invisible, four mines), Seeder Type 1 destroyed.  Still open: current HP, the round, and whether the fight has an objective.
-2. ~~The SC-1 command keys.~~  Answered 1 December: the keys are found in the SC-1 room.  Written up as a key locker in the [SC-1 draft](04-sc1-draft.md).  New small question there: was the earlier work order REMNANT demanded from the pirate EP-7, or something else?
+2. ~~The SC-1 command keys.~~  Answered 1 December: the keys are found in the SC-1 room.  Written up as a key locker in the [SC-1 draft](04-sc1-draft.md).  New small question there: were REMNANT's work orders (the one he demanded from the pirate, and the five or six each player dismissed) EP-7, or something else?  If they were EP-7, the players have been ignoring the exact procedure they are now following, and REMNANT has been asking to be separated all along.  That's a big reveal, so it's your call.
 3. **The Kraven lieutenant.**  Name, callsign, and look for the one Kraven token in the SC-1 draft.  I listed the build as a COMP/CON request.
 4. **Rest between fights.**  The guide says to allow a rest if two fights land in one session.  I wrote E-17 assuming the party gets a short breather after SAFE-01.  If you'd rather they go in hurt, use the "soft" dial on E-17.
