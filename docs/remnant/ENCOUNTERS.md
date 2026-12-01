@@ -22,6 +22,8 @@ The players are working through the EP-7 handout step by step.
 
 **The way there.**  Going from D-01 back through P-02 to P-04 passes two corridor gates: B-08 on P-02 (before the Engineering Line) and E-17 on P-04 (right before the Safety Enclosure).  Those are the likely corridor fights between Stage 1 and Stage 2.
 
+**Session prep for 5 December** is in [sessions/2026-12-05/](sessions/2026-12-05/README.md): the SAFE-01 wrap, a corridor fight at E-17, the stop at the SC-1 door, and a draft of the SC-1 fight for the session after.
+
 **Proposed for SC-1:** the multi-room compound map (03), run as a defend-the-console fight.  In the guide, this is also where Hell's Kraven hold the Gauntlet.  Not decided yet.
 
 ## Key areas

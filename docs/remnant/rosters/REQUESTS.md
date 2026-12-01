@@ -16,6 +16,12 @@ NPCs the campaign guide calls for that aren't in the pool yet.  Nathan builds th
 
 The pool's Pirate Mirage can't stand in for the Kraven one, because the Kraven Mirage takes the Marine template.
 
+**Kraven lieutenant (SC-1 draft).**  One allied token who turns when the trust clock fills.  See [the SC-1 draft](../sessions/2026-12-05/04-sc1-draft.md).  Name and callsign to come from Nathan.
+
+| NPC | Tier | Template | Role | Suggested optionals | For |
+| --- | --- | --- | --- | --- | --- |
+| Berserker, Kraven lieutenant | 2 | Elite | Fights beside the Lancers against the pirates, then against the Lancers | Harpoon Cannon | All party sizes |
+
 ## Pirates (Salvage, EXIT-09)
 
 Assault is already in the pool.  Still needed:
