@@ -1,0 +1,30 @@
+# OMNISCREEN
+
+*The big wall display over the gaming table at The Stoned Gnome.*
+
+OMNISCREEN is a new display built for the large TV mounted above the gaming table.  The table itself carries its own screens for Roll20-style maps.  The wall TV is the shared view that everyone at the table looks up at.
+
+Today that TV runs OMNISLATE.  OMNISLATE works, but it was designed as a tablet: tabs, scrolling, a mouse and keyboard on the table to drive it.  A wall screen is a different job.  Nobody scrolls it, nobody reads small text across a table, and the GM drives it from somewhere else.  OMNISCREEN is the answer built for that job.
+
+## Status
+
+Planning.  No tech stack is chosen and there is no app code yet.  Direction is being worked out in `docs/DIRECTION.md`, and settled calls go in `docs/DECISIONS.md`.
+
+## The setup at the table
+
+| Piece | What it is | What shows there |
+| --- | --- | --- |
+| Wall TV | Large Philips TV above the GM's seat | OMNISCREEN (OMNISLATE today) |
+| Table screens | Two monitors set into the center of the table | Roll20-style battle maps |
+| GM station | Laptop at the GM's elbow | Controls, prep, the map tool |
+
+## OMNISCREEN and OMNISLATE
+
+| | OMNISLATE | OMNISCREEN |
+| --- | --- | --- |
+| Form | Tablet in a player's hands | Fixed full-screen wall display |
+| Interaction | Touch, tabs, scrolling | None at the screen.  Driven by the GM |
+| Reading distance | Arm's length | Across a table |
+| Repo | [TheTexasJack/omnislate](https://github.com/TheTexasJack/omnislate) | This one |
+
+The two are sister projects.  OMNISCREEN may borrow from OMNISLATE (see `docs/DIRECTION.md`), but it is its own repo with its own direction.

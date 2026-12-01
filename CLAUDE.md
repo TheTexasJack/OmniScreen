@@ -1,0 +1,35 @@
+# CLAUDE.md
+
+Notes for Claude Code (and any assistant) working in this repo.
+
+## What this is
+
+OMNISCREEN is a full-screen display for the wall TV above the gaming table at The Stoned Gnome.  Read `README.md` first, then `docs/DIRECTION.md` and `docs/DECISIONS.md`.
+
+## Where things stand
+
+- Planning stage.  **Do not pick a tech stack or write app code** until `docs/DECISIONS.md` records that choice.
+- The sister project is [TheTexasJack/omnislate](https://github.com/TheTexasJack/omnislate).  Read it for conventions before proposing new ones.  Do not edit it from work in this repo.
+
+## The owner
+
+Nathan (GitHub `TheTexasJack`) runs Lancer and plays Shadowrun at The Stoned Gnome.  He calls the assistant Claudia.
+
+## Writing rules for prose (docs, READMEs, player-facing text)
+
+- No em dashes.  Use a colon, a comma, or a new sentence.
+- Two spaces after a period.
+- No contrastive negation ("Not X, it's Y").
+- Plain English.  Other GMs read these docs, and some are not developers.
+
+## Conventions carried over from OMNISLATE
+
+- Version the engine and keep a backlog with IDs (OMNISLATE uses `OMNI-###` in `ENHANCEMENTS.md`).  OMNISCREEN will use `SCRN-###` once a backlog exists.
+- Never hand-edit build output.  Change the source and rebuild.
+- Player-facing screens are checked by screenshot against the previous build.
+- Linux Mint 22.3 is the home platform.  Windows GMs reach things over the network instead of installing tools.
+
+## Safety
+
+- This repo is **public**.  Never commit passwords, Tailscale invite links or auth keys, or anything from `/etc/omnislate/`.
+- Changes to the unstableNHP server are Nathan's call.  Propose them, do not run them.
