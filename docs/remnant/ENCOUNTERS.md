@@ -53,8 +53,8 @@ Nathan's existing maps are in `reference/remnant/maps/`.  This matching is a pro
 | --- | --- |
 | 01 hangar bay, intact, and 02 the same bay breached | A before and after pair.  ACCESS-02 if the damaged seal fails during the fight, or EXIT-09 if the pirates blow the airlock.  Swapping 01 for 02 is a moment the TV can take over the screen for. |
 | 03 multi-room compound | JCT-14 or CTRL-02.  The rooms give CTRL-02 a clear enclosure to hold. |
-| 04 reactor room, two holograms | RES-01 before Lock 3.  The two holograms read as REM and RHANT. |
-| 05 the same room, giant figure | The phase change in RES-01.  To decide: whether the giant figure is REMNANT (REM and RHANT fused) or the hitchhiker's Body.  The guide treats them as separate beings, and only the hitchhiker is the final fight. |
+| 04 reactor room, two holograms | RES-01 before Lock 3.  The two holograms are REM and RHANT. |
+| 05 the same room, giant figure | The Seam phase change in RES-01: the hitchhiker's Body emerging.  The figures were first drawn as REMNANT, REM, and RHANT, before those were defined, and Nathan says they can change.  The hitchhiker has no look of its own yet, so this one becomes it: a stretched, wrong copy of the REM and RHANT projections that it has been feeding on. |
 | 06 Deimos service corridor | The shared corridor template for all nine corridor battles. |
 
 Still with no map: SAFE-01.  It may already have a printed map at the table.
