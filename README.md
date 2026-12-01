@@ -28,3 +28,9 @@ Planning.  No tech stack is chosen and there is no app code yet.  Direction is b
 | Repo | [TheTexasJack/omnislate](https://github.com/TheTexasJack/omnislate) | This one |
 
 The two are sister projects.  OMNISCREEN may borrow from OMNISLATE (see `docs/DIRECTION.md`), but it is its own repo with its own direction.
+
+## Lancer
+
+OMNISCREEN is not an official Lancer product; it is a third party work, and is not affiliated with Massif Press.  OMNISCREEN is published via the Lancer Third Party License.
+
+Lancer is copyright Massif Press.  Thanks to Massif Press for the Lancer setting and system.  See `docs/LICENSE-LANCER-TPL.md`.

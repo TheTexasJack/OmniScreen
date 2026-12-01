@@ -40,3 +40,13 @@ Nathan (GitHub `TheTexasJack`) runs Lancer and plays Shadowrun at The Stoned Gno
 
 - This repo is **public**.  Never commit passwords, Tailscale invite links or auth keys, or anything from `/etc/omnislate/`.
 - Changes to the unstableNHP server are Nathan's call.  Propose them, do not run them.
+- GM secrets are fine here.  Public access is intentional.
+
+## Lancer Third Party License
+
+OMNISCREEN follows the Lancer Third Party License (`docs/LICENSE-LANCER-TPL.md`).
+
+- Lancer mechanics, names, locations, characters, factions, and equipment are fine.
+- Never commit Massif Press art or text, including scans or screenshots of book pages.  Cite book and page instead.
+- No official Lancer or Massif Press logos.  The only allowed mark is the "powered by lancer" third party asset.
+- Keep the acknowledgement and "Lancer is copyright Massif Press" in `README.md`.
