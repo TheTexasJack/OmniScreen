@@ -29,7 +29,7 @@ The whole table state is one small object (`OMS.sync.defaultState()` in `js/sync
 
 ## Combat reveal levels
 
-Grounded in the Lancer core book (checked 1 December 2026): class and template are always public (GM chapter, NPCs and Information).  Spotter rank 2 (Panopticon) gives armor, speed, evasion, E-defense, mech skills, and current HP on Lock On.  A Scan for stats gives everything plus weapons and systems.  Scan results are a snapshot, so the HUD stamps them AS OF R#.  Live sources (Tracking Bug, Lotus Projector) map to the LIVE toggle.  `content.enemyFields` lists which level shows each field.
+Grounded in the Lancer core book (checked 1 December 2026): class and template are always public (GM chapter, NPCs and Information).  Spotter rank 2 (Panopticon) gives armor, speed, evasion, E-defense, mech skills, and current HP on Lock On.  Only a pilot with that talent reveals anything, so LOCK ON and PANOPTICON are separate buttons, and the PANOPTICON ON LOCK ON checkbox makes LOCK ON do both.  A Scan for stats gives everything plus weapons and systems.  Scan results are a snapshot, so the HUD stamps them AS OF R#.  Live sources (Tracking Bug, Lotus Projector) map to the LIVE toggle.  `content.enemyFields` lists which level shows each field.
 
 ## TV preview
 

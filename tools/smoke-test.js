@@ -83,8 +83,13 @@ try {
     check(cb.units.filter((u) => u.side === 'enemy').length === enc.enemies.length, `encounter ${enc.id} loads its enemies`);
     const u = cb.units.find((x) => x.side === 'enemy' && !x.destroyed);
     for (const f of C.enemyFields) OMS.combat.value(u, f);
-    OMS.combat.lockOn(u, 3);
-    check(u.reveal >= 1 && u.snap.round === 3 && u.cond.includes('LOCK ON'), `LOCK ON works in ${enc.id}`);
+    const before = u.reveal;
+    OMS.combat.lockOn(u);
+    check(u.reveal === before && u.cond.includes('LOCK ON'), `LOCK ON adds only the condition in ${enc.id}`);
+    OMS.combat.panopticon(u, 3);
+    check(u.reveal >= 1 && u.snap.round === 3, `PANOPTICON reveals and stamps in ${enc.id}`);
+    OMS.combat.clearLock(u);
+    check(!u.cond.includes('LOCK ON') && u.reveal >= 1, `CONSUME LOCK ON keeps the reveal in ${enc.id}`);
   }
 } catch (e) { check(false, `combat helpers failed: ${e.message}`); }
 

@@ -119,10 +119,12 @@
       var rv = el('div', 'row wrap');
       lock = btn('LOCK ON', 'sm primary', function () {
         var x = unit(uid);
-        if (x.cond.indexOf('LOCK ON') !== -1) K.clearLock(x); else K.lockOn(x, S().round);
+        if (x.cond.indexOf('LOCK ON') !== -1) K.clearLock(x);
+        else { K.lockOn(x); if (S().combat.panoOnLock) K.panopticon(x, S().round); }
         api.commit();
       });
       rv.appendChild(lock);
+      rv.appendChild(btn('PANOPTICON', 'sm', function () { K.panopticon(unit(uid), S().round); api.commit(); }));
       C.combat.levels.forEach(function (name, i) {
         var b = btn(name, 'sm', function () {
           var x = unit(uid);
@@ -199,6 +201,7 @@
       });
       $('cbRoundDown').addEventListener('click', function () { var s = S(); s.round = Math.max(1, s.round - 1); api.commit(); });
       $('cbSys').addEventListener('click', function () { var cb = S().combat; cb.showSys = !cb.showSys; api.commit(); });
+      $('cbPano').addEventListener('change', function () { S().combat.panoOnLock = $('cbPano').checked; api.commit(); });
 
       Object.keys(R.enemies).forEach(function (k) {
         var o = el('option', null, R.enemies[k].cls + ' // ' + R.enemies[k].template + (k === 'mitosis' ? ' (MITOSIS)' : k === 'seeder1' ? ' (TYPE 1)' : k === 'seeder2' ? ' (TYPE 2)' : ''));
@@ -239,6 +242,7 @@
       $('cbRoundOut').textContent = s.round;
       $('cbSys').textContent = 'SYS ON HUD: ' + (cb.showSys ? 'SHOWN' : 'HIDDEN');
       $('cbSys').classList.toggle('on', cb.showSys);
+      $('cbPano').checked = !!cb.panoOnLock;
       C.clocks.forEach(function (def) {
         document.querySelector('[data-clock="' + def.id + '"]').classList.toggle('on', !!cb.show[def.id]);
         var o = document.querySelector('[data-clock-out="' + def.id + '"]');

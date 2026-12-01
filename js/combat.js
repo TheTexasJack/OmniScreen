@@ -24,7 +24,7 @@
   OMS.combat = {
     defaultCombat: function () {
       return { encounterId: null, units: R.party.map(partyUnit), nextId: 1,
-        showSys: false, show: { locks: true, mines: false, e17door: false, kraven: false } };
+        showSys: false, panoOnLock: false, show: { locks: true, mines: false, e17door: false, kraven: false } };
     },
 
     // Swap in an encounter's enemies.  The Lancers keep their current numbers.
@@ -49,11 +49,15 @@
     // Take a snapshot of the numbers that change in play, stamped with the round.
     stamp: function (u, round) { u.snap = { hp: u.hp, heat: u.heat, structure: u.structure, round: round }; },
 
-    // One tap for the Goat's Spotter 2: at least LOCKED, fresh snapshot, and the LOCK ON condition.
-    lockOn: function (u, round) {
+    // The Lock On condition only.  Any pilot can do this.
+    lockOn: function (u) {
+      if (u.cond.indexOf('LOCK ON') === -1) u.cond.push('LOCK ON');
+    },
+
+    // Spotter rank 2 (Panopticon): at least LOCKED, with a fresh snapshot of the numbers.
+    panopticon: function (u, round) {
       if (u.reveal < 1) u.reveal = 1;
       this.stamp(u, round);
-      if (u.cond.indexOf('LOCK ON') === -1) u.cond.push('LOCK ON');
     },
 
     // Lock On is consumed by an attack.  Clearing it drops only the condition: the reveal and snapshot stay.

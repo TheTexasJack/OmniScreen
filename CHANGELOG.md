@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.4.2 (2026-12-01)
+
+- Combat control: LOCK ON now adds only the Lock On condition, since only a Spotter 2 pilot reveals anything.  A new PANOPTICON button on each enemy raises it to LOCKED and stamps the numbers.  The PANOPTICON ON LOCK ON checkbox makes LOCK ON do both, for when the Goat is the one locking.
+
 ## v0.4.1 (2026-12-01)
 
 - Combat control: the LOCK ON button is now a toggle.  Once an enemy is locked, it reads CONSUME LOCK ON, and one tap removes the condition.  The reveal level and the AS OF snapshot stay.
