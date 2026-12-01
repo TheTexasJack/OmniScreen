@@ -4,7 +4,7 @@
   var OMS = window.OMS, CFG = OMS.CONFIG, C = OMS.CONTENT;
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('stage');
-  var BUILT = { idle: true };   // screens that exist so far
+  var BUILT = { idle: true, brief: true };   // screens that exist so far
   // ?preview=1 is the small copy on the control page: silent, no hello, no full screen.
   var PREVIEW = /[?&]preview=1/.test(location.search);
   if (PREVIEW) document.documentElement.classList.add('preview');
@@ -45,10 +45,16 @@
   $('rockName').textContent = C.rock.name;
   $('rockStatus').textContent = C.rock.status;
   $('locksTitle').textContent = C.locksTitle;
+  // Shared top bar on the other screens
+  function fillAll(sel, text) { var l = document.querySelectorAll(sel); for (var i = 0; i < l.length; i++) l[i].textContent = text; }
+  fillAll('.js-title', C.title);
+  fillAll('.js-campaign', C.campaign);
 
   function tickClock() {
     var d = new Date();
-    $('idleClock').textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    var t = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    $('idleClock').textContent = t;
+    fillAll('.js-clock', t);
   }
   tickClock();
   setInterval(tickClock, CFG.idle.clockTickMs);
@@ -213,6 +219,36 @@
   ['click', 'keydown', 'dblclick'].forEach(function (ev) { document.addEventListener(ev, unlockAudio); });
   OMS.sync.on('audio?', reportAudio);
 
+  // ---------- Mission brief ----------
+  $('briefKicker').textContent = C.briefKicker;
+  $('lblObjective').textContent = C.briefLabels.objective;
+  $('lblDetails').textContent = C.briefLabels.details;
+  $('lblSuccess').textContent = C.briefLabels.success;
+  $('lblFailure').textContent = C.briefLabels.failure;
+  rs.setProperty('--step', CFG.brief.revealStepMs + 'ms');
+  var reveals = document.querySelectorAll('#brief .r');
+  for (var ri = 0; ri < reveals.length; ri++) reveals[ri].style.setProperty('--i', String(ri));
+  var shownBrief = null;   // "screen:briefId" last revealed, so the reveal only replays on a real change
+
+  function drawBrief(s) {
+    var B = byId(C.briefs, s.briefId) || C.briefs[0];
+    $('briefTag').textContent = B.tag;
+    $('briefTitle').textContent = B.title;
+    $('briefLoc').textContent = B.location;
+    $('briefObjective').textContent = B.objective;
+    $('briefDetails').textContent = B.details;
+    $('briefSuccess').textContent = B.success;
+    $('briefFailure').textContent = B.failure;
+    var key = s.screen + ':' + B.id;
+    if (s.screen === 'brief' && key !== shownBrief) {
+      var box = $('brief');
+      box.classList.remove('go');
+      void box.offsetWidth;   // restart the animation
+      box.classList.add('go');
+    }
+    shownBrief = s.screen === 'brief' ? key : null;
+  }
+
   // ---------- Screen switching ----------
   function show(name) {
     var target = BUILT[name] ? name : 'pending';
@@ -227,6 +263,7 @@
     drawLocks(s);
     drawStrip(s);
     drawRail(s);
+    drawBrief(s);
     show(s.screen);
     applyPulse();
   }

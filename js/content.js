@@ -156,6 +156,31 @@
       audio: 'assets/audio/pulse.mp3'
     },
 
+    // ---------- Mission briefs ----------
+    // From docs/remnant/sessions/2026-12-05/.  Player-facing only.  Same six fields as the session docs.
+    briefKicker: 'MISSION BRIEF',
+    briefLabels: { objective: 'OBJECTIVE', details: 'KNOWN DETAILS', success: 'SUCCESS', failure: 'FAILURE' },
+    briefs: [
+      { id: 'safe01', title: 'ISOLATION INTERLOCK', tag: 'EP-7 // STAGE 1',
+        location: 'PCV-L Deimos, docking spine, frame 112.  The red-banded interlock cabinet on the port side.',
+        objective: 'Arm the isolation interlock by hand, following EP-7 Stage 1, and hold the spine until it is done.',
+        details: 'The interlock is air-gapped.  It can\'t be thrown from any console, and the ship\'s network can\'t stop it either.  Three steps: break the seal (1.1), turn COUPLER MODE from AUTO to MANUAL (1.2), pull and lock the T-handle (1.3).  The spine lamp reads ISOLATION ARMED when it\'s done.',
+        success: 'The legionspace coupler is out of automatic.  Stage 2 at SC-1 becomes possible.',
+        failure: 'The coupler stays in AUTO.  Stage 2 can\'t start until someone comes back to frame 112 and finishes the job.' },
+      { id: 'e17', title: 'GATE E-17', tag: 'EP-7 // STAGE 2 APPROACH',
+        location: 'PCV-EN Proxima, P-04, service corridor E-17.  The last stretch before the Safety Enclosure and console SC-1.',
+        objective: 'Break through to the enclosure door before the pirates cut it open.',
+        details: 'A pirate salvage crew holds the corridor.  Their cutter is already working on the enclosure door.  EP-7 is clear about SC-1: if the console is damaged, it needs replacement hardware.  The corridor is choked with debris on both sides, with one clear lane down the middle.',
+        success: 'The door holds and SC-1 is untouched.  The way to Stage 2 is open.',
+        failure: 'The pirates breach the enclosure and strip parts from SC-1.  Stage 2 gets harder.' },
+      { id: 'sc1', title: 'SAFETY ENCLOSURE', tag: 'EP-7 // STAGE 2',
+        location: 'PCV-EN Proxima, P-04, the Safety Enclosure.  Hardwired safety console SC-1.',
+        objective: 'Run EP-7 Stage 2 at SC-1: both command keys, STAGED DISCONNECT, and hold until the coupler load falls below 10%.',
+        details: 'Hell\'s Kraven hold the enclosure and are fighting pirates for it.  The Kraven have offered a deal: help clear the pirates and you get the console.  EP-7 says do not select EMERGENCY DUMP, and do not let SC-1 be damaged.',
+        success: 'COUPLER RELEASED.  Lock 2 of 3.  Stage 3 can start.',
+        failure: 'The coupler stays linked.  Stage 2 has to be tried again, with the enclosure in someone else\'s hands.' }
+    ],
+
     party: [
       { id: 'alpha', callsign: 'ALPHA', frame: 'KIDD' },
       { id: 'goat', callsign: 'THE GOAT', frame: 'GOBLIN' },

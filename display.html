@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="omniscreen-version" content="0.2.3">
+<meta name="omniscreen-version" content="0.3.0">
 <title>OMNISCREEN // TV</title>
-<link rel="stylesheet" href="css/display.css?v=0.2.3">
+<link rel="stylesheet" href="css/display.css?v=0.3.0">
 </head>
 <body>
 <div id="stage" class="stage">
@@ -35,6 +35,32 @@
     <footer class="strip" id="strip"></footer>
   </section>
 
+  <!-- MISSION BRIEF -->
+  <section class="screen" data-screen="brief">
+    <header class="bar">
+      <div class="bar-l"><b class="js-title"></b><span class="js-campaign"></span></div>
+      <div class="bar-c" id="briefTag"></div>
+      <div class="bar-r js-clock">--:--</div>
+    </header>
+    <div class="brief" id="brief">
+      <div class="b-head r">
+        <div class="b-kicker" id="briefKicker"></div>
+        <h1 class="b-title" id="briefTitle"></h1>
+        <div class="b-loc" id="briefLoc"></div>
+      </div>
+      <div class="b-main">
+        <div class="b-left">
+          <div class="b-block b-obj r"><div class="b-k" id="lblObjective"></div><div class="b-v" id="briefObjective"></div></div>
+          <div class="b-block r"><div class="b-k" id="lblDetails"></div><div class="b-v" id="briefDetails"></div></div>
+        </div>
+        <div class="b-right">
+          <div class="b-block b-ok r"><div class="b-k" id="lblSuccess"></div><div class="b-v" id="briefSuccess"></div></div>
+          <div class="b-block b-bad r"><div class="b-k" id="lblFailure"></div><div class="b-v" id="briefFailure"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Placeholder for screens that are not built yet -->
   <section class="screen" data-screen="pending">
     <div class="pending">
@@ -54,9 +80,9 @@
   <div class="scan" aria-hidden="true"></div>
 </div>
 
-<script src="js/config.js?v=0.2.3"></script>
-<script src="js/content.js?v=0.2.3"></script>
-<script src="js/sync.js?v=0.2.3"></script>
-<script src="js/display.js?v=0.2.3"></script>
+<script src="js/config.js?v=0.3.0"></script>
+<script src="js/content.js?v=0.3.0"></script>
+<script src="js/sync.js?v=0.3.0"></script>
+<script src="js/display.js?v=0.3.0"></script>
 </body>
 </html>

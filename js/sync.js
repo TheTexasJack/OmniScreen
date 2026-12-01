@@ -14,6 +14,7 @@
       seq: 0,
       screen: 'idle',
       locationId: C.locations[0].id,
+      briefId: C.briefs[0].id,
       locksDone: 0,
       round: S.startRound,
       counters: counters,

@@ -52,3 +52,4 @@ summary{cursor:pointer;padding:10px 0;font-size:15px;letter-spacing:.12em;color:
 .preview-card details{border-top:0;padding:0}
 .preview-card summary{padding-top:0}
 .link.bad{color:var(--alert);max-width:520px;line-height:1.4}
+.brief-btn{flex:1 1 180px}

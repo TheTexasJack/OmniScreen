@@ -2,6 +2,12 @@
 
 Newest at the top.
 
+## v0.3.0 (2026-12-01)
+
+- Mission brief screen.  Full width, with no chatter column.  Title, location, objective, known details, success, and failure, revealed one block at a time.  Briefs for SAFE-01, E-17, and the Safety Enclosure (next session), word for word from the session docs.
+- The Safety Enclosure brief is held for next session.  It's on the control page now so it's ready.
+- Control page: a Mission brief card with one button per brief.  A press picks the brief and puts it on the TV.
+
 ## v0.2.3 (2026-12-01)
 
 - Chatter speakers: MACHISMO PRIMA ☠, D33ZNu75 ☠, a generic PIRATE ☠, and a generic HELL'S KRAVEN.  Pirates are pink with a skull badge.  Kraven are red with an HK badge.  Type field tags like "P1: Hey!" in the line itself.

@@ -11,7 +11,8 @@ Approved scope: five screens driven by hand from the GM laptop.  Target is done 
 | 1 | Skeleton: config, control page, display page, sync, stamp, smoke test | Done (v0.1.0) |
 | 2 | Idle screen: R.O.C.K., ship status strip, three-lock tracker | Done (v0.1.1), approved |
 | 2b | NPC chatter column, bark banks, ship-log trickle, blinkspace pulse audio | Done (v0.2.0) |
-| 3 | Mission brief screen: SAFE-01 and E-17 | Next |
+| 2c | TV preview on control page, version handshake, pirate and Kraven speakers | Done (v0.2.1 to v0.2.3) |
+| 3 | Mission brief screen: SAFE-01, E-17, and the held SC-1 brief | Done (v0.3.0) |
 | 4 | Combat HUD: round banner, turn strip, E-17 door clock, MINES: 4 UNSEEN | |
 | 5 | Comms: full-screen comms for the big moments (the chatter column covers everyday lines) | |
 | 6 | Takeovers: ISOLATION ARMED, WORK ORDER pings, Kraven standoff | |

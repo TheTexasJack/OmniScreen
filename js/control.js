@@ -23,6 +23,16 @@
     $('screens').appendChild(b);
   });
 
+  C.briefs.forEach(function (B) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'brief-btn';
+    b.textContent = B.title;
+    b.setAttribute('data-brief', B.id);
+    b.addEventListener('click', function () { state.briefId = B.id; state.screen = 'brief'; commit(); });
+    $('briefs').appendChild(b);
+  });
+
   C.locations.forEach(function (L) {
     var o = document.createElement('option');
     o.value = L.id;
@@ -156,6 +166,9 @@
   function draw() {
     document.querySelectorAll('.screen-btn').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-screen') === state.screen);
+    });
+    document.querySelectorAll('.brief-btn').forEach(function (b) {
+      b.classList.toggle('on', state.screen === 'brief' && b.getAttribute('data-brief') === state.briefId);
     });
     $('location').value = state.locationId;
     $('locksDone').textContent = state.locksDone + ' / ' + S.locksTotal;

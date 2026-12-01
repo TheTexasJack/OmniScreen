@@ -50,6 +50,13 @@ for (const k of Object.keys(S.counters || {})) {
 for (const k of Object.keys(S.clocks || {})) check(S.clocks[k].segments > 0, `clock ${k} has segments`);
 check((C.rock && C.rock.lines || []).length > 0, 'R.O.C.K. has status lines');
 
+// ---------- Briefs ----------
+check((C.briefs || []).length > 0, 'at least one brief');
+for (const B of C.briefs || []) {
+  for (const f of ['id', 'title', 'tag', 'location', 'objective', 'details', 'success', 'failure']) check(typeof B[f] === 'string' && B[f].length > 0, `brief ${B.id}: has ${f}`);
+}
+check(new Set((C.briefs || []).map((b) => b.id)).size === (C.briefs || []).length, 'brief ids are unique');
+
 // ---------- Chatter ----------
 const speakers = C.speakers || {};
 for (const k of Object.keys(speakers)) {
