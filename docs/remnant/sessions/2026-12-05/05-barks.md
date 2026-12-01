@@ -18,7 +18,7 @@ From Nathan (1 December): REMNANT is paracausal.  He sees the past and the futur
 
 1. **Tense slips.**  He talks about where the Lancers were, are, and are about to be, sometimes in one sentence.  "You armed the interlock.  Arm it carefully."
 2. **Orders arrive early.**  A work order can show up before the damage it asks to repair.  Timestamps can run a few minutes ahead.  He thanks people for jobs they haven't done yet.
-3. **He expects them to be where they're going.**  He'll address a Lancer as if they're already at the next objective.  If they aren't, he finds that odd, never wrong.
+3. **He expects them to be where they're going.**  He'll address a Lancer as if they're already at the next objective.  If they aren't, he finds that odd and waits for them to catch up.
 4. **Every line is a signpost.**  However strange the wording, each one points at something real and useful: a place, an object, a step, a danger.  The players should be able to act on it.  That's what keeps him from being a riddle machine, which the guide warns against.
 5. **He wants things repaired.**  Stripping the ship offends him.  He refused to unlock things for the pirates and handed them repair jobs instead.
 6. **He never explains how he knows.**  The guide is firm that his temporal perception is never explained at the table.
