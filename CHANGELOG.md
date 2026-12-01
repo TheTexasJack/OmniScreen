@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## 2026-12-01 (boundaries)
+
+- D-007: no map, player-facing only, read-only first.
+
 ## 2026-12-01 (definition)
 
 - D-006: what OMNISCREEN is, and Foundry write-back is allowed.  Added to the README.  The proposed boundaries go in DIRECTION as drafts.

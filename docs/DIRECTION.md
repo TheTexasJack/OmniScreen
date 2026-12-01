@@ -43,11 +43,7 @@ AI options:
 
 AI covers short enemy barks only: LM Studio plus a personality sheet per NPC, voiced with ElevenLabs.  By default the barks are rendered ahead of time into a bank per NPC.  Live generation is kept for surprises.
 
-**Proposed boundaries (drafts, not approved yet)**
-
-- **No map.**  The map lives in Foundry on the table screens, and OMNISCREEN never copies it.
-- **Player-facing only.**  Anything hidden in Foundry, such as enemy HP or hidden tokens, never shows on the wall unless the GM pushes it.
-- **Read-only first.**  v1 only reads from Foundry.  Write-back (allowed by D-006) comes later as tools the GM sets off.
+**Boundaries** are decided.  See D-007 in DECISIONS.md.
 
 **Proposed roadmap**
 
