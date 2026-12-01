@@ -26,7 +26,9 @@ The image is gridless.  Lay a hex grid over it about **24 hexes across and 8 dee
 
 **Deployment.**  The Lancers enter from the left edge, anywhere in the first 3 hexes.  The pirates start in the right half, as in the roster below.
 
-The corridor is long on purpose.  The players have to choose between the fast lane and the safe debris, and the Rainmaker punishes the lane.
+The corridor is long on purpose.  The players have to choose between the fast lane and the safe debris.  The Pyro blocks the lane and the Rainmaker shells it.
+
+**No mines by default.**  SAFE-01 already has a Seeder with four hidden mines, so E-17 leaves the Seeder out to keep the second fight from feeling like a rerun.
 
 ## Roster (4 PCs)
 
@@ -35,14 +37,14 @@ All from the existing Tier 2 pirate pool.  The core book's standard fight for fo
 | NPC | Pool page | Starts | Job in this fight |
 | --- | --- | --- | --- |
 | Scourer | [t2-pirate-scourer-mech](../../rosters/t2-pirate-scourer-mech.md) | Adjacent to the enclosure door | **The cutter.**  The Thermal Lance is working the door.  Kill it or pull it off and the cut stalls. |
-| Seeder, Type 2 | [t2-pirate-seeder-mech-type-2](../../rosters/t2-pirate-seeder-mech-type-2.md) | Center of the map, in the debris | Mines and Tripwires in the lane.  Lays them round 1, so the lane gets worse every round the players wait. |
+| Pyro | [t2-pirate-pyro-mech](../../rosters/t2-pirate-pyro-mech.md) | Center of the lane | A slow wall at Speed 2, right in the fast lane.  Go through it, or go around through the debris. |
 | Assault | [t2-pirate-assault-mech](../../rosters/t2-pirate-assault-mech.md) | Right third, in the lane | The line holder.  Hunkers down between the Lancers and the door. |
 | Rainmaker | [t2-pirate-rainmaker-mech](../../rosters/t2-pirate-rainmaker-mech.md) | Door bay, behind crates | Artillery down the corridor.  Shells the lane. |
 
 **Dials.**  Decide before the fight, based on how SAFE-01 went.
 
 - **Soft** (party went in hurt, or no rest): drop the Rainmaker.  The Assault starts in the door bay instead of the lane.
-- **Hard** (party is fresh and SAFE-01 was easy): add the **Pyro** ([pool page](../../rosters/t2-pirate-pyro-mech.md)) in the lane two hexes in front of the Assault.  At Speed 2 it is a wall more than a hunter, and in a corridor a wall is plenty.
+- **Hard** (party is fresh and SAFE-01 was easy): add a **Seeder, Type 1** ([pool page](../../rosters/t2-pirate-seeder-mech-type-1.md)) in the debris, laying mines in the lane on round 1.  SAFE-01 already had a mine-layer, so only add this if the table enjoyed it.
 - Running any of these as a Grunt (1 HP) is a quick way to add a body without adding a turn's worth of danger.
 
 Leave out the Mirage (its export is missing Blip) and the Leech (third-party, not yet checked).

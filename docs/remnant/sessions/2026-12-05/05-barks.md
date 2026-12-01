@@ -19,6 +19,8 @@ REM and RHANT are trapped inside REMNANT, so their lines break through.  They ar
 | REM | "Coupler mode reads automatic.  It has read automatic for a long time." |
 | RHANT | "Get that pirate off my spine!" |
 | REM | "Amber lamp.  Manual.  Thank you." |
+| REM | "There are four mines on this spine.  I can't tell you where.  I am sorry.  I can tell you there are four." |
+| RHANT | "Stop hiding behind that Mirage and fight me!" |
 | `[STATIC]` | A low hum that rises in pitch as the T-handle moves, like something leaning in to listen. |
 
 ## ISOLATION ARMED
@@ -53,7 +55,6 @@ Play these in order, right after the lamp turns white.
 
 | Speaker | Line |
 | --- | --- |
-| REM | "Mines in the lane.  I count four.  Now I count five." |
 | REM | "The enclosure door is three hundred millimeters of plate.  Now it is two hundred and forty." |
 | RHANT | "Stop counting the door and help them!" |
 | REM | "I am helping.  This is how I help." |

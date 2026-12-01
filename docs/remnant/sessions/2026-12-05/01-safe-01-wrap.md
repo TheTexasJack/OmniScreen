@@ -12,7 +12,30 @@ EP-7 Stage 1.  Deimos, docking spine, frame 112.  Player scan D-01, GM scan LOCK
 
 ## GM notes: finishing the fight
 
-**Fill in:** what's on the board right now, and whether the fight already has an objective (question 1 in the [README](README.md)).
+### The board as of 1 December
+
+Four Tier 2 pirates from the pool started this fight.  **Fill in:** current HP and the round number.
+
+| NPC | Status | Notes |
+| --- | --- | --- |
+| [Seeder, Type 1](../../rosters/t2-pirate-seeder-mech-type-1.md) | Destroyed | |
+| [Seeder, Type 2](../../rosters/t2-pirate-seeder-mech-type-2.md) | Up, Invisible | Has laid **four mines**.  The Mirage made it Invisible. |
+| [Mirage](../../rosters/t2-pirate-mirage-mech.md) | Up | E-Defense 15 and Evasion 12, the hardest of the three to pin down.  Its export is missing Blip, so it plays without one. |
+| [Assault](../../rosters/t2-pirate-assault-mech.md) | Up | 18 HP and Armor 1.  The one that will take longest to grind down. |
+
+**Table ruling on Invisible (Nathan, 1 December).**  Invisible is only the mechanic: every attack against the Invisible mech has a chance to miss.  An Invisible mech stays on the map where everyone can see it.  The only things the players can't see are the mines.
+
+**TV:** don't show mine positions.  A counter reading MINES: 4 UNSEEN keeps the threat on the wall without giving anything away.
+
+### Pacing this fight
+
+One pirate is already down.  With one more down, half the crew is gone, and that's the break point below.
+
+- **Kill order the players will probably find:** the Seeder (its mines are the problem) or the Mirage (it keeps the Seeder hidden).  Either one dropping is the natural moment for the rest to run.
+- **The prisoner.**  The Mirage pilot is the clever one in this crew.  If anyone surrenders, make it the Mirage.  It's the one who talks about the Kraven (see Success).
+- **Mines left behind.**  When the fight ends, any mines still out are still on the spine.  A single line handles it: someone spends a minute sweeping, or the players mark the spine "do not walk" on their map.  Use it as a quiet beat only.  Don't run it as a hazard roll.
+
+Question 1 in the [README](README.md) is answered.  The drop-in objective below still applies if the fight has no objective yet.
 
 ### If the fight has no objective yet
 
@@ -28,7 +51,7 @@ Drop the three EP-7 steps in as the objective.  It gives the players something t
 
 The session has a second fight in it, so don't let the tail of this one run past about an hour.  Any of these is fair, and none of them steals a win from the players:
 
-- **The enemy breaks.**  Once half the enemy force is down, or the interlock is armed, the survivors fall back down the spine.  Pirates are here for salvage, and nobody gets paid for dying on a frigate.
+- **The enemy breaks.**  Once half the enemy force is down (one more kill, here), or the interlock is armed, the survivors fall back down the spine.  Pirates are here for salvage, and nobody gets paid for dying on a frigate.
 - **The last one surrenders.**  A single enemy left on the board can surrender or bargain.  That's a free RP beat, and maybe a prisoner who knows something about the Kraven.
 - **Call it.**  If the result is clear and the last two rounds would be cleanup, narrate the finish.
 
