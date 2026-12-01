@@ -39,9 +39,11 @@ The control page shows `display.html?preview=1` in a small frame.  Preview mode 
 
 The TV's hello carries its `OMS.VERSION`, and the control page pings for it when it opens.  If the versions differ, the control page shows VERSION MISMATCH and asks the TV to reload.  The TV reloads at `display.html?v=<version>`, a fresh address the browser hasn't cached, and tries only once per version so it can't loop.
 
+The control page can be the stale one too, and then the TV matches it and nothing looks wrong.  So the control page fetches `control.html` from the site every `update.checkMinutes` without the cache.  If the site is newer, it shows UPDATE READY.  Pressing it reloads the control page, and the handshake then reloads the TV.  The session state survives because it lives in localStorage.
+
 ## Chatter and sound
 
-- The chatter log lives in the state, capped at `chatter.maxLines`.  The control page adds lines.  The quiet ship-log trickle runs on the control page, so it stops when that page is closed.
+- The chatter log lives in the state, capped at `chatter.maxLines`.  The control page adds lines.  The quiet ship-log trickle runs on the control page, so it stops when that page is closed.  Trickle lines carry `amb: true`.  On the Combat HUD those and SYS lines are hidden until the GM presses SYS + SHIP LOG ON HUD.
 - Sound plays from the TV window.  Browsers block sound until someone clicks or presses a key in that window.  Pressing F for full screen does it.  The TV tells the control page whether sound is unlocked, and the control page shows it under the chatter buttons.
 
 ## Rules of thumb

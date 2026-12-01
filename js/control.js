@@ -71,9 +71,10 @@
 
   // ---------- NPC chatter ----------
   var CH = OMS.CONFIG.chatter;
-  function pushLine(who, text) {
-    var c = state.chatter;
-    c.lines.push({ id: c.nextId++, who: who, text: text, t: Date.now() });
+  function pushLine(who, text, ambient) {
+    var c = state.chatter, line = { id: c.nextId++, who: who, text: text, t: Date.now() };
+    if (ambient) line.amb = true;   // ship-log trickle: hidden on the Combat HUD
+    c.lines.push(line);
     while (c.lines.length > CH.maxLines) c.lines.shift();
     commit();
   }
@@ -148,7 +149,7 @@
       var i;
       do { i = Math.floor(Math.random() * C.ambient.length); } while (C.ambient.length > 1 && i === lastAmbient);
       lastAmbient = i;
-      if (!state.chatter.isolate) pushLine(C.ambient[i][0], C.ambient[i][1]);   // ship log holds while a channel is isolated
+      if (!state.chatter.isolate) pushLine(C.ambient[i][0], C.ambient[i][1], true);   // ship log holds while a channel is isolated
       scheduleAmbient();
     }, secs * 1000);
   }
@@ -176,6 +177,25 @@
     link.textContent = 'TV: LINKED v' + tvVersion + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     link.className = 'link ok';
   });
+
+  // ---------- Newer version on the site ----------
+  // The TV follows this page, so this page has to notice when it is the stale one.
+  // Reloading is safe mid-session: the state lives in localStorage.
+  var newer = null;
+  function checkUpdate() {
+    if (!window.fetch) return;
+    fetch('control.html?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
+      var m = html.match(/<meta name="omniscreen-version" content="([^"]*)"/);
+      if (!m || m[1] === OMS.VERSION) return;
+      newer = m[1];
+      var b = $('update');
+      b.textContent = 'UPDATE READY: v' + newer + ' (RELOAD)';
+      b.hidden = false;
+    }).catch(function () {});
+  }
+  $('update').addEventListener('click', function () { if (newer) location.replace('control.html?v=' + newer); });
+  checkUpdate();
+  setInterval(checkUpdate, OMS.CONFIG.update.checkMinutes * 60000);
 
   // ---------- Draw ----------
   function draw() {

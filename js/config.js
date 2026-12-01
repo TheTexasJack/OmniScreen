@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.4.2';
+  OMS.VERSION = '0.4.3';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -40,6 +40,7 @@
     pulse: { volume: 0.6 },
 
     // Small TV preview on the control page
+    update: { checkMinutes: 5 },   // how often the control page looks for a newer version on the site
     preview: { width: 480, storageKey: 'omniscreen.preview' },
 
     // Mission brief: each block fades in this long after the one before it

@@ -167,7 +167,7 @@
     var lines = (s.chatter && s.chatter.lines) || [];
     var iso = s.chatter && s.chatter.isolate;
     if (iso) lines = lines.filter(function (L) { return L.who === iso; });
-    else lines = lines.filter(function (L) { return !OMS.hudHides(s, L.who); });
+    else lines = lines.filter(function (L) { return !OMS.hudHides(s, L); });
     var isoSp = iso && C.speakers[iso];
     $('railTitle').textContent = isoSp ? C.chatterIsolated + (iso === 'STATIC' ? 'REMNANT' : isoSp.tag) : C.chatterTitle;
     $('rail').classList.toggle('isolated', !!isoSp);

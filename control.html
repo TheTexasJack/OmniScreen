@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="omniscreen-version" content="0.4.2">
+<meta name="omniscreen-version" content="0.4.3">
 <title>OMNISCREEN // GM control</title>
-<link rel="stylesheet" href="css/control.css?v=0.4.2">
+<link rel="stylesheet" href="css/control.css?v=0.4.3">
 </head>
 <body>
 <header class="top">
   <h1>OMNISCREEN <span>GM control</span></h1>
   <div class="link" id="link">TV: NOT SEEN</div>
+  <button type="button" id="update" class="danger" hidden>UPDATE</button>
   <button type="button" id="openTv" class="primary">OPEN TV WINDOW</button>
 </header>
 
@@ -47,7 +48,7 @@
       <span class="field-l">ROUND <output id="cbRoundOut" class="big-out"></output></span>
       <button type="button" id="cbRoundDown" class="sm">-</button>
       <button type="button" id="cbNewRound" class="primary">NEW ROUND (clears ACTED)</button>
-      <button type="button" id="cbSys">SYS ON HUD</button>
+      <button type="button" id="cbSys">SYS + SHIP LOG ON HUD</button>
       <label class="leet" title="Spotter rank 2: LOCK ON also raises the enemy to LOCKED and stamps HP"><input type="checkbox" id="cbPano"> PANOPTICON ON LOCK ON</label>
     </div>
     <h3>Clocks on the HUD</h3>
@@ -95,12 +96,12 @@
 
 <footer class="foot">v<span id="ver"></span>.  Put the TV window on the TV, then press F or double-click it for full screen.</footer>
 
-<script src="js/config.js?v=0.4.2"></script>
-<script src="js/content.js?v=0.4.2"></script>
-<script src="js/roster.js?v=0.4.2"></script>
-<script src="js/combat.js?v=0.4.2"></script>
-<script src="js/sync.js?v=0.4.2"></script>
-<script src="js/combat-control.js?v=0.4.2"></script>
-<script src="js/control.js?v=0.4.2"></script>
+<script src="js/config.js?v=0.4.3"></script>
+<script src="js/content.js?v=0.4.3"></script>
+<script src="js/roster.js?v=0.4.3"></script>
+<script src="js/combat.js?v=0.4.3"></script>
+<script src="js/sync.js?v=0.4.3"></script>
+<script src="js/combat-control.js?v=0.4.3"></script>
+<script src="js/control.js?v=0.4.3"></script>
 </body>
 </html>

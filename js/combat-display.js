@@ -157,8 +157,10 @@
     C.clocks.forEach(function (def) { if (cb.show[def.id]) kBox.appendChild(clockBox(def, s)); });
   };
 
-  // Chatter speakers hidden on the HUD (SYS) unless the GM turns them back on.
-  OMS.hudHides = function (s, who) {
-    return s.screen === 'combat' && !(s.combat && s.combat.showSys) && CFG.combat.hideOnHud.indexOf(who) !== -1;
+  // On the HUD, SYS lines and the ship-log trickle are hidden unless the GM turns them back on.
+  // Lines the GM sends by hand (barks, typed lines, static) always show.
+  OMS.hudHides = function (s, line) {
+    return s.screen === 'combat' && !(s.combat && s.combat.showSys) &&
+      (!!line.amb || CFG.combat.hideOnHud.indexOf(line.who) !== -1);
   };
 })();

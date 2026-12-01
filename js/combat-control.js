@@ -240,7 +240,7 @@
     draw: function () {
       var s = S(), cb = s.combat;
       $('cbRoundOut').textContent = s.round;
-      $('cbSys').textContent = 'SYS ON HUD: ' + (cb.showSys ? 'SHOWN' : 'HIDDEN');
+      $('cbSys').textContent = 'SYS + SHIP LOG ON HUD: ' + (cb.showSys ? 'SHOWN' : 'HIDDEN');
       $('cbSys').classList.toggle('on', cb.showSys);
       $('cbPano').checked = !!cb.panoOnLock;
       C.clocks.forEach(function (def) {

@@ -2,6 +2,11 @@
 
 Newest at the top.
 
+## v0.4.3 (2026-12-01)
+
+- Combat HUD: the ship-log trickle is hidden along with SYS, whatever speaker it uses (REMNANT work orders included).  Lines the GM sends by hand still show.  The toggle is now SYS + SHIP LOG ON HUD and brings both back.
+- Control page: checks the site every 5 minutes for a newer version and shows an UPDATE READY button.  Pressing it reloads the control page, and the TV follows.
+
 ## v0.4.2 (2026-12-01)
 
 - Combat control: LOCK ON now adds only the Lock On condition, since only a Spotter 2 pilot reveals anything.  A new PANOPTICON button on each enemy raises it to LOCKED and stamps the numbers.  The PANOPTICON ON LOCK ON checkbox makes LOCK ON do both, for when the Goat is the one locking.
