@@ -11,6 +11,13 @@ OMNISCREEN is a full-screen display for the wall TV above the gaming table at Th
 - Planning stage.  **Do not pick a tech stack or write app code** until `docs/DECISIONS.md` records that choice.
 - The sister project is [TheTexasJack/omnislate](https://github.com/TheTexasJack/omnislate).  Read it for conventions before proposing new ones.  Do not edit it from work in this repo.
 
+## How we work
+
+- Nathan and Claudia talk the change through first, then write a work order.
+- One work order is one small change.  Do that change and stop.
+- Nathan validates it before the next work order starts.
+- Claude Code is used only when the work needs hands on a real machine or local tools.
+
 ## The owner
 
 Nathan (GitHub `TheTexasJack`) runs Lancer and plays Shadowrun at The Stoned Gnome.  He calls the assistant Claudia.

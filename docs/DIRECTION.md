@@ -12,6 +12,25 @@ Nathan's own table first.  It could become a product for the shop or other table
 - **ElevenLabs.**  Text to speech through their server API could voice briefs, alerts, and NPC lines.  Nathan has a Creator account and already owns custom voices made for the REMNANT ARG trailer.  Render the audio ahead of time at build so it stays cheap and still plays with no network, the same way OMNISLATE bakes in trigger sounds.  An API key would live on the server, never in this repo.
 - **Engines outside the browser.**  A local Claude Code environment can run tools like Godot if OMNISCREEN needs them.  A browser page is still the easier thing to deploy to a wall TV, so a game engine has to earn its place.
 
+## Leading direction (not decided)
+
+**Foundry VTT as the brain.**  A small Foundry module pushes table events (scene change, combat start, turn change, NPC speech) to OMNISCREEN on the wall TV.  The table screens show the Foundry map; the TV shows the story around it.
+
+Screens under consideration:
+
+- **Brief and planet scan.**  The OMNISLATE brief and scan, redrawn for a wall at a distance.
+- **Enemy contact.**  Who just showed up, pulled from the Foundry combat tracker.
+- **NPC comms.**  A portrait and a line of dialogue, voiced with ElevenLabs.
+- **Clocks and alerts.**  Countdowns, attack alerts, reveals.
+- **Ambient idle.**  Something alive but quiet between beats.
+
+AI options:
+
+- **LM Studio on Beast** serves a local OpenAI-compatible API.  It is the candidate for live NPC replies at the table, with no per-use cost.
+- **Claude (Max plan) and ChatGPT (Mara, $20 plan)** are chat subscriptions with no API access.  They are prep tools: writing NPCs, briefs, and scripts ahead of the session.
+- **Claude API** is an optional pay-per-use step up if the local model falls short.
+- **Guardrail:** AI output is approved by the GM before it reaches the screen or the speakers.
+
 ## What the wall TV needs to do
 
 - Fill the screen with no scrolling and no tabs.
