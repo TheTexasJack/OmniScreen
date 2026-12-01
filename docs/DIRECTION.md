@@ -28,8 +28,25 @@ AI options:
 
 - **LM Studio on Beast** serves a local OpenAI-compatible API.  It is the candidate for live NPC replies at the table, with no per-use cost.
 - **Claude (Max plan) and ChatGPT (Mara, $20 plan)** are chat subscriptions with no API access.  They are prep tools: writing NPCs, briefs, and scripts ahead of the session.
-- **Claude API** is an optional pay-per-use step up if the local model falls short.
+- **Claude API** is the backup if the local model falls short.  Nathan's Max plan includes $100 a month in API credits.
 - **Guardrail:** AI output is approved by the GM before it reaches the screen or the speakers.
+
+**AI scope is light.**  This is a strategy mech game, not a visual novel.  OMNISCREEN is a reactive tactical display, and players are not chatting with it.  Most of what it shows comes from scripted reactions to Foundry events:
+
+- Turn and round banners
+- Damage and structure alerts
+- Heat warnings
+- Kill confirms
+- Map zone triggers
+
+AI covers short enemy barks only: LM Studio plus a personality sheet per NPC, voiced with ElevenLabs.  By default the barks are rendered ahead of time into a bank per NPC.  Live generation is kept for surprises.
+
+**Proposed roadmap**
+
+1. A static screen on the TV
+2. Foundry events reaching the screen
+3. Scripted reactions to those events
+4. AI barks
 
 ## What the wall TV needs to do
 
