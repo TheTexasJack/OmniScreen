@@ -42,8 +42,8 @@ One shared corridor map.  The enemies change per gate.
 
 ## Difficulty
 
-- The party is LL2.  The guide calls for Tier 1 NPCs.
-- The pirates now run at **Tier 2**.  The Tier 1 pirates were too easy for this table.  Nathan raised them and is watching how the fights go.  As of 2026-12-01 the players take big hits but still win.
+- **The campaign runs at Tier 2.**  Every place the guide says Tier 1 is out of date.  Build and scale everything at Tier 2.
+- The party is LL2.  Nathan moved up to Tier 2 because the Tier 1 enemies were too easy for this table.  As of 2026-12-01 the players take big hits but still win, and he is watching how the fights go.
 
 ## Map assignment (proposed)
 

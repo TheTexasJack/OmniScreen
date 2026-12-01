@@ -1,18 +1,18 @@
 # Enemy requests
 
-NPCs the campaign guide calls for that aren't in the pool yet.  Nathan builds them in COMP/CON and exports the compact (`-v2`) file.  The guide says Tier 1, but the pirates now run at Tier 2.  Each tier below is a suggestion, and Nathan sets the real one.
+NPCs the campaign guide calls for that aren't in the pool yet.  Nathan builds them in COMP/CON and exports the compact (`-v2`) file.  Everything is built at **Tier 2**, the campaign's current tier.
 
 ## Hell's Kraven (Gauntlet, CTRL-02)
 
 | NPC | Tier | Template | Role | Suggested optionals | For |
 | --- | --- | --- | --- | --- | --- |
-| Berserker | 2? | None | Melee bruiser.  Drags a Lancer into the axe. | Harpoon Cannon | All party sizes |
-| Mirage | 2? | Marine | Teleports the Berserkers onto Lancers | Metafold Shove, Multiplicity, Pointman Plating | All party sizes |
-| Sniper | 2? | Marine | Overwatch on the control zone | Selective Loader, Relocation, Deck Anchors | All party sizes |
-| Priest | 2? | None | Links to a Berserker | Empowered Shield, Fractal Assault | All party sizes |
-| Berserker | 2? | Grunt | Bodies for the zone count | None | All party sizes, x2 |
-| Berserker | 2? | None | More melee pressure | Harpoon Cannon | 4+ PCs |
-| Priest | 2? | None | Protects the Mirage | Sanctuary | 5 PCs |
+| Berserker | 2 | None | Melee bruiser.  Drags a Lancer into the axe. | Harpoon Cannon | All party sizes |
+| Mirage | 2 | Marine | Teleports the Berserkers onto Lancers | Metafold Shove, Multiplicity, Pointman Plating | All party sizes |
+| Sniper | 2 | Marine | Overwatch on the control zone | Selective Loader, Relocation, Deck Anchors | All party sizes |
+| Priest | 2 | None | Links to a Berserker | Empowered Shield, Fractal Assault | All party sizes |
+| Berserker | 2 | Grunt | Bodies for the zone count | None | All party sizes, x2 |
+| Berserker | 2 | None | More melee pressure | Harpoon Cannon | 4+ PCs |
+| Priest | 2 | None | Protects the Mirage | Sanctuary | 5 PCs |
 
 The pool's Pirate Mirage can't stand in for the Kraven one, because the Kraven Mirage takes the Marine template.
 
@@ -33,11 +33,11 @@ The Goliath Horror in the pool covers the Current Snake.  Still needed:
 
 | NPC | Tier | Template | Role | Suggested optionals | For |
 | --- | --- | --- | --- | --- | --- |
-| XHUNGERX, Anchor | 2? | Unique (Virga reskin, Dustgrave) | Phase 1, 30 Overshield | As in the guide | All party sizes |
-| XHUNGERX, Body | 2? | Unique (KHEPRI reskin, Dustgrave) | Phase 2, 50 HP per player | As in the guide | All party sizes |
-| Monstrosity | 2? | Horror | Punishes anyone who closes in | Spined, Artificial, Electrical Extremities | All party sizes |
-| Assault, "Danger, High Voltage" | 2? | Horror | Strips Overshield | Disruptor Whip | All party sizes, plus a second at 5 PCs |
-| Assassin | 2? | Horror | Hunts the most isolated pilot | Terrifying, Abhorrent Redundancies | 4+ PCs |
+| XHUNGERX, Anchor | 2 | Unique (Virga reskin, Dustgrave) | Phase 1, 30 Overshield | As in the guide | All party sizes |
+| XHUNGERX, Body | 2 | Unique (KHEPRI reskin, Dustgrave) | Phase 2, 50 HP per player | As in the guide | All party sizes |
+| Monstrosity | 2 | Horror | Punishes anyone who closes in | Spined, Artificial, Electrical Extremities | All party sizes |
+| Assault, "Danger, High Voltage" | 2 | Horror | Strips Overshield | Disruptor Whip | All party sizes, plus a second at 5 PCs |
+| Assassin | 2 | Horror | Hunts the most isolated pilot | Terrifying, Abhorrent Redundancies | 4+ PCs |
 
 ## Corridor battles
 
