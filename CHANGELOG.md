@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## 2026-12-01 (definition)
+
+- D-006: what OMNISCREEN is, and Foundry write-back is allowed.  Added to the README.  The proposed boundaries go in DIRECTION as drafts.
+
 ## 2026-12-01 (later)
 
 - D-005: committed to Foundry VTT, superseding D-003, with a hand-driven GM laptop fallback.  README and DIRECTION updated to match.

@@ -6,6 +6,10 @@ OMNISCREEN is a new display built for the large TV mounted above the gaming tabl
 
 Today that TV runs OMNISLATE.  OMNISLATE works, but it was designed as a tablet: tabs, scrolling, a mouse and keyboard on the table to drive it.  A wall screen is a different job.  Nobody scrolls it, nobody reads small text across a table, and the GM drives it from somewhere else.  OMNISCREEN is the answer built for that job.
 
+## What it is
+
+OMNISCREEN is the table's campaign status display.  It's a wall screen that shows the players what the GM wants them to see: mission briefs, mech and enemy status, turn order and highlights, rolls, clocks, icons, and NPC comms.  It's fed by Foundry's API, the GM laptop, and local tools like LM Studio.  It shows anything that isn't easy to get from Foundry, plus anything we create and map for our own use.  It can also send things back to Foundry where the API allows (decision D-006).
+
 ## Status
 
 Planning.  OMNISCREEN is built on Foundry VTT (decision D-005).  No other tech stack is chosen and there is no app code yet.  Direction is being worked out in `docs/DIRECTION.md`, and settled calls go in `docs/DECISIONS.md`.
