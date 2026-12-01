@@ -11,6 +11,19 @@ The players read every yellow space on the player scans as a fight, where the sc
 
 IDs are the ones printed on the player scans in `legacy/remnant-scan-atlas-v1.0/`.  Some GM scans use different names for the same place, given in the GM name column.
 
+## Where the table is (2026-12-01)
+
+The players are working through the EP-7 handout step by step.
+
+- **Now:** Stage 1, the Isolation Interlock, at SAFE-01 on Deimos.  They are partway through the fight, and play resumes there on Saturday, 5 December.
+- **Next:** Stage 2, the Staged Disconnect, at console SC-1 in Proxima main engineering.
+
+**SC-1 and CTRL-02 are the same place.**  EP-7 calls the console SC-1.  The player scan calls the room CTRL-02 (Safety Enclosure).  The GM scan calls it LOCK-2.  Three names for one spot is part of why the player and GM maps didn't line up at the table.
+
+**The way there.**  Going from D-01 back through P-02 to P-04 passes two corridor gates: B-08 on P-02 (before the Engineering Line) and E-17 on P-04 (right before the Safety Enclosure).  Those are the likely corridor fights between Stage 1 and Stage 2.
+
+**Proposed for SC-1:** the multi-room compound map (03), run as a defend-the-console fight.  In the guide, this is also where Hell's Kraven hold the Gauntlet.  Not decided yet.
+
 ## Key areas
 
 Listed in route order.
