@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.1.1';
+  OMS.VERSION = '0.2.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -24,6 +24,20 @@
       rockLineSeconds: 8,    // how long each R.O.C.K. status line stays up
       clockTickMs: 1000      // wall clock refresh
     },
+
+    // NPC chatter column (right side of Idle and Combat)
+    chatter: {
+      width: 480,              // px on the stage
+      maxLines: 14,            // oldest lines drop off the top past this
+      typeCharsPerSecond: 40,  // how fast the newest line types in
+      fadeFloor: 0.25,         // opacity of the oldest line on screen
+      ambientMinSeconds: 50,   // quiet ship-log trickle: random gap between lines
+      ambientMaxSeconds: 90,
+      staticGlyphMs: 90        // how often REMNANT static scrambles
+    },
+
+    // Blinkspace pulse audio bed, played from the TV window
+    pulse: { volume: 0.6 },
 
     // Screen changes
     fade: { screenMs: 450 },

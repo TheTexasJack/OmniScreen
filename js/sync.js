@@ -17,7 +17,9 @@
       locksDone: 0,
       round: S.startRound,
       counters: counters,
-      clocks: clocks
+      clocks: clocks,
+      chatter: { lines: [], nextId: 1, ambient: true },
+      pulse: false
     };
   }
 
@@ -57,7 +59,7 @@
     listen: function (onState) {
       var last = -1;
       function take(s) { if (s && s.seq !== last) { last = s.seq; onState(s); } }
-      if (channel) channel.onmessage = function (ev) { if (ev.data && ev.data.type === 'state') take(ev.data.state); };
+      if (channel) channel.addEventListener('message', function (ev) { if (ev.data && ev.data.type === 'state') take(ev.data.state); });
       root.addEventListener('storage', function (ev) {
         if (ev.key === CFG.storageKey && ev.newValue) { try { take(JSON.parse(ev.newValue)); } catch (e) { /* ignore */ } }
       });
@@ -66,8 +68,12 @@
     },
 
     // Control side: answer a display that just opened.
-    onHello: function (fn) {
-      if (channel) channel.addEventListener('message', function (ev) { if (ev.data && ev.data.type === 'hello') fn(); });
+    onHello: function (fn) { this.on('hello', fn); },
+
+    // Small side messages that are not state, such as the TV reporting whether its sound is unlocked.
+    send: function (type, data) { if (channel) channel.postMessage({ type: type, data: data }); },
+    on: function (type, fn) {
+      if (channel) channel.addEventListener('message', function (ev) { if (ev.data && ev.data.type === type) fn(ev.data.data); });
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

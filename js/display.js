@@ -94,19 +94,136 @@
     strip.appendChild(cell(C.strip.workOrders, String(s.counters.workOrders), 'big'));
   }
 
+
+  // ---------- NPC chatter column ----------
+  var CH = CFG.chatter;
+  rs.setProperty('--rail-w', CH.width + 'px');
+  $('railTitle').textContent = C.chatterTitle;
+  var shownIds = {};          // line ids already drawn, so only a brand-new line types out
+  var typing = null;          // the timer for the line typing now
+  var GLYPHS = '░▒▓█ ';
+
+  function staticText(n) {
+    var out = '';
+    for (var i = 0; i < n; i++) out += GLYPHS.charAt(Math.floor(Math.random() * GLYPHS.length));
+    return out;
+  }
+  // REMNANT static scrambles on its own timer.
+  setInterval(function () {
+    var list = document.querySelectorAll('.cl.static .cl-text');
+    for (var i = 0; i < list.length; i++) list[i].textContent = staticText(list[i].getAttribute('data-n') | 0);
+  }, CH.staticGlyphMs);
+
+  function hhmm(t) { var d = new Date(t); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+
+  function lineEl(L) {
+    var sp = C.speakers[L.who] || C.speakers.SYS;
+    var li = el('li', 'cl ' + sp.cls + (sp.static ? ' static' : ''));
+    if (sp.icon) { var img = el('img', 'cl-ico'); img.src = sp.icon; img.alt = ''; li.appendChild(img); }
+    else li.appendChild(el('div', 'cl-ico none', sp.static ? '▒' : '>'));
+    var body = el('div', 'cl-body');
+    var head = el('div', 'cl-head');
+    head.appendChild(el('b', null, sp.tag));
+    head.appendChild(document.createTextNode(hhmm(L.t)));
+    body.appendChild(head);
+    var txt = el('div', 'cl-text');
+    if (sp.static) txt.setAttribute('data-n', String(Math.max(12, Math.min(40, L.text.length))));
+    body.appendChild(txt);
+    li.appendChild(body);
+    return { li: li, txt: txt, isStatic: !!sp.static };
+  }
+
+  // Hide the oldest lines that no longer fit, so nothing is cut in half at the top.
+  function fitRail() {
+    var log = $('railLog'), kids = log.children, i;
+    for (i = 0; i < kids.length; i++) kids[i].style.display = '';
+    var top = log.getBoundingClientRect().top;
+    for (i = 0; i < kids.length - 1 && kids[i].getBoundingClientRect().top < top; i++) kids[i].style.display = 'none';
+  }
+
+  function typeInto(txt, text) {
+    if (typing) { clearInterval(typing.timer); typing.txt.textContent = typing.text; }
+    var i = 0, caret = el('span', 'caret');
+    txt.textContent = '';
+    typing = { txt: txt, text: text, timer: setInterval(function () {
+      i++;
+      txt.textContent = text.slice(0, i);
+      if (i < text.length) txt.appendChild(caret);
+      else { clearInterval(typing.timer); typing = null; }
+      fitRail();
+    }, 1000 / CH.typeCharsPerSecond) };
+  }
+
+  function drawRail(s) {
+    var lines = (s.chatter && s.chatter.lines) || [];
+    var log = $('railLog'), keep = {};
+    lines.forEach(function (L) { keep[L.id] = true; });
+    // Drop lines that left the state (trimmed or cleared).
+    Array.prototype.slice.call(log.children).forEach(function (li) { if (!keep[li.getAttribute('data-id')]) log.removeChild(li); });
+    var freshShown = {};
+    lines.forEach(function (L, idx) {
+      var li = log.querySelector('[data-id="' + L.id + '"]');
+      if (!li) {
+        var made = lineEl(L);
+        li = made.li;
+        li.setAttribute('data-id', L.id);
+        log.appendChild(li);
+        var isNewest = idx === lines.length - 1 && !shownIds[L.id] && Date.now() - L.t < 10000;
+        if (made.isStatic) made.txt.textContent = staticText(made.txt.getAttribute('data-n') | 0);
+        else if (isNewest) typeInto(made.txt, L.text);
+        else made.txt.textContent = L.text;
+      }
+      freshShown[L.id] = true;
+      // Older lines fade toward the top.
+      var age = lines.length - 1 - idx, span = Math.max(1, CH.maxLines - 1);
+      li.style.opacity = String(Math.max(CH.fadeFloor, 1 - age * (1 - CH.fadeFloor) / span));
+    });
+    shownIds = freshShown;
+    fitRail();
+    $('railPulse').classList.toggle('on', !!s.pulse);
+  }
+
+  // ---------- Blinkspace pulse audio ----------
+  // Browsers block sound until someone clicks or presses a key in this window.
+  // F (full screen) or a double-click counts, so the normal setup unlocks it.
+  var audio = $('pulseAudio');
+  audio.src = C.pulse.audio;
+  audio.volume = CFG.pulse.volume;
+  var audioUnlocked = false;
+  function reportAudio() { OMS.sync.send('audio', { unlocked: audioUnlocked, playing: !audio.paused }); }
+  function applyPulse() {
+    if (state && state.pulse) {
+      var p = audio.play();
+      if (p && p.then) p.then(function () { audioUnlocked = true; reportAudio(); }, function () { audioUnlocked = false; reportAudio(); });
+    } else { audio.pause(); audio.currentTime = 0; reportAudio(); }
+  }
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    // A silent play and pause inside the gesture unlocks sound for later.
+    audio.muted = true;
+    var p = audio.play();
+    var done = function () { audio.muted = false; audioUnlocked = true; if (!(state && state.pulse)) { audio.pause(); audio.currentTime = 0; } applyPulse(); };
+    if (p && p.then) p.then(done, function () { audio.muted = false; }); else done();
+  }
+  ['click', 'keydown', 'dblclick'].forEach(function (ev) { document.addEventListener(ev, unlockAudio); });
+  OMS.sync.on('audio?', reportAudio);
+
   // ---------- Screen switching ----------
   function show(name) {
     var target = BUILT[name] ? name : 'pending';
     if (target === 'pending') $('pendingTitle').textContent = String(name).toUpperCase();
     var all = stage.querySelectorAll('.screen');
     for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i].getAttribute('data-screen') === target);
+    stage.classList.toggle('has-rail', C.chatterScreens.indexOf(name) !== -1);
   }
 
   function render(s) {
     state = s;
     drawLocks(s);
     drawStrip(s);
+    drawRail(s);
     show(s.screen);
+    applyPulse();
   }
 
   OMS.sync.listen(render);

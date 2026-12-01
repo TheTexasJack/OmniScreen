@@ -29,3 +29,16 @@ select{min-width:0;flex:1;max-width:100%}
 .stepper output{min-width:70px;text-align:center;font-size:22px;color:var(--accent)}
 .hint{margin:0 0 12px;color:var(--dim);font-size:14px;line-height:1.5}
 .foot{padding:12px 20px 24px;color:var(--dim);font-size:13px}
+.wide{grid-column:1/-1}
+.say{display:flex;gap:10px;margin:12px 0}
+.say input{flex:1;min-width:0;font:inherit;color:var(--text);background:#000;border:2px solid var(--line);min-height:52px;padding:0 14px}
+.say input:focus{border-color:var(--line-hi);outline:none}
+.say select{flex:0 0 auto;min-width:130px}
+details{border-top:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;padding:10px 0;font-size:15px;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+.lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;padding-bottom:8px}
+.line-btn{text-align:left;min-height:48px;padding:8px 12px;letter-spacing:0;font-size:14px;line-height:1.35;text-transform:none}
+.line-btn b{display:inline-block;min-width:78px;letter-spacing:.08em}
+.line-btn.rem b{color:#c79bff} .line-btn.rhant b{color:var(--line-hi)} .line-btn.remnant b{color:var(--accent)} .line-btn.sys b{color:var(--dim)}
+.line-btn.used{opacity:.5}
+.hint.ok{color:var(--line-hi)} .hint.bad{color:var(--alert)}

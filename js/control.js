@@ -51,10 +51,88 @@
     state = OMS.sync.defaultState();
     state.seq = seq;
     commit();
+    scheduleAmbient();
   });
 
   $('openTv').addEventListener('click', function () {
     window.open('display.html', 'omniscreen-tv', 'popup,width=960,height=540');
+  });
+
+
+  // ---------- NPC chatter ----------
+  var CH = OMS.CONFIG.chatter;
+  function pushLine(who, text) {
+    var c = state.chatter;
+    c.lines.push({ id: c.nextId++, who: who, text: text, t: Date.now() });
+    while (c.lines.length > CH.maxLines) c.lines.shift();
+    commit();
+  }
+
+  Object.keys(C.speakers).forEach(function (k) {
+    var o = document.createElement('option');
+    o.value = k;
+    o.textContent = k === 'STATIC' ? 'STATIC (REMNANT)' : k;
+    $('sayWho').appendChild(o);
+  });
+  $('say').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = $('sayText').value.trim();
+    if (!text && $('sayWho').value !== 'STATIC') return;
+    pushLine($('sayWho').value, text || '...');
+    $('sayText').value = '';
+  });
+
+  C.banks.forEach(function (bank, bi) {
+    var d = document.createElement('details');
+    if (bi === 0) d.open = true;
+    var sum = document.createElement('summary');
+    sum.textContent = bank.label + ' (' + bank.lines.length + ')';
+    d.appendChild(sum);
+    var box = document.createElement('div');
+    box.className = 'lines';
+    bank.lines.forEach(function (pair) {
+      var sp = C.speakers[pair[0]];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'line-btn ' + sp.cls;
+      var tag = document.createElement('b');
+      tag.textContent = pair[0] === 'STATIC' ? 'STATIC' : sp.tag;
+      b.appendChild(tag);
+      b.appendChild(document.createTextNode(' ' + pair[1]));
+      b.addEventListener('click', function () { pushLine(pair[0], pair[1]); b.classList.add('used'); });
+      box.appendChild(b);
+    });
+    d.appendChild(box);
+    $('banks').appendChild(d);
+  });
+
+  $('ambient').addEventListener('click', function () { state.chatter.ambient = !state.chatter.ambient; commit(); scheduleAmbient(); });
+  $('clearLog').addEventListener('click', function () { state.chatter.lines = []; commit(); });
+  $('pulse').addEventListener('click', function () {
+    state.pulse = !state.pulse;
+    if (state.pulse) pushLine(C.pulse.line[0], C.pulse.line[1]); else commit();
+  });
+
+  // Quiet ship-log trickle.  Runs here, on the control page, so it stops when this page closes.
+  var ambientTimer = null, lastAmbient = -1;
+  function scheduleAmbient() {
+    clearTimeout(ambientTimer);
+    if (!state.chatter.ambient) return;
+    var secs = CH.ambientMinSeconds + Math.random() * (CH.ambientMaxSeconds - CH.ambientMinSeconds);
+    ambientTimer = setTimeout(function () {
+      var i;
+      do { i = Math.floor(Math.random() * C.ambient.length); } while (C.ambient.length > 1 && i === lastAmbient);
+      lastAmbient = i;
+      pushLine(C.ambient[i][0], C.ambient[i][1]);
+      scheduleAmbient();
+    }, secs * 1000);
+  }
+
+  // The TV reports whether its sound is unlocked.
+  OMS.sync.on('audio', function (a) {
+    var el = $('sound');
+    if (!a.unlocked) { el.textContent = 'TV SOUND: LOCKED.  Click once on the TV window (or press F there) so the pulse can play.'; el.className = 'hint bad'; }
+    else { el.textContent = a.playing ? 'TV SOUND: PULSE PLAYING.' : 'TV SOUND: READY.'; el.className = 'hint ok'; }
   });
 
   // ---------- TV link light ----------
@@ -73,9 +151,15 @@
     $('location').value = state.locationId;
     $('locksDone').textContent = state.locksDone + ' / ' + S.locksTotal;
     $('workOrders').textContent = state.counters.workOrders;
+    $('ambient').textContent = 'SHIP LOG: ' + (state.chatter.ambient ? 'ON' : 'PAUSED');
+    $('ambient').classList.toggle('on', state.chatter.ambient);
+    $('pulse').textContent = 'BLINKSPACE PULSE: ' + (state.pulse ? 'ON' : 'OFF');
+    $('pulse').classList.toggle('on', state.pulse);
   }
 
   $('ver').textContent = OMS.VERSION;
   draw();
   OMS.sync.publish(state);
+  scheduleAmbient();
+  OMS.sync.send('audio?');
 })();

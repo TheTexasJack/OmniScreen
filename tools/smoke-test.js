@@ -50,6 +50,20 @@ for (const k of Object.keys(S.counters || {})) {
 for (const k of Object.keys(S.clocks || {})) check(S.clocks[k].segments > 0, `clock ${k} has segments`);
 check((C.rock && C.rock.lines || []).length > 0, 'R.O.C.K. has status lines');
 
+// ---------- Chatter ----------
+const speakers = C.speakers || {};
+for (const k of Object.keys(speakers)) {
+  if (speakers[k].icon) check(fs.existsSync(path.join(ROOT, speakers[k].icon)), `speaker ${k} icon exists`);
+}
+for (const sc of C.chatterScreens || []) check(screenIds.includes(sc), `chatter screen "${sc}" is a real screen`);
+const allLines = [].concat(...(C.banks || []).map((b) => b.lines), C.ambient || [], [C.pulse && C.pulse.line]);
+check(new Set((C.banks || []).map((b) => b.id)).size === (C.banks || []).length, 'bark bank ids are unique');
+for (const ln of allLines) check(Array.isArray(ln) && speakers[ln[0]] && typeof ln[1] === 'string' && ln[1].length > 0, `chatter line has a known speaker: ${JSON.stringify(ln).slice(0, 60)}`);
+check(C.pulse && fs.existsSync(path.join(ROOT, C.pulse.audio)), 'pulse audio file exists');
+const CH = CFG.chatter || {};
+check(CH.maxLines > 0 && CH.typeCharsPerSecond > 0, 'chatter limits set');
+check(CH.ambientMinSeconds > 0 && CH.ambientMaxSeconds >= CH.ambientMinSeconds, 'ship-log trickle gap is sane');
+
 // ---------- Sync defaults ----------
 ctx.localStorage = { getItem: () => null, setItem: () => {} };
 ctx.addEventListener = () => {};

@@ -22,7 +22,12 @@ One static site, two browser windows on the GM laptop.  The laptop screen shows 
 
 ## State
 
-The whole table state is one small object (`OMS.sync.defaultState()` in `js/sync.js`): which screen is up, the location, how many EP-7 locks are done, the round, counters (mines, work orders), and clocks.  Every button on the control page changes that object and publishes all of it.  RESET SESSION puts it back to the defaults.
+The whole table state is one small object (`OMS.sync.defaultState()` in `js/sync.js`): which screen is up, the location, how many EP-7 locks are done, the round, counters (mines, work orders), clocks, the chatter log, and whether the blinkspace pulse is on.  Every button on the control page changes that object and publishes all of it.  RESET SESSION puts it back to the defaults.
+
+## Chatter and sound
+
+- The chatter log lives in the state, capped at `chatter.maxLines`.  The control page adds lines.  The quiet ship-log trickle runs on the control page, so it stops when that page is closed.
+- Sound plays from the TV window.  Browsers block sound until someone clicks or presses a key in that window.  Pressing F for full screen does it.  The TV tells the control page whether sound is unlocked, and the control page shows it under the chatter buttons.
 
 ## Rules of thumb
 

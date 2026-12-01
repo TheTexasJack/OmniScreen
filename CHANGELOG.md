@@ -2,6 +2,13 @@
 
 Newest at the top.
 
+## v0.2.0 (2026-12-01)
+
+- NPC chatter column down the right side of the Idle screen (and the Combat HUD once it exists).  Lines type in at the bottom, older lines fade and drop off the top.  REM and RHANT show their pixel heads, REMNANT shows as broken static or plain work orders, SYS is dim ship-log noise.
+- Control page: fire any line from the Saturday bark banks, type your own as any speaker, clear the log, and pause the quiet ship-log trickle.
+- Blinkspace pulse, manual only: one button logs the pulse and loops Nathan's `pulse.mp3` on the TV until it's turned off.  The control page shows whether the TV's sound is unlocked.
+- Ship strip labels shortened to fit beside the column.
+
 ## v0.1.1 (2026-12-01)
 
 - Idle screen: R.O.C.K. is now Nathan's pirate-tagged token, recolored green (`assets/rock-token-green.png`).  The original is kept at `assets/rock-pirate-tagged.png`.
