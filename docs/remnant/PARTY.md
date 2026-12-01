@@ -4,7 +4,7 @@ The lance, as of 2026-12-01.  Four players, so use the 4-PC version of every enc
 
 | Callsign | Pilot | Mech | Frame | Sheet |
 | --- | --- | --- | --- | --- |
-| Alpha | Utaka-Alpha-DG | Drake | Kidd | Placeholder |
+| Alpha | Utaka-Alpha-DG | Drake | Kidd | Temporary stand-in |
 | The Goat | Joseph River | Deez | Goblin | From COMP/CON |
 | Orange | Jeramiah Gottwald | Orange | Everest | Placeholder |
 | Blue | Blue | Blue | Nelson | Placeholder |
@@ -40,8 +40,19 @@ Stand-ins until the real exports arrive.  These show each frame's base stats onl
 
 | Callsign | Frame | Size | HP | Armor | Evasion | E-Defense | Speed | Sensors | Heat cap | Repair cap |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Alpha | Kidd | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
 | Orange | Everest | 1 | 10 | 0 | 8 | 8 | 4 | 10 | 6 | 5 |
 | Blue | Nelson | 1 | 8 | 0 | 11 | 7 | 5 | 5 | 6 | 5 |
 
-The Kidd isn't in the core book, so its stats wait for Alpha's export.
+### Alpha: Drake (Kidd), temporary
+
+The Kidd is an IPS-N frame from *No Room for a Wallflower*, so it isn't in the core book.  Nathan made a temporary pilot to stand in.  **It is LL3, one level above the party**, so treat its numbers as a rough guide.
+
+From the temporary export:
+
+| HP | Structure | Stress | Speed | Repair cap |
+| --- | --- | --- | --- | --- |
+| 10 | 4 | 4 | 6 | 5 |
+
+These are the export's current values.  They include mech skills, Grit, and gear, so they aren't the frame's base stats.  Still to come: the rest of the Kidd's stats (Size, Armor, Evasion, E-Defense, Sensors, Heat cap, Save, Tech attack, SP), its traits, and its core system.  Those wait on a screenshot of the frame page or Alpha's real export.
+
+**Temporary loadout:** Blackspot Targeting Laser on the main mount.  Systems: Turret Drones, Personalizations, Manipulators, Custom Paint Job, Pattern-A Jericho Deployable Cover, Pattern-A Smoke Charges, Omnibus Plate, Field-Approved Brass-Ignorant Modifications.
