@@ -10,6 +10,7 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
+.preview,.preview body{cursor:default}
 body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialiased}
 
 .stage{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--bg);overflow:hidden}

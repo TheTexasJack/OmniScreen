@@ -56,7 +56,8 @@
     },
 
     // Display side: call onState for every new state.  Asks the control window for the latest on start.
-    listen: function (onState) {
+    // quiet: a preview copy of the TV that must not say hello (the control page counts hellos as the TV).
+    listen: function (onState, quiet) {
       var last = -1;
       function take(s) { if (s && s.seq !== last) { last = s.seq; onState(s); } }
       if (channel) channel.addEventListener('message', function (ev) { if (ev.data && ev.data.type === 'state') take(ev.data.state); });
@@ -64,7 +65,7 @@
         if (ev.key === CFG.storageKey && ev.newValue) { try { take(JSON.parse(ev.newValue)); } catch (e) { /* ignore */ } }
       });
       take(load());
-      if (channel) channel.postMessage({ type: 'hello' });
+      if (channel && !quiet) channel.postMessage({ type: 'hello' });
     },
 
     // Control side: answer a display that just opened.

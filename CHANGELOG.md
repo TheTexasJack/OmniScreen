@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.2.1 (2026-12-01)
+
+- Control page: a small live preview of the TV, pinned on the right so it stays in view while you scroll the bark buttons.  It's silent, it can be collapsed, and it never counts as the TV for the link light.
+
 ## v0.2.0 (2026-12-01)
 
 - NPC chatter column down the right side of the Idle screen (and the Combat HUD once it exists).  Lines type in at the bottom, older lines fade and drop off the top.  REM and RHANT show their pixel heads, REMNANT shows as broken static or plain work orders, SYS is dim ship-log noise.

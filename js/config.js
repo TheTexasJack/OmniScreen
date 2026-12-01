@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.2.0';
+  OMS.VERSION = '0.2.1';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -38,6 +38,9 @@
 
     // Blinkspace pulse audio bed, played from the TV window
     pulse: { volume: 0.6 },
+
+    // Small TV preview on the control page
+    preview: { width: 480, storageKey: 'omniscreen.preview' },
 
     // Screen changes
     fade: { screenMs: 450 },

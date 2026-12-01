@@ -5,6 +5,9 @@
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('stage');
   var BUILT = { idle: true };   // screens that exist so far
+  // ?preview=1 is the small copy on the control page: silent, no hello, no full screen.
+  var PREVIEW = /[?&]preview=1/.test(location.search);
+  if (PREVIEW) document.documentElement.classList.add('preview');
   var state = null;
 
   // ---------- Stage scaling ----------
@@ -190,14 +193,16 @@
   audio.src = C.pulse.audio;
   audio.volume = CFG.pulse.volume;
   var audioUnlocked = false;
-  function reportAudio() { OMS.sync.send('audio', { unlocked: audioUnlocked, playing: !audio.paused }); }
+  function reportAudio() { if (!PREVIEW) OMS.sync.send('audio', { unlocked: audioUnlocked, playing: !audio.paused }); }
   function applyPulse() {
+    if (PREVIEW) return;
     if (state && state.pulse) {
       var p = audio.play();
       if (p && p.then) p.then(function () { audioUnlocked = true; reportAudio(); }, function () { audioUnlocked = false; reportAudio(); });
     } else { audio.pause(); audio.currentTime = 0; reportAudio(); }
   }
   function unlockAudio() {
+    if (PREVIEW) return;
     if (audioUnlocked) return;
     // A silent play and pause inside the gesture unlocks sound for later.
     audio.muted = true;
@@ -226,10 +231,11 @@
     applyPulse();
   }
 
-  OMS.sync.listen(render);
+  OMS.sync.listen(render, PREVIEW);
 
   // Double-click or F toggles full screen on the TV window.
   function fullscreen() {
+    if (PREVIEW) return;
     if (document.fullscreenElement) document.exitFullscreen();
     else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
   }

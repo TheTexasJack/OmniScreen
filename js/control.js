@@ -157,6 +157,17 @@
     $('pulse').classList.toggle('on', state.pulse);
   }
 
+  // ---------- TV preview ----------
+  document.documentElement.style.setProperty('--preview-w', OMS.CONFIG.preview.width + 'px');
+  var pv = $('previewBox');
+  try { if (localStorage.getItem(OMS.CONFIG.preview.storageKey) === 'closed') pv.open = false; } catch (e) { /* fine */ }
+  function loadPreview() { if (pv.open && !$('preview').src) $('preview').src = 'display.html?preview=1'; }
+  pv.addEventListener('toggle', function () {
+    try { localStorage.setItem(OMS.CONFIG.preview.storageKey, pv.open ? 'open' : 'closed'); } catch (e) { /* fine */ }
+    loadPreview();
+  });
+  loadPreview();
+
   $('ver').textContent = OMS.VERSION;
   draw();
   OMS.sync.publish(state);

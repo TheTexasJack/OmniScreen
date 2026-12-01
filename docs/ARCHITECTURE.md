@@ -24,6 +24,10 @@ One static site, two browser windows on the GM laptop.  The laptop screen shows 
 
 The whole table state is one small object (`OMS.sync.defaultState()` in `js/sync.js`): which screen is up, the location, how many EP-7 locks are done, the round, counters (mines, work orders), clocks, the chatter log, and whether the blinkspace pulse is on.  Every button on the control page changes that object and publishes all of it.  RESET SESSION puts it back to the defaults.
 
+## TV preview
+
+The control page shows `display.html?preview=1` in a small frame.  Preview mode draws the same state, plays no sound, ignores full screen, and never says hello, so the TV link light only turns green for the real TV window.
+
 ## Chatter and sound
 
 - The chatter log lives in the state, capped at `chatter.maxLines`.  The control page adds lines.  The quiet ship-log trickle runs on the control page, so it stops when that page is closed.
