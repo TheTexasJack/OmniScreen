@@ -6,9 +6,51 @@ Short lines for REM and RHANT, sorted by when to use them.  Read them, or later 
 
 - **REM** (Proxima).  Patient, exact, compassionate.  Finishes a sentence only once sure it's accurate.  Counts things.  Fears for the crew.
 - **RHANT** (Deimos).  Loud, forceful, protective.  Treats firepower and crew protection as the same job.  Wants to be let out to fight.
-- **REMNANT.**  Only static for now.  No words on comms.  Written below as `[STATIC]` with a note on how it sounds.
+- **REMNANT.**  Static on comms.  Written below as `[STATIC]` with a note on how it sounds.  His words reach the players as text (work orders, console screens) and in direct conversation when you voice him.  See the voice guide below.
 
 REM and RHANT are trapped inside REMNANT, so their lines break through.  They are talking past each other more than to the Lancers.  Use them sparingly: one or two a round at most, and none on a player's turn while they're thinking.
+
+## REMNANT voice guide
+
+From Nathan (1 December): REMNANT is paracausal.  He sees the past and the future, and he doesn't always know which one he's looking at.
+
+**The rules**
+
+1. **Tense slips.**  He talks about where the Lancers were, are, and are about to be, sometimes in one sentence.  "You armed the interlock.  Arm it carefully."
+2. **Orders arrive early.**  A work order can show up before the damage it asks to repair.  Timestamps can run a few minutes ahead.  He thanks people for jobs they haven't done yet.
+3. **He expects them to be where they're going.**  He'll address a Lancer as if they're already at the next objective.  If they aren't, he finds that odd, never wrong.
+4. **Every line is a signpost.**  However strange the wording, each one points at something real and useful: a place, an object, a step, a danger.  The players should be able to act on it.  That's what keeps him from being a riddle machine, which the guide warns against.
+5. **He wants things repaired.**  Stripping the ship offends him.  He refused to unlock things for the pirates and handed them repair jobs instead.
+6. **He never explains how he knows.**  The guide is firm that his temporal perception is never explained at the table.
+7. **Calm and exact.**  Literal more than poetic.  Sometimes annoyed by feelings from REM and RHANT that he can't place.
+
+**Work order format**
+
+```
+WORK ORDER <number> // <TASK>: <WHAT>, <WHERE> // <DETAIL> // <STATUS OR THANK YOU>
+```
+
+Number them upward from about 2280 through the session, so the players can see they're the latest of many.  Statuses: ASSIGNED, OVERDUE, THANK YOU, THANK YOU FOR <doing the thing>, CANCELLED // NOT REQUIRED.
+
+**Examples for this session**
+
+| When | What REMNANT says | What it tells the players |
+| --- | --- | --- |
+| SAFE-01, a round before the interlock is armed | `WORK ORDER 2288 // REPAIR: SPINE LAMP HOUSING, FRAME 112 // PRIORITY: ROUTINE // THANK YOU` | The lamp at frame 112 matters.  Something is about to happen to it. |
+| E-17, start | `WORK ORDER 2290 // REPAIR: ENCLOSURE DOOR, E-17 // DAMAGE: 300 MM CUT, FULL DEPTH // THANK YOU` | The door is going to be cut through unless they stop it. |
+| E-17, if they win | `WORK ORDER 2290 // CANCELLED // NOT REQUIRED` | They changed what he saw.  Let that land. |
+| SC-1, start | `WORK ORDER 2291 // REPAIR: KEY LOCKER SEAL, SC-1 ROOM // ASSIGNED TO <CALLSIGN> // THANK YOU FOR OPENING IT` | The keys are in the locker, and this Lancer is the one who opens it. |
+
+**Conversation lines**, for when a player talks to him directly:
+
+| Line | What it points at |
+| --- | --- |
+| "You are standing at the door.  You were standing at the door.  You may go in now." | The SC-1 enclosure door is the way forward. |
+| "Thank you for repairing the lamp."  (They haven't.) | His work orders, and the lamp at frame 112. |
+| "You will want the keys.  You wanted them yesterday as well." | The SC-1 key locker. |
+| "The pirates asked me to open things.  I asked them to close things.  We did not agree." | His stance on stripping the ship, and why he won't help anyone loot. |
+| "Six orders.  You dismissed six orders.  You will complete one.  I have already thanked you." | The work-order history, and that they'll do one eventually. |
+| "Someone will be alone in the bay.  Not yet.  Please don't." | The Lance bay and the final fight.  Use sparingly, as foreshadowing. |
 
 ## SAFE-01, finishing the fight
 
