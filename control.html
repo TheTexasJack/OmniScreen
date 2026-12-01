@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="omniscreen-version" content="0.1.0">
+<title>OMNISCREEN // GM control</title>
+<link rel="stylesheet" href="css/control.css?v=0.1.0">
+</head>
+<body>
+<header class="top">
+  <h1>OMNISCREEN <span>GM control</span></h1>
+  <div class="link" id="link">TV: NOT SEEN</div>
+  <button type="button" id="openTv" class="primary">OPEN TV WINDOW</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Screen on the TV</h2>
+    <div class="row wrap" id="screens"></div>
+  </section>
+
+  <section class="card">
+    <h2>Idle screen</h2>
+    <label class="field">Location
+      <select id="location"></select>
+    </label>
+    <div class="field">EP-7 locks done
+      <div class="stepper"><button type="button" data-step="locksDone" data-by="-1">-</button><output id="locksDone"></output><button type="button" data-step="locksDone" data-by="1">+</button></div>
+    </div>
+    <div class="field">Work orders open
+      <div class="stepper"><button type="button" data-step="workOrders" data-by="-1">-</button><output id="workOrders"></output><button type="button" data-step="workOrders" data-by="1">+</button></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Session</h2>
+    <p class="hint">Reset puts every screen, lock, counter, and clock back to the start of the session.</p>
+    <button type="button" id="reset" class="danger">RESET SESSION</button>
+  </section>
+</main>
+
+<footer class="foot">v<span id="ver"></span>.  Put the TV window on the TV, then press F or double-click it for full screen.</footer>
+
+<script src="js/config.js?v=0.1.0"></script>
+<script src="js/content.js?v=0.1.0"></script>
+<script src="js/sync.js?v=0.1.0"></script>
+<script src="js/control.js?v=0.1.0"></script>
+</body>
+</html>

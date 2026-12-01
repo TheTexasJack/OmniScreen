@@ -14,7 +14,9 @@ Boundaries (D-007): no map, player-facing only, and read-only first.
 
 ## Status
 
-Planning.  OMNISCREEN is built on Foundry VTT (decision D-005).  No other tech stack is chosen and there is no app code yet.  Direction is being worked out in `docs/DIRECTION.md`, and settled calls go in `docs/DECISIONS.md`.
+v1 in progress for the 5 December 2026 session: a hand-driven screen run from the GM laptop (D-005 fallback, D-008 stack).  Foundry comes after that.  Direction is in `docs/DIRECTION.md`, and settled calls go in `docs/DECISIONS.md`.
+
+**Run it.**  Open `control.html` on the laptop.  Press OPEN TV WINDOW, drag the new window onto the TV, and press F on it for full screen.  Both windows must come from the same place (the GitHub Pages site, or one local folder served with `python3 -m http.server`).  See `docs/ARCHITECTURE.md`.
 
 ## The setup at the table
 

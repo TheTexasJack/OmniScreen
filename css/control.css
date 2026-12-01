@@ -1,0 +1,31 @@
+/* OMNISCREEN GM control page.  Big buttons, readable in a dim room. */
+:root{
+  --bg:#020503; --panel:#07110a; --line:#1f5a2a; --line-hi:#66e07a; --text:#d9ffdc; --dim:#79a57f;
+  --accent:#ffb000; --alert:#ff4b3e;
+  --f-mono:"Roboto Mono","DejaVu Sans Mono","Droid Sans Mono","Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-mono)}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;background:var(--panel);border-bottom:2px solid var(--line)}
+h1{margin:0;font-size:22px;letter-spacing:.16em;color:var(--line-hi);flex:1}
+h1 span{color:var(--dim);font-size:15px;letter-spacing:.1em}
+h2{margin:0 0 12px;font-size:15px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.link{font-size:14px;letter-spacing:.1em;color:var(--alert)}
+.link.ok{color:var(--line-hi)}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;padding:16px 20px}
+.card{background:var(--panel);border:1px solid var(--line);padding:16px}
+.row{display:flex;gap:10px}
+.wrap{flex-wrap:wrap}
+button,select{font:inherit;color:var(--text);background:#000;border:2px solid var(--line);min-height:52px;padding:0 16px;letter-spacing:.08em;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--line-hi);outline:none}
+button.on{background:var(--line-hi);border-color:var(--line-hi);color:#000;font-weight:700}
+button.primary{border-color:var(--accent);color:var(--accent)}
+button.danger{border-color:var(--alert);color:var(--alert)}
+.screen-btn{flex:1 1 140px}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;font-size:15px}
+select{min-width:0;flex:1;max-width:100%}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:56px;padding:0;font-size:24px}
+.stepper output{min-width:70px;text-align:center;font-size:22px;color:var(--accent)}
+.hint{margin:0 0 12px;color:var(--dim);font-size:14px;line-height:1.5}
+.foot{padding:12px 20px 24px;color:var(--dim);font-size:13px}

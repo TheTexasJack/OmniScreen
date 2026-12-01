@@ -1,5 +1,42 @@
 # Architecture
 
-How the code is laid out.  No tech stack is chosen yet (see [DECISIONS.md](DECISIONS.md)).
+How the code is laid out.  Stack: D-008 in [DECISIONS.md](DECISIONS.md).
 
-*Stub created 2026-12-01.  Not written yet.*
+## The idea
+
+One static site, two browser windows on the GM laptop.  The laptop screen shows the GM control page.  The TV, plugged in over HDMI as a second screen, shows the display page full screen.  The control page owns the state and sends every change to the display.  The display only draws what it is told.  Nothing runs on a server.
+
+## Files
+
+| File | Job |
+| --- | --- |
+| `index.html` | Landing page with links to the two windows |
+| `control.html`, `js/control.js`, `css/control.css` | GM control page.  Buttons for each screen and every tracker |
+| `display.html`, `js/display.js`, `css/display.css` | The TV.  A fixed 1920 by 1080 stage, scaled to fit whatever screen it is on |
+| `js/config.js` | `OMS.VERSION` and every number: stage size, timings, clock sizes, counter limits |
+| `js/content.js` | Player-facing words for the session: screens, locks, locations, ship strip, R.O.C.K. lines |
+| `js/sync.js` | Sends state from control to display.  BroadcastChannel for live changes, localStorage so a reloaded window gets the latest |
+| `assets/icons/` | Art the screens use.  REM and RHANT heads are copies of `reference/remnant/icons/` |
+| `tools/stamp.js` | Writes `OMS.VERSION` into every page's version tag and `?v=` cache-busters |
+| `tools/smoke-test.js` | Checks config and content load and agree, pages are stamped, links exist, and no em dashes in content |
+
+## State
+
+The whole table state is one small object (`OMS.sync.defaultState()` in `js/sync.js`): which screen is up, the location, how many EP-7 locks are done, the round, counters (mines, work orders), and clocks.  Every button on the control page changes that object and publishes all of it.  RESET SESSION puts it back to the defaults.
+
+## Rules of thumb
+
+- Words go in `js/content.js`.  Numbers go in `js/config.js`.  Code reads both.
+- Fonts are local system fonts (Roboto Mono, falling back to DejaVu Sans Mono on Linux Mint), so the screen looks right with no internet.
+- The display never changes state.  If the TV window is closed or reloaded, it picks up where the control page left it.
+
+## Running it locally
+
+If the shop's internet is down, run it from a copy of the repo on the laptop:
+
+```
+cd OmniScreen
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000/control.html`.  Both windows must come from the same address, or they can't hear each other.

@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+/* OMNISCREEN smoke test.  No dependencies.  Usage: node tools/smoke-test.js
+   Checks that config and content load, that they agree with each other, that every page is
+   stamped with the current version, that every local file a page links to exists, and that
+   player-facing text follows the prose rules. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ROOT = path.join(__dirname, '..');
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+let failures = 0;
+let passes = 0;
+
+function check(ok, msg) {
+  if (ok) passes++;
+  else { failures++; console.error('FAIL  ' + msg); }
+}
+
+// ---------- Load the shared scripts the way a browser would ----------
+const ctx = {};
+ctx.globalThis = ctx;
+vm.createContext(ctx);
+for (const f of ['js/config.js', 'js/content.js']) {
+  try { vm.runInContext(read(f), ctx, { filename: f }); check(true, f); }
+  catch (e) { check(false, `${f} failed to load: ${e.message}`); }
+}
+const OMS = ctx.OMS || {};
+const CFG = OMS.CONFIG || {};
+const C = OMS.CONTENT || {};
+const S = CFG.session || {};
+
+// ---------- Config ----------
+check(/^\d+\.\d+\.\d+$/.test(OMS.VERSION || ''), 'OMS.VERSION is x.y.z');
+check(CFG.stage && CFG.stage.width > 0 && CFG.stage.height > 0, 'stage size set');
+check(CFG.sync && CFG.sync.channel && CFG.sync.storageKey, 'sync channel and storage key set');
+
+// ---------- Content agrees with config ----------
+const screenIds = (C.screens || []).map((s) => s.id);
+for (const id of ['idle', 'brief', 'combat', 'comms', 'takeover']) check(screenIds.includes(id), `screen "${id}" listed in content`);
+check((C.locks || []).length === S.locksTotal, 'one lock in content per locksTotal in config');
+check((C.coupler || []).length === S.locksTotal + 1, 'one coupler readout per lock count (0 to locksTotal)');
+check((C.locations || []).length > 0, 'at least one location');
+check(new Set((C.locations || []).map((l) => l.id)).size === (C.locations || []).length, 'location ids are unique');
+for (const k of Object.keys(S.counters || {})) {
+  const c = S.counters[k];
+  check(c.min <= c.start && c.start <= c.max, `counter ${k}: min <= start <= max`);
+}
+for (const k of Object.keys(S.clocks || {})) check(S.clocks[k].segments > 0, `clock ${k} has segments`);
+check((C.rock && C.rock.lines || []).length > 0, 'R.O.C.K. has status lines');
+
+// ---------- Sync defaults ----------
+ctx.localStorage = { getItem: () => null, setItem: () => {} };
+ctx.addEventListener = () => {};
+try {
+  vm.runInContext(read('js/sync.js'), ctx, { filename: 'js/sync.js' });
+  const st = ctx.OMS.sync.defaultState();
+  check(st.screen === 'idle', 'session starts on the Idle screen');
+  check(C.locations.some((l) => l.id === st.locationId), 'default location exists');
+  for (const k of Object.keys(S.counters)) check(st.counters[k] === S.counters[k].start, `default counter ${k}`);
+} catch (e) { check(false, `js/sync.js failed: ${e.message}`); }
+
+// ---------- Pages: version stamp and local links ----------
+const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
+check(pages.includes('display.html') && pages.includes('control.html'), 'display.html and control.html exist');
+for (const page of pages) {
+  const html = read(page);
+  const meta = html.match(/<meta name="omniscreen-version" content="([^"]*)"/);
+  check(meta && meta[1] === OMS.VERSION, `${page} stamped v${OMS.VERSION} (run node tools/stamp.js)`);
+  const refs = [...html.matchAll(/(?:src|href)="([^"#:]+?)(?:\?v=([^"]*))?"/g)];
+  for (const [, ref, v] of refs) {
+    check(fs.existsSync(path.join(ROOT, ref)), `${page} links to ${ref}, which exists`);
+    if (/^(js|css)\//.test(ref)) check(v === OMS.VERSION, `${page}: ${ref} has ?v=${OMS.VERSION}`);
+  }
+}
+
+// ---------- Prose rules on player-facing text ----------
+const prose = read('js/content.js');
+check(!/—/.test(prose), 'no em dashes in js/content.js');
+
+// ---------- Report ----------
+if (failures) {
+  console.error(`smoke-test: ${failures} failed, ${passes} passed`);
+  process.exit(1);
+}
+console.log(`smoke-test: all ${passes} checks passed (v${OMS.VERSION})`);

@@ -1,0 +1,45 @@
+/* OMNISCREEN config.  Every number the app uses lives here.
+   Words live in js/content.js.  Bump VERSION on every code change, then run `node tools/stamp.js`. */
+(function (root) {
+  'use strict';
+  var OMS = root.OMS = root.OMS || {};
+
+  OMS.VERSION = '0.1.0';
+
+  OMS.CONFIG = {
+    // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
+    stage: { width: 1920, height: 1080 },
+
+    // Local sync between the control window and the TV window.  Bump the key's suffix if the state shape changes.
+    sync: {
+      channel: 'omniscreen',
+      storageKey: 'omniscreen.state.v1'
+    },
+
+    // Idle screen
+    idle: {
+      rockSize: 420,         // px, R.O.C.K. placeholder width on the stage
+      rockBobPx: 18,         // how far he floats up and down
+      rockBobSeconds: 4.2,   // one float cycle
+      rockLineSeconds: 8,    // how long each R.O.C.K. status line stays up
+      clockTickMs: 1000      // wall clock refresh
+    },
+
+    // Screen changes
+    fade: { screenMs: 450 },
+
+    // Session numbers for 5 December 2026.  Words for these live in js/content.js.
+    session: {
+      locksTotal: 3,
+      startRound: 1,
+      workOrderStart: 2288,
+      clocks: {
+        e17door: { segments: 5 }
+      },
+      counters: {
+        mines: { start: 4, min: 0, max: 9 },
+        workOrders: { start: 6, min: 0, max: 99 }
+      }
+    }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

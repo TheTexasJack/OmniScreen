@@ -2,6 +2,14 @@
 
 Newest at the top.
 
+## v0.1.0 (2026-12-01)
+
+- First app code.  D-008 records the stack: plain static pages, no build, no server.
+- GM control page (`control.html`) and TV display (`display.html`), synced inside the browser.
+- Idle screen: R.O.C.K. placeholder, the EP-7 three-lock tracker, and the ship status strip (location, coupler, REM, RHANT, work orders).
+- Control: pick the screen, the location, locks done, and work orders open.  Reset the session.
+- `js/config.js`, `js/content.js`, `tools/stamp.js`, and `tools/smoke-test.js`.
+
 ## 2026-12-01 (boundaries)
 
 - D-007: no map, player-facing only, read-only first.

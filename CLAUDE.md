@@ -16,8 +16,8 @@ A TTRPG screen interface for the Foundry VTT Nathan is building. No build step. 
 ## Not built yet (2026-12-01)
 
 - Claude Code is not set up on Nathan's machine.  It will follow the Gnomeworks setup if and when it is needed.  See [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
-- `js/config.js`, `tools/stamp.js`, and `tools/smoke-test.js` do not exist yet.  They arrive with the first app code, once [docs/DECISIONS.md](docs/DECISIONS.md) records a tech stack.  Until then, doc-only changes skip the version, stamp, and smoke-test steps.
-- HANDOFF, TASKS, DESIGNS, ARCHITECTURE, ASSETS, and ENVIRONMENT are stubs.  Fill them in as the work reaches them.
+- `js/config.js`, `tools/stamp.js`, and `tools/smoke-test.js` exist as of v0.1.0 (stack: D-008).  Doc-only changes still skip the version, stamp, and smoke-test steps.
+- DESIGNS and ENVIRONMENT are stubs.  Fill them in as the work reaches them.
 
 ## Carried over from v0.1
 

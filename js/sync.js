@@ -1,0 +1,73 @@
+/* OMNISCREEN local sync.
+   The control window owns the state.  It saves it to localStorage and posts it on a BroadcastChannel.
+   The TV window only listens and draws.  No server: both windows must be open from the same site. */
+(function (root) {
+  'use strict';
+  var OMS = root.OMS = root.OMS || {};
+  var CFG = OMS.CONFIG.sync;
+
+  function defaultState() {
+    var S = OMS.CONFIG.session, C = OMS.CONTENT, counters = {}, clocks = {}, k;
+    for (k in S.counters) counters[k] = S.counters[k].start;
+    for (k in S.clocks) clocks[k] = 0;
+    return {
+      seq: 0,
+      screen: 'idle',
+      locationId: C.locations[0].id,
+      locksDone: 0,
+      round: S.startRound,
+      counters: counters,
+      clocks: clocks
+    };
+  }
+
+  function load() {
+    var base = defaultState();
+    try {
+      var raw = root.localStorage.getItem(CFG.storageKey);
+      if (!raw) return base;
+      var saved = JSON.parse(raw);
+      // Fill in anything a newer version added.
+      for (var k in base) if (!(k in saved)) saved[k] = base[k];
+      for (k in base.counters) if (!(k in saved.counters)) saved.counters[k] = base.counters[k];
+      for (k in base.clocks) if (!(k in saved.clocks)) saved.clocks[k] = base.clocks[k];
+      return saved;
+    } catch (e) { return base; }
+  }
+
+  function save(state) {
+    try { root.localStorage.setItem(CFG.storageKey, JSON.stringify(state)); } catch (e) { /* private window: sync still works over the channel */ }
+  }
+
+  var channel = null;
+  try { channel = new root.BroadcastChannel(CFG.channel); } catch (e) { channel = null; }
+
+  OMS.sync = {
+    defaultState: defaultState,
+    load: load,
+
+    // Control side: publish the whole state.
+    publish: function (state) {
+      state.seq = (state.seq || 0) + 1;
+      save(state);
+      if (channel) channel.postMessage({ type: 'state', state: state });
+    },
+
+    // Display side: call onState for every new state.  Asks the control window for the latest on start.
+    listen: function (onState) {
+      var last = -1;
+      function take(s) { if (s && s.seq !== last) { last = s.seq; onState(s); } }
+      if (channel) channel.onmessage = function (ev) { if (ev.data && ev.data.type === 'state') take(ev.data.state); };
+      root.addEventListener('storage', function (ev) {
+        if (ev.key === CFG.storageKey && ev.newValue) { try { take(JSON.parse(ev.newValue)); } catch (e) { /* ignore */ } }
+      });
+      take(load());
+      if (channel) channel.postMessage({ type: 'hello' });
+    },
+
+    // Control side: answer a display that just opened.
+    onHello: function (fn) {
+      if (channel) channel.addEventListener('message', function (ev) { if (ev.data && ev.data.type === 'hello') fn(); });
+    }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

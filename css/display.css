@@ -1,0 +1,92 @@
+/* OMNISCREEN TV display.  Green terminal look, after OMNISLATE's "military" skin.
+   Layout is drawn on a fixed stage (size in js/config.js) and scaled to fit the TV. */
+:root{
+  --bg:#020503; --panel:#050b06; --panel-hi:#08140a;
+  --line:#1f5a2a; --line-hi:#66e07a; --text:#d9ffdc; --dim:#79a57f;
+  --accent:#ffb000; --accent-soft:rgba(255,176,0,.14);
+  --ok:#66e07a; --alert:#ff4b3e; --white:#ffffff;
+  --f-mono:"Roboto Mono","DejaVu Sans Mono","Droid Sans Mono","Liberation Mono",monospace;
+  --fade:450ms;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
+body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialiased}
+
+.stage{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--bg);overflow:hidden}
+.screen{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity var(--fade) ease,visibility 0s linear var(--fade)}
+.screen.on{opacity:1;visibility:visible;transition:opacity var(--fade) ease}
+
+/* CRT scanlines over everything */
+.scan{position:absolute;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 3px,rgba(0,0,0,.22) 3px 4px);
+  box-shadow:inset 0 0 220px rgba(0,0,0,.75)}
+
+/* ---------- Top bar ---------- */
+.bar{position:absolute;left:0;right:0;top:0;height:96px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 56px;border-bottom:2px solid var(--line);background:var(--panel);text-transform:uppercase}
+.bar-l{display:flex;align-items:baseline;gap:22px}
+.bar-l b{font-size:40px;letter-spacing:.18em;color:var(--line-hi)}
+.bar-l span{font-size:28px;letter-spacing:.22em;color:var(--accent)}
+.bar-c{font-size:26px;letter-spacing:.16em;color:var(--dim)}
+.bar-r{font-size:44px;letter-spacing:.08em;color:var(--text);font-variant-numeric:tabular-nums}
+
+/* ---------- Idle ---------- */
+.idle-main{position:absolute;left:0;right:0;top:96px;bottom:200px;display:grid;grid-template-columns:860px 1fr}
+.idle-rock{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:2px solid var(--line)}
+.rock{width:var(--rock-size,420px);height:auto;overflow:visible;animation:bob var(--bob-s,4.2s) ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(calc(var(--bob-px,18px) * -1))}50%{transform:translateY(var(--bob-px,18px))}}
+.rock .ink{stroke:var(--line-hi);stroke-width:4;stroke-linecap:round;fill:none}
+.rock .ink.thin{stroke-width:2.5}
+.rock .fill-ink{fill:var(--line-hi)}
+.rock .hole{fill:var(--bg);stroke:var(--line-hi);stroke-width:3.5}
+.rock .body{fill:#0f2a14;stroke:var(--line-hi);stroke-width:4.5;stroke-linejoin:round}
+.rock .top{fill:#1a4421;stroke:var(--line-hi);stroke-width:2.5;stroke-linejoin:round}
+.rock .side{fill:#08170b;stroke:var(--line-hi);stroke-width:2.5;stroke-linejoin:round}
+.rock .visor{fill:#000;stroke:var(--line-hi);stroke-width:4}
+.rock .thrust{fill:var(--accent);opacity:.85;animation:thrust .22s steps(2) infinite}
+@keyframes thrust{50%{opacity:.35}}
+.rock .flame{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round}
+.rock .skull{fill:none;stroke:var(--text);stroke-width:2}
+.rock .skull-eye{fill:var(--text)}
+.rock .eyes{animation:blink 6s infinite;transform-origin:117px 100px}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.rock .blink-tip{animation:tip 1.4s steps(1) infinite}
+@keyframes tip{50%{fill:var(--accent)}}
+.rock .dish{animation:dish 7s ease-in-out infinite;transform-origin:36px 44px}
+@keyframes dish{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}
+.rock-name{margin-top:54px;font-size:56px;letter-spacing:.3em;color:var(--line-hi)}
+.rock-line{margin-top:14px;font-size:28px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.rock-line .sep{color:var(--line)}
+#rockLine{color:var(--text)}
+
+.idle-locks{padding:44px 64px;display:flex;flex-direction:column}
+.panel-title{font-size:30px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;padding-bottom:18px;border-bottom:2px solid var(--line)}
+.locks{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:space-around}
+.lock{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:36px}
+.lamp{width:104px;height:104px;border-radius:50%;border:5px solid var(--accent);background:radial-gradient(circle,var(--accent) 0 30%,rgba(255,176,0,.25) 60%,transparent 72%);
+  box-shadow:0 0 34px var(--accent-soft)}
+.lock.done .lamp{border-color:var(--white);background:radial-gradient(circle,#fff 0 46%,rgba(255,255,255,.35) 70%,transparent 76%);box-shadow:0 0 60px rgba(255,255,255,.55)}
+.lock-stage{font-size:26px;letter-spacing:.2em;color:var(--dim)}
+.lock-name{font-size:46px;letter-spacing:.08em;color:var(--text);margin:4px 0}
+.lock-where{font-size:24px;letter-spacing:.14em;color:var(--dim)}
+.lock-state{display:inline-block;margin-top:10px;padding:4px 16px;font-size:28px;letter-spacing:.18em;border:2px solid var(--accent);color:var(--accent)}
+.lock.done .lock-state{border-color:var(--white);color:#000;background:var(--white)}
+.lock.done .lock-name{color:var(--white)}
+
+/* ---------- Ship status strip ---------- */
+.strip{position:absolute;left:0;right:0;bottom:0;height:200px;display:grid;grid-template-columns:1.9fr 1fr 1fr 1fr .9fr;
+  border-top:2px solid var(--line);background:var(--panel)}
+.cell{padding:30px 36px;border-right:2px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+.cell:last-child{border-right:0}
+.cell-k{font-size:24px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+.cell-v{font-size:34px;letter-spacing:.06em;color:var(--text);text-transform:uppercase;line-height:1.2}
+.cell-v.big{font-size:72px;color:var(--accent);line-height:1}
+.cell-v.warn{color:var(--accent)}
+.cell-v.ok{color:var(--white)}
+.cell-v.flicker{animation:flicker 5s infinite}
+@keyframes flicker{0%,88%,92%,100%{opacity:1}90%{opacity:.25}91%{opacity:.8}}
+
+/* ---------- Not built yet ---------- */
+.pending{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.pending-title{font-size:80px;letter-spacing:.2em;color:var(--line-hi)}
+.pending-sub{font-size:32px;letter-spacing:.3em;color:var(--dim);animation:flicker 3s infinite}
