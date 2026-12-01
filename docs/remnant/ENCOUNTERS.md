@@ -1,6 +1,6 @@
 # REMNANT encounter list
 
-Recorded 2026-12-01.  The campaign arc in `reference/remnant/` stays the same.  This list is how the table actually plays it, and it is what OMNISCREEN builds for.
+Recorded 2026-12-01.  The lance is in [PARTY.md](PARTY.md): four players, so use the 4-PC versions.  The campaign arc in `reference/remnant/` stays the same.  This list is how the table actually plays it, and it is what OMNISCREEN builds for.
 
 ## Why this list exists
 
