@@ -123,7 +123,7 @@
     var sp = C.speakers[L.who] || C.speakers.SYS;
     var li = el('li', 'cl ' + sp.cls + (sp.static ? ' static' : ''));
     if (sp.icon) { var img = el('img', 'cl-ico'); img.src = sp.icon; img.alt = ''; li.appendChild(img); }
-    else li.appendChild(el('div', 'cl-ico none', sp.static ? '▒' : '>'));
+    else li.appendChild(el('div', 'cl-ico none', sp.mark || (sp.static ? '▒' : '>')));
     var body = el('div', 'cl-body');
     var head = el('div', 'cl-head');
     head.appendChild(el('b', null, sp.tag));

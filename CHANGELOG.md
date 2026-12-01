@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.2.3 (2026-12-01)
+
+- Chatter speakers: MACHISMO PRIMA ☠, D33ZNu75 ☠, a generic PIRATE ☠, and a generic HELL'S KRAVEN.  Pirates are pink with a skull badge.  Kraven are red with an HK badge.  Type field tags like "P1: Hey!" in the line itself.
+
 ## v0.2.2 (2026-12-01)
 
 - Version handshake.  The TV tells the control page which version it runs.  If the TV is older (a cached page), the control page shows VERSION MISMATCH and the TV reloads itself at a fresh address.  The link light now shows the TV's version.

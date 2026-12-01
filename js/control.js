@@ -71,7 +71,7 @@
   Object.keys(C.speakers).forEach(function (k) {
     var o = document.createElement('option');
     o.value = k;
-    o.textContent = k === 'STATIC' ? 'STATIC (REMNANT)' : k;
+    o.textContent = k === 'STATIC' ? 'STATIC (REMNANT)' : C.speakers[k].tag;
     $('sayWho').appendChild(o);
   });
   $('say').addEventListener('submit', function (e) {

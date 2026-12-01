@@ -39,7 +39,7 @@ summary{cursor:pointer;padding:10px 0;font-size:15px;letter-spacing:.12em;color:
 .lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;padding-bottom:8px}
 .line-btn{text-align:left;min-height:48px;padding:8px 12px;letter-spacing:0;font-size:14px;line-height:1.35;text-transform:none}
 .line-btn b{display:inline-block;min-width:78px;letter-spacing:.08em}
-.line-btn.rem b{color:#c79bff} .line-btn.rhant b{color:var(--line-hi)} .line-btn.remnant b{color:var(--accent)} .line-btn.sys b{color:var(--dim)}
+.line-btn.rem b{color:#c79bff} .line-btn.rhant b{color:var(--line-hi)} .line-btn.remnant b{color:var(--accent)} .line-btn.sys b{color:var(--dim)} .line-btn.pirate b{color:#ff6ad5} .line-btn.kraven b{color:var(--alert)}
 .line-btn.used{opacity:.5}
 .hint.ok{color:var(--line-hi)} .hint.bad{color:var(--alert)}
 .layout{display:flex;align-items:flex-start;gap:0}

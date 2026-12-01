@@ -65,7 +65,11 @@
       REMNANT: { tag: 'REMNANT', icon: null, cls: 'remnant' },
       STATIC: { tag: 'REMNANT', icon: null, cls: 'remnant', static: true },
       SYS: { tag: 'SYS', icon: null, cls: 'sys' },
-      KRAVEN: { tag: 'OPEN CH', icon: null, cls: 'kraven' }
+      // Pirates always sign with a skull.  Type field tags yourself, like "P1: Hey!"
+      MACHISMO: { tag: 'MACHISMO PRIMA \u2620', icon: null, mark: '\u2620', cls: 'pirate' },
+      D33ZNU75: { tag: 'D33ZNu75 \u2620', icon: null, mark: '\u2620', cls: 'pirate' },
+      PIRATE: { tag: 'PIRATE \u2620', icon: null, mark: '\u2620', cls: 'pirate' },
+      KRAVEN: { tag: 'HELL\'S KRAVEN', icon: null, mark: 'HK', cls: 'kraven' }
     },
 
     // Bark banks from docs/remnant/sessions/2026-12-05/05-barks.md, keyed by trigger.
