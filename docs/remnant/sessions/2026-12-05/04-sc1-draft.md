@@ -37,11 +37,22 @@ Lay a hex grid over it about **16 across and 22 deep**.  Check that the SC-1 roo
 
 | Step | What the table does | Cost |
 | --- | --- | --- |
+| Keys | Open the key locker in the SC-1 room (below) and get both keys to the console. | See below |
 | 2.1, keys | Two characters adjacent to SC-1 each turn a command key in the same round.  The lieutenant can be one of them. | A quick action each, same round |
 | 2.2, select | A character adjacent to SC-1 selects STAGED DISCONNECT. | A quick action |
 | 2.3, hold | The load clock runs (below).  At COUPLER RELEASED, Lock 2 is done. | Hold the room |
 
-**Fill in:** where the command keys are (question 2 in the [README](README.md)).  If the Kraven hold one, step 2.1 needs the lieutenant's cooperation, which is a good reason the alliance exists at all.
+### The command keys
+
+Nathan's call (1 December): the keys are found in the SC-1 room itself.
+
+- **The key locker.**  A red-banded, hardwired locker on the wall next to SC-1, the same red band as the SAFE-01 cabinet.  Two keys inside.  It's air-gapped like everything else in EP-7, so nothing on the network can open it.
+- **Why the Kraven need the Lancers.**  The Kraven have held this room for a while and still can't open the locker.  That's the honest reason behind the deal at the door: they need someone who can.
+- **Opening it.**  A character adjacent to the locker makes a Systems check (or a tech attack, if the table prefers) as a full action.  On a success the locker opens.  On a failure, it holds, and they can try again next turn.  A dismounted pilot can do it too, which puts a pilot on foot in the middle of a firefight.  Good drama, if anyone volunteers.
+- **The keys.**  Once the locker is open, any character adjacent to it can take a key as a free action while they're there.  Then steps 2.1 and 2.2 at the console as below.
+- **The console screen.**  When the locker opens, text scrolls on SC-1, from REMNANT: `WORK ORDER EP-7 // STAGE 2 // ASSIGNED.  COMPLETE THE WORK ORDER.`  **TV:** show it exactly like that.
+
+**Continuity.**  Earlier in the campaign, a pirate tried to get information out of REMNANT, and REMNANT ignored the questions and kept demanding the pirate finish the work order.  This is the same fixation, now pointed at the Lancers.  **Fill in:** whether that earlier work order was EP-7 or something else.  If it was EP-7, REMNANT is asking to be separated, which is a big thing for the players to notice.  If it wasn't, he is just being literal about whatever task is open.  Both work.  The guide warns against pinning down REMNANT's motives, so leave it unexplained at the table either way.
 
 **EMERGENCY DUMP.**  The console offers it, and it would end the link at once.  It also kills REM, RHANT, and REMNANT together.  The guide says to state destructive consequences before the roll and to let the players choose them, so say it plainly if anyone reaches for it.  **TV:** the option sits on the console screen in red the whole fight.
 
