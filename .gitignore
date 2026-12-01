@@ -25,3 +25,6 @@ build/
 .env.*
 *.key
 .claude/settings.local.json
+
+# Rulebook ebooks stay out of git (Lancer Third Party License: no Massif text or art)
+*.epub

@@ -4,6 +4,8 @@
 
 This folder holds GM secrets for the whole chapter.  That is on purpose.
 
+**Tier note:** the campaign now runs at Tier 2.  Where the guide says Tier 1, that is out of date (see `docs/remnant/ENCOUNTERS.md`).
+
 | File | What it is |
 | --- | --- |
 | `REMNANT_Campaign_Guide_Revised.v1.3.odt` | The campaign guide, v1.3, 6 November 2026.  The source of truth for REMNANT. |
