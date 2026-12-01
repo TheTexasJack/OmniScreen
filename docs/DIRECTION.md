@@ -2,6 +2,16 @@
 
 Working notes for what OMNISCREEN should be.  Nothing here is settled.  When a question is answered, move it to `DECISIONS.md`.
 
+## Who it's for
+
+Nathan's own table first.  It could become a product for the shop or other tables later, but only after it works in play.  Nothing gets built for sale ahead of that.
+
+## Outside tools on the table (notes, 2026-12-01)
+
+- **Roll20.**  Integration is weak.  Mod (API) scripts need a Pro subscription and run sandboxed inside Roll20 with no outside network calls, and there is no public API to read a game from outside.  If OMNISCREEN needs to stay in sync with the table map, Foundry VTT (self-hosted, open module system) or Owlbear Rodeo (extension SDK) are friendlier options.
+- **ElevenLabs.**  Text to speech through their server API could voice briefs, alerts, and NPC lines.  Render the audio ahead of time at build so it stays cheap and still plays with no network, the same way OMNISLATE bakes in trigger sounds.  An API key would live on the server, never in this repo.
+- **Engines outside the browser.**  A local Claude Code environment can run tools like Godot if OMNISCREEN needs them.  A browser page is still the easier thing to deploy to a wall TV, so a game engine has to earn its place.
+
 ## What the wall TV needs to do
 
 - Fill the screen with no scrolling and no tabs.
