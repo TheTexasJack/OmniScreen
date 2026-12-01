@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.4.3';
+  OMS.VERSION = '0.4.4';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -28,7 +28,7 @@
     // NPC chatter column (right side of Idle and Combat)
     chatter: {
       width: 480,              // px on the stage
-      maxLines: 14,            // oldest lines drop off the top past this
+      maxLines: 14, spareSlots: 3,            // oldest lines drop off the top past this
       typeCharsPerSecond: 40,  // how fast the newest line types in
       fadeFloor: 0.25,         // opacity of the oldest line on screen
       ambientMinSeconds: 50,   // quiet ship-log trickle: random gap between lines

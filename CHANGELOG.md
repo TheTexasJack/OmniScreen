@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.4.4 (2026-12-01)
+
+- Control page: the pre-written REM and RHANT bark buttons are gone.  The REMNANT work orders and static lines stay.  A new "For future use" group holds three empty buttons.  The lines are still in the session barks doc.
+
 ## v0.4.3 (2026-12-01)
 
 - Combat HUD: the ship-log trickle is hidden along with SYS, whatever speaker it uses (REMNANT work orders included).  Lines the GM sends by hand still show.  The toggle is now SYS + SHIP LOG ON HUD and brings both back.

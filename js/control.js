@@ -131,6 +131,24 @@
     d.appendChild(box);
     $('banks').appendChild(d);
   });
+  (function () {
+    var d = document.createElement('details');
+    var sum = document.createElement('summary');
+    sum.textContent = C.spareLabel + ' (' + CH.spareSlots + ')';
+    d.appendChild(sum);
+    var box = document.createElement('div');
+    box.className = 'lines';
+    for (var i = 0; i < CH.spareSlots; i++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'line-btn';
+      b.disabled = true;
+      b.textContent = C.spareLine;
+      box.appendChild(b);
+    }
+    d.appendChild(box);
+    $('banks').appendChild(d);
+  })();
 
   $('ambient').addEventListener('click', function () { state.chatter.ambient = !state.chatter.ambient; commit(); scheduleAmbient(); });
   $('clearLog').addEventListener('click', function () { state.chatter.lines = []; commit(); });

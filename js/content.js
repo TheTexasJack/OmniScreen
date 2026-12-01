@@ -75,65 +75,32 @@
     },
 
     // Bark banks from docs/remnant/sessions/2026-12-05/05-barks.md, keyed by trigger.
+    // REM and RHANT lines were taken off the buttons on 2026-12-01.  They stay in the barks doc.
     // STATIC lines show the note only on the GM page.  The TV shows static.
     banks: [
       { id: 'safe01-fight', label: 'SAFE-01 fight', lines: [
-        ['REM', 'Frame one-one-two.  Port side.  The red band.  Please be careful with the seal.'],
-        ['RHANT', 'Pull it!  Pull the handle!  What are you waiting for?'],
-        ['REM', 'Coupler mode reads automatic.  It has read automatic for a long time.'],
-        ['RHANT', 'Get that pirate off my spine!'],
-        ['REM', 'Amber lamp.  Manual.  Thank you.'],
-        ['REM', 'There are four mines on this spine.  I can\'t tell you where.  I am sorry.  I can tell you there are four.'],
-        ['RHANT', 'Stop hiding behind that Mirage and fight me!'],
-        ['REM', 'That object is an NHP.  It believes it is a rock.  I have decided not to argue with it.'],
-        ['RHANT', 'Throw the rock!  THROW THE ROCK!'],
         ['REMNANT', 'WORK ORDER 2288 // REPAIR: SPINE LAMP HOUSING, FRAME 112 // PRIORITY: ROUTINE // THANK YOU'],
         ['STATIC', 'A low hum that rises in pitch as the T-handle moves.']
       ] },
       { id: 'isolation-armed', label: 'ISOLATION ARMED', lines: [
-        ['STATIC', 'One short, sharp burst.  Then nothing.'],
-        ['REM', 'Isolation armed.  That is one of three.  I would like to see the other two.'],
-        ['RHANT', 'One down!  Now go get the rest of it before he notices!']
-      ] },
-      { id: 'lancer-hit', label: 'Lancer took a hit', lines: [
-        ['REM', 'Your hull is open.  I have the number if you want it.  You don\'t want it.'],
-        ['RHANT', 'Get behind something!  Anything!  Now!'],
-        ['REM', 'Structure damage.  Please move.  Please.'],
-        ['RHANT', 'That\'s MY Lancer you\'re shooting at!']
-      ] },
-      { id: 'pirate-down', label: 'Pirate down', lines: [
-        ['RHANT', 'Ha!  Good!  Next!'],
-        ['REM', 'Their pilot is alive.  I can hear the suit beacon.'],
-        ['RHANT', 'Put another one down like that.  I want to see it again.']
+        ['STATIC', 'One short, sharp burst.  Then nothing.']
       ] },
       { id: 'e17', label: 'E-17 corridor', lines: [
         ['REMNANT', 'WORK ORDER 2290 // REPAIR: ENCLOSURE DOOR, E-17 // DAMAGE: 300 MM CUT, FULL DEPTH // THANK YOU'],
-        ['REM', 'The enclosure door is three hundred millimeters of plate.  Now it is two hundred and forty.'],
-        ['RHANT', 'Stop counting the door and help them!'],
-        ['REM', 'I am helping.  This is how I help.'],
-        ['RHANT', 'The debris is slow!  The lane is fast!  Pick one!'],
-        ['REM', 'The cutter is the one with the glare.  Please stop the cutter.'],
         ['STATIC', 'The corridor lights pulse in time with it.'],
         ['REMNANT', 'WORK ORDER 2290 // CANCELLED // NOT REQUIRED']
       ] },
       { id: 'e17-fail', label: 'E-17 door cut', lines: [
-        ['REM', 'The door is open.  The console is in there.  We needed the console.'],
-        ['RHANT', 'Then go in and take it back!'],
         ['REMNANT', 'WORK ORDER // REPAIR: SC-1 HOUSING // PRIORITY: URGENT']
       ] },
       { id: 'sc1-door', label: 'SC-1 door', lines: [
-        ['REM', 'SC-1 is through there.  So are other people.  I can\'t see how many.'],
-        ['RHANT', 'Guns up.  Whoever\'s in there, guns up.'],
         ['STATIC', 'Long and soft, as the Kraven gun lowers.']
-      ] },
-      { id: 'spare', label: 'Spare lines', lines: [
-        ['REM', 'I knew the crew on this deck.  I knew all of their names.  I am still saying them.'],
-        ['RHANT', 'Nobody else dies on my ship.  Do you hear me?  Nobody!'],
-        ['REM', 'Please don\'t be alone in the bay.'],
-        ['RHANT', 'Let me out and I\'ll do this myself!'],
-        ['REM', 'That reading is wrong.  I would like it to be wrong.']
       ] }
     ],
+
+    // Empty bark buttons held for later.  How many: config chatter.spareSlots.
+    spareLabel: 'For future use',
+    spareLine: '[for future use]',
 
     // Quiet ship-log trickle.  Plain status noise, nothing the players need to act on.
     ambient: [
