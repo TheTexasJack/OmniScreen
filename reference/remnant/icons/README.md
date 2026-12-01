@@ -9,4 +9,4 @@
 
 Both are 64 x 64 pixel art with a transparent background.  On the wall TV they have to scale up with hard pixel edges (CSS `image-rendering: pixelated`) and stay small, as badges.  A bigger version needs higher-resolution art.
 
-Purple for REM and green for RHANT also match the REM and RHANT colors in the scan atlas's GM sheets.
+The scan atlas GM sheets use pink for REM and green for RHANT.  Purple sits close enough to pink, but the two should match when the atlas is redrawn.
