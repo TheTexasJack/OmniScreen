@@ -12,9 +12,9 @@ Nathan's own table first.  It could become a product for the shop or other table
 - **ElevenLabs.**  Text to speech through their server API could voice briefs, alerts, and NPC lines.  Nathan has a Creator account and already owns custom voices made for the REMNANT ARG trailer.  Render the audio ahead of time at build so it stays cheap and still plays with no network, the same way OMNISLATE bakes in trigger sounds.  An API key would live on the server, never in this repo.
 - **Engines outside the browser.**  A local Claude Code environment can run tools like Godot if OMNISCREEN needs them.  A browser page is still the easier thing to deploy to a wall TV, so a game engine has to earn its place.
 
-## Leading direction (not decided)
+## Foundry VTT (decided, D-005)
 
-**Foundry VTT as the brain.**  A small Foundry module pushes table events (scene change, combat start, turn change, NPC speech) to OMNISCREEN on the wall TV.  The table screens show the Foundry map; the TV shows the story around it.
+**Foundry VTT as the brain.**  Committed 2026-12-01, mostly for its API.  A small Foundry module pushes table events (scene change, combat start, turn change, NPC speech) to OMNISCREEN on the wall TV.  The table screens show the Foundry map; the TV shows the story around it.
 
 Screens under consideration:
 
