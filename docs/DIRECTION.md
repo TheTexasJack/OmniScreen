@@ -50,6 +50,10 @@ AI covers short enemy barks only: LM Studio plus a personality sheet per NPC, vo
 3. Scripted reactions to those events
 4. AI barks
 
+## Ideas from the REMNANT table
+
+- **Jolly Roger tracker for Alpha.**  Alpha's Kidd builds a Jolly Roger die from 1 to 6, and it pays off at 3 (Plunder), 5 (Swindle), and 6 (Shiver Timbers).  A small d6 dial on the wall with those three marks gives the whole table something to cheer at as it climbs.  The die resets to 1 when it's spent.  A Skull and Bones flag can show for the rest of the scene once the active is used.  The GM or Alpha's player ticks it by hand.
+
 ## What the wall TV needs to do
 
 - Fill the screen with no scrolling and no tabs.
