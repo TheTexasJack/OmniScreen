@@ -26,7 +26,7 @@ Read it, or put it up line by line on the TV.  **TV:** comms takeover, Kraven ch
 
 ## GM notes
 
-- The voice belongs to the Kraven lieutenant from the SC-1 draft.  **Fill in:** name and callsign (question 3 in the [README](README.md)).
+- The voice belongs to the Kraven lieutenant from the SC-1 draft: **Cavanaugh, callsign Mitosis**.
 - Don't let the players answer yet.  The choice is next session's opening: take the deal, refuse it, or try to talk the Kraven into something else.  Every one of those is valid.  The guide is clear that the Kraven can be talked down or turned into allies.
 - If a player jumps in with an answer before you close, let them say it, then cut.  That's a better cliffhanger.
 

@@ -129,9 +129,16 @@ With five pirates and the select step, the clock fills by itself right around th
 
 One Kraven token, on the Lancers' side until the trust clock fills.
 
-**Build request** (also added to [REQUESTS.md](../../rosters/REQUESTS.md)): Berserker, Tier 2, Elite, with the Harpoon Cannon.  On the map, the players watch it drag pirates into its axe.  That's the foreshadowing.  When it turns, they know exactly what it does to them.
+**Cavanaugh, callsign Mitosis** (Nathan, 1 December).
 
-**Fill in:** name, callsign, and look (question 3 in the [README](README.md)).
+**Build request** (also in [REQUESTS.md](../../rosters/REQUESTS.md)).  Tier 2, Elite.  The class is Nathan's pick.  Two options:
+
+| Class | Why it fits | Watch out for |
+| --- | --- | --- |
+| **Hive** | Fits the callsign: a swarm that splits and spreads.  Its swarms work as zones and effects, so there are no extra tokens to run.  Different from everything else in the Kraven roster, so he stands out as the one in charge. | Swarm zones on an ally can blanket pirates and Lancers alike, so place them with care while he's friendly. |
+| **Berserker**, with the Harpoon Cannon | Fits the Kraven roster, which is mostly melee.  The players watch him drag pirates into his axe, and when he turns, they know exactly what he'll do to them. | Looks like the other Kraven Berserkers, so he needs his look to stand apart. |
+
+**Fill in:** class and look.
 
 **Running it.**  The GM runs it by default.  To save GM time, you could hand its card to a player to run as an ally.  When the trust clock fills, you take the card back.  That's a strong table moment if your players will enjoy it.
 
