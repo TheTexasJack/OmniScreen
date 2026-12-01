@@ -1,48 +1,44 @@
-# CLAUDE.md
+# OmniScreen: notes for Claude (v0.2, 2026-12-01)
 
-Notes for Claude Code (and any assistant) working in this repo.
+A TTRPG screen interface for the Foundry VTT Nathan is building. No build step.  Live on GitHub Pages from `main`.
 
-## What this is
+**Start every session here:** read [docs/HANDOFF.md](docs/HANDOFF.md), then [docs/TASKS.md](docs/TASKS.md), then whatever doc the work needs ([docs/DESIGNS.md](docs/DESIGNS.md) for the next step, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for code, [docs/ASSETS.md](docs/ASSETS.md) for art).
 
-OMNISCREEN is a full-screen display for the wall TV above the gaming table at The Stoned Gnome.  Read `README.md` first, then `docs/DIRECTION.md` and `docs/DECISIONS.md`.
+## Rules
 
-## Where things stand
+- **Work orders:** on Nathan's machine (as the `OmniSlate` user in `/srv/OMS/Omnislate`), build only from an approved work order in [docs/requests/](docs/requests/README.md), and fill in its Result.  Never install packages or use sudo; report what's missing instead.  Setup and rules for that machine: [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
+- **Small steps, approval at each.**  Show Nathan a screenshot or short video before anything big goes live.
+- **Commit straight to `main`.**  No branches or pull requests.  Pull before starting: other sessions (the cloud Claude, Mara) push to this repo too.
+- **Every code change:** bump `OMS.VERSION` in `js/config.js`, run `node tools/stamp.js`, add a `CHANGELOG.md` entry, run `node tools/smoke-test.js`, then commit and push.  Keep the docs current.
+- **Every number lives in `js/config.js`.**
+- Ideas are drafts until Nathan approves them.  He wants honest pushback, and his words followed exactly.
 
-- Planning stage.  **Do not pick a tech stack or write app code** until `docs/DECISIONS.md` records that choice.
-- The sister project is [TheTexasJack/omnislate](https://github.com/TheTexasJack/omnislate).  Read it for conventions before proposing new ones.  Do not edit it from work in this repo.
+## Not built yet (2026-12-01)
 
-## How we work
+- Claude Code is not set up on Nathan's machine.  It will follow the Gnomeworks setup if and when it is needed.  See [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
+- `js/config.js`, `tools/stamp.js`, and `tools/smoke-test.js` do not exist yet.  They arrive with the first app code, once [docs/DECISIONS.md](docs/DECISIONS.md) records a tech stack.  Until then, doc-only changes skip the version, stamp, and smoke-test steps.
+- HANDOFF, TASKS, DESIGNS, ARCHITECTURE, ASSETS, and ENVIRONMENT are stubs.  Fill them in as the work reaches them.
 
-- Nathan and Claudia talk the change through first, then write a work order.
-- One work order is one small change.  Do that change and stop.
-- Nathan validates it before the next work order starts.
-- Claude Code is used only when the work needs hands on a real machine or local tools.
+## Carried over from v0.1
 
-## The owner
-
-Nathan (GitHub `TheTexasJack`) runs Lancer and plays Shadowrun at The Stoned Gnome.  He calls the assistant Claudia.
-
-## Writing rules for prose (docs, READMEs, player-facing text)
+### Writing rules for prose (docs, READMEs, player-facing text)
 
 - No em dashes.  Use a colon, a comma, or a new sentence.
 - Two spaces after a period.
 - No contrastive negation ("Not X, it's Y").
 - Plain English.  Other GMs read these docs, and some are not developers.
 
-## Conventions carried over from OMNISLATE
+### Sister project
 
-- Version the engine and keep a backlog with IDs (OMNISLATE uses `OMNI-###` in `ENHANCEMENTS.md`).  OMNISCREEN will use `SCRN-###` once a backlog exists.
-- Never hand-edit build output.  Change the source and rebuild.
-- Player-facing screens are checked by screenshot against the previous build.
-- Linux Mint 22.3 is the home platform.  Windows GMs reach things over the network instead of installing tools.
+[TheTexasJack/omnislate](https://github.com/TheTexasJack/omnislate).  Read it for conventions before proposing new ones.  Do not edit it from work in this repo.  OMNISCREEN backlog IDs will be `SCRN-###` once a backlog exists.
 
-## Safety
+### Safety
 
 - This repo is **public**.  Never commit passwords, Tailscale invite links or auth keys, or anything from `/etc/omnislate/`.
 - Changes to the unstableNHP server are Nathan's call.  Propose them, do not run them.
 - GM secrets are fine here.  Public access is intentional.
 
-## Lancer Third Party License
+### Lancer Third Party License
 
 OMNISCREEN follows the Lancer Third Party License (`docs/LICENSE-LANCER-TPL.md`).
 
