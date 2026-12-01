@@ -29,7 +29,7 @@ Four Tier 2 pirates from the pool started this fight.  **Fill in:** current HP a
 
 ### R.O.C.K. nudges (GM, use sparingly)
 
-R.O.C.K. floats around on its own and bumps into things, so the GM can use it to push a stuck moment forward.  Once a session at most.  Only when the players are truly stuck or refusing, never to take a choice away from them.
+R.O.C.K. is the players' pet first.  These are a last resort, only if the players' own actions call for it or a scene is dragging badly.  Most sessions, use none of them.
 
 | Where | The nudge |
 | --- | --- |
