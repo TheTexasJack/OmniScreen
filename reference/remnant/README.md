@@ -9,7 +9,8 @@ This folder holds GM secrets for the whole chapter.  That is on purpose.
 | `REMNANT_Campaign_Guide_Revised.v1.3.odt` | The campaign guide, v1.3, 6 November 2026.  The source of truth for REMNANT. |
 | `REMNANT_Campaign_Guide_v1.3.md` | A plain-text copy of the guide, converted with pandoc so it can be searched and read on GitHub.  If the two differ, the `.odt` wins. |
 | `HA_EP7_Linked_Casket_Separation_v1.0.png` | Player handout: Harrison Armory Emergency Procedure EP-7, the three locks, with handwritten warnings. |
-| `Proxima_and_Deimos-Line.png` | Line art of the two ships, side view.  Deimos on the left, Proxima on the right. |
+| `Proxima_and_Deimos-Line.png` | Nathan's original line art of the two ships apart, side view.  Deimos on the left, Proxima on the right. |
+| `Proxima_Prime-Line.png` | Nathan's original line art of Proxima Prime: Deimos docked at Proxima's nose.  The combined ship is custom to this campaign. |
 
 ## Lancer: Battlegroup citations
 
@@ -21,4 +22,4 @@ The ship and weapon stats come from *Lancer: Battlegroup* by Massif Press.  The 
 | PCV-L Deimos, HA Creighton-class frigate | Section 4, Frigates, page 70 | 3 points, 12 HP, Defense 10.  1 Superheavy.  Trait: Purpose-Built (Superheavy weapons must have the Charge tag).  Also VEGA-Pattern Targeting Laser or Calibrated Firing Platform. |
 | Co-Consciousness Lance | Superheavy weapon entry | Superheavy, Area-Target, Legionspace, Reloading 3.  Range 4-2, 2d6+2 damage, 3 points.  Disrupts the target fleet legion. |
 
-The guide lists the Lance as Charge 3 with 2 damage.  The book lists it as Reloading 3 with 2d6+2.  Purpose-Built only allows Charge weapons, so the change looks deliberate.  Nathan to confirm.
+**Do not "fix" the Lance.**  The guide lists it as Charge 3 with 2 damage, where the book has Reloading 3 with 2d6+2.  That change is on purpose and is the premise of REMNANT.  Deimos's Purpose-Built trait only allows Superheavy weapons with the Charge tag, so the book's Lance can't legally mount on a Creighton.  Harrison Armory forced it to work as a Charge weapon anyway, and that experiment is what created REMNANT.
