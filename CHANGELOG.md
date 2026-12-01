@@ -2,6 +2,11 @@
 
 Newest at the top.
 
+## v0.2.2 (2026-12-01)
+
+- Version handshake.  The TV tells the control page which version it runs.  If the TV is older (a cached page), the control page shows VERSION MISMATCH and the TV reloads itself at a fresh address.  The link light now shows the TV's version.
+- A TV window from before v0.2.2 can't reload itself.  Press Ctrl+Shift+R on it once.
+
 ## v0.2.1 (2026-12-01)
 
 - Control page: a small live preview of the TV, pinned on the right so it stays in view while you scroll the bark buttons.  It's silent, it can be collapsed, and it never counts as the TV for the link light.

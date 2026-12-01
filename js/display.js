@@ -233,6 +233,19 @@
 
   OMS.sync.listen(render, PREVIEW);
 
+  // ---------- Version handshake ----------
+  // The control page asks which version the TV runs.  If it's out of date, the TV reloads itself
+  // at a fresh address so the browser can't hand it the old cached page.  It tries once per version.
+  if (!PREVIEW) {
+    OMS.sync.on('ping', function () { OMS.sync.send('hello', { version: OMS.VERSION }); });
+    OMS.sync.on('reload', function (want) {
+      if (!want || want === OMS.VERSION) return;
+      var key = 'omniscreen.reloadTried';
+      try { if (sessionStorage.getItem(key) === want) return; sessionStorage.setItem(key, want); } catch (e) { /* fine */ }
+      location.replace('display.html?v=' + encodeURIComponent(want));
+    });
+  }
+
   // Double-click or F toggles full screen on the TV window.
   function fullscreen() {
     if (PREVIEW) return;

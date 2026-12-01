@@ -65,7 +65,7 @@
         if (ev.key === CFG.storageKey && ev.newValue) { try { take(JSON.parse(ev.newValue)); } catch (e) { /* ignore */ } }
       });
       take(load());
-      if (channel && !quiet) channel.postMessage({ type: 'hello' });
+      if (channel && !quiet) channel.postMessage({ type: 'hello', data: { version: OMS.VERSION } });
     },
 
     // Control side: answer a display that just opened.

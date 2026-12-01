@@ -28,6 +28,10 @@ The whole table state is one small object (`OMS.sync.defaultState()` in `js/sync
 
 The control page shows `display.html?preview=1` in a small frame.  Preview mode draws the same state, plays no sound, ignores full screen, and never says hello, so the TV link light only turns green for the real TV window.
 
+## Version handshake
+
+The TV's hello carries its `OMS.VERSION`, and the control page pings for it when it opens.  If the versions differ, the control page shows VERSION MISMATCH and asks the TV to reload.  The TV reloads at `display.html?v=<version>`, a fresh address the browser hasn't cached, and tries only once per version so it can't loop.
+
 ## Chatter and sound
 
 - The chatter log lives in the state, capped at `chatter.maxLines`.  The control page adds lines.  The quiet ship-log trickle runs on the control page, so it stops when that page is closed.

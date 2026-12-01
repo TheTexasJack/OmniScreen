@@ -136,11 +136,20 @@
   });
 
   // ---------- TV link light ----------
-  OMS.sync.onHello(function () {
+  OMS.sync.onHello(function (info) {
     OMS.sync.publish(state);
+    var tvVersion = info && info.version;
+    var link = $('link');
+    if (tvVersion !== OMS.VERSION) {
+      // Old TV window.  Ask it to reload itself.  A TV from before v0.2.2 can't, so say so.
+      link.textContent = 'TV: VERSION MISMATCH (TV ' + (tvVersion || 'old') + ', here ' + OMS.VERSION + ').  Reloading TV...  If this stays, press Ctrl+Shift+R on the TV.';
+      link.className = 'link bad';
+      OMS.sync.send('reload', OMS.VERSION);
+      return;
+    }
     var d = new Date();
-    $('link').textContent = 'TV: LINKED ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    $('link').classList.add('ok');
+    link.textContent = 'TV: LINKED v' + tvVersion + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    link.className = 'link ok';
   });
 
   // ---------- Draw ----------
@@ -173,4 +182,5 @@
   OMS.sync.publish(state);
   scheduleAmbient();
   OMS.sync.send('audio?');
+  OMS.sync.send('ping');
 })();
