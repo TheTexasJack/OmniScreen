@@ -20,9 +20,11 @@ Screens under consideration:
 
 - **Brief and planet scan.**  The OMNISLATE brief and scan, redrawn for a wall at a distance.
 - **Enemy contact.**  Who just showed up, pulled from the Foundry combat tracker.
-- **NPC comms.**  A portrait and a line of dialogue, voiced with ElevenLabs.
+- **NPC comms.**  A line of dialogue voiced with ElevenLabs, shown with the speaker's art (see Art below).
 - **Clocks and alerts.**  Countdowns, attack alerts, reveals.
 - **Ambient idle.**  Something alive but quiet between beats.
+
+**Art.**  No character portraits.  The screen reuses the mech token images already in Foundry, since those get made anyway.  A boss can get a portrait on the rare occasion it earns one.  Everyone else gets a text plate with callsign and class.
 
 AI options:
 
