@@ -59,10 +59,10 @@ The session has a second fight in it, so don't let the tail of this one run past
 
 - The spine lamp turns from amber to steady white: **ISOLATION ARMED**.  **TV:** full-screen lamp moment.
 - Lock 1 of 3 is done.  Tick EP-7 boxes 1.1 to 1.3 on the players' handout, or have them do it.
-- Every Lancer's HUD pings once: `WORK ORDER // STATUS UPDATED`.  No details.  It's the first work order of REMNANT's they have ever moved, whether or not it is one he sent.  Leave it at that.  **TV:** the ping, on everyone's line of the work-order queue if you use it (see `docs/DIRECTION.md`).
+- Every Lancer's HUD pings once with a new work order from REMNANT: `WORK ORDER 2288 // REPAIR: SPINE LAMP HOUSING, FRAME 112 // PRIORITY: ROUTINE`.  He doesn't mention the interlock at all.  He wants the cracked lamp housing fixed.  That's one more for the pile they keep dismissing.  **TV:** bump everyone's OPEN count on the work-order queue if you use it (see `docs/DIRECTION.md`).
 - For one breath, every comms channel goes dead silent.  Then a burst of static.  REMNANT noticed something leave his reach and has no word for it yet.  See [05-barks.md](05-barks.md).
 - If an enemy was taken alive, they have useful talk: Hell's Kraven are dug in at Proxima main engineering, and the pirates are losing to them.
-- If the prisoner is the Mirage pilot, they can also complain about the ship: "I asked that thing where the good parts were.  It wouldn't answer.  It just kept telling me to finish the work order."  That calls back to the earlier scene where REMNANT ignored a pirate's questions and demanded the work order be done.
+- If the prisoner is the Mirage pilot, they can also complain about the ship: "I asked that thing where the good parts were.  It wouldn't answer.  It just kept telling me to finish the work order."  That calls back to the earlier scene where the pirates asked REMNANT to unlock things so they could steal them, and he demanded repairs instead.
 
 ### Failure
 

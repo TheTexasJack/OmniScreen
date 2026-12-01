@@ -90,5 +90,6 @@ The clock fills, or the party is driven back down the corridor.
 
 - The door is cut open.  The pirates get inside and rip parts out of the SC-1 housing before the Kraven drive them back.
 - **SC-1 is damaged.**  EP-7 says it needs replacement hardware.  This doesn't end anything.  Next session, someone has to fix it: an Engineering check, a part pulled from the wrecked pirate frames, or the ship printer.  The repair costs time, so in the SC-1 draft the load clock gets one extra segment.
+- Every Lancer gets a new work order from REMNANT: `WORK ORDER // REPAIR: SC-1 HOUSING // PRIORITY: URGENT`.  For once, it's one they'll want to do.
 - If the party was driven back, the pirates who held the corridor are still between them and the door.  Next session opens with a short push, using whoever is left.
 - Go to the cliffhanger either way.  The door is open in this version, which makes it even louder.
