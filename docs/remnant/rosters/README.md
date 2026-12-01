@@ -5,6 +5,7 @@ Every NPC Nathan has exported from COMP/CON for REMNANT, one page each in this f
 | NPC | Class | Tier | Templates | HP | Armor | Evasion | E-Def | Speed | Page |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Montero, "El Machismo Prima" (pirate boss) | Seeder | 2 | Pirate, Ultra | 14 | 6 | 8 | 10 | 4 | [montero.md](montero.md) |
+| Cavanaugh "Mitosis", Kraven lieutenant | Leech | 2 | Elite | 8 | 0 | 15 | 8 | 8 | [cavanaugh-mitosis-kraven-lieutenant.md](cavanaugh-mitosis-kraven-lieutenant.md) |
 | Pirate Boss "D33ZNu75" Theranos | Leech | 2 | Pirate, Ultra | 13 | 0 | 15 | 12 | 8 | [pirate-boss-d33znu75-theranos.md](pirate-boss-d33znu75-theranos.md) |
 | T2 Horror Goliath Mech | Goliath | 2 | Horror | 30 | 0 | 6 | 6 | 3 | [t2-horror-goliath-mech.md](t2-horror-goliath-mech.md) |
 | T2 Horror Operator Mech | Operator | 2 | Horror | 12 | 0 | 12 | 12 | 5 | [t2-horror-operator-mech.md](t2-horror-operator-mech.md) |

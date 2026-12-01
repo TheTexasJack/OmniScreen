@@ -23,5 +23,5 @@ Names only.  Rules text is in the books and in COMP/CON.
 
 | Source | Features |
 | --- | --- |
-| Leech (third-party content, base and optional not checked) | Leech, Purge, Ophiocordyceps Doctrine Upgrade I, Paired Talons MKII, A Wicked Mess, Supernova |
+| Leech (third-party content from Siren's Song, base and optional not checked) | Leech, Purge, Ophiocordyceps Doctrine Upgrade I, Paired Talons MKII, A Wicked Mess, Supernova |
 | Pirate template | Deadly |

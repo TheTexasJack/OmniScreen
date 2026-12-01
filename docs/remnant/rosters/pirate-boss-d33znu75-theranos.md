@@ -23,7 +23,7 @@ Names only.  Rules text is in the books and in COMP/CON.
 
 | Source | Features |
 | --- | --- |
-| Leech (third-party content, base and optional not checked) | Leech, Purge, Ophiocordyceps Doctrine Upgrade I, Paired Talons MKII, A Wicked Mess, EMP Pulse, Helobdella Doctrine Upgrade II, Supernova, Symbiotic Doctrine Upgrade III |
+| Leech (third-party content from Siren's Song, base and optional not checked) | Leech, Purge, Ophiocordyceps Doctrine Upgrade I, Paired Talons MKII, A Wicked Mess, EMP Pulse, Helobdella Doctrine Upgrade II, Supernova, Symbiotic Doctrine Upgrade III |
 | Pirate template | Deadly |
 | Ultra template | Shock And Awe, Deadly, Juggernaut, Reinforced, Legendary, Resilient, Reflex |
 | Ultra picks | Fortress, Legion, Supreme Melee, Hellfire Projector |

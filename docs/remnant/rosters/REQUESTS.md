@@ -20,7 +20,7 @@ The pool's Pirate Mirage can't stand in for the Kraven one, because the Kraven M
 
 | NPC | Tier | Template | Role | Suggested optionals | For |
 | --- | --- | --- | --- | --- | --- |
-| Cavanaugh "Mitosis", Hive or Berserker (Nathan's pick) | 2 | Elite | Fights beside the Lancers against the pirates, then against the Lancers | Berserker: Harpoon Cannon.  Hive: to pick in COMP/CON. | All party sizes |
+| ~~Cavanaugh "Mitosis"~~ **Built:** T2 Elite Leech, see [his page](cavanaugh-mitosis-kraven-lieutenant.md) | 2 | Elite | Fights beside the Lancers against the pirates, then against the Lancers | Done | All party sizes |
 
 ## Pirates (Salvage, EXIT-09)
 
