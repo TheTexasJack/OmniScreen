@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.3.1 (2026-12-01)
+
+- ISOLATE button next to SEND.  It filters the TV chatter column to the speaker picked in the dropdown, and the column title turns amber and names the channel.  Press it again to bring back the full log.  Nothing is deleted.  Picking another speaker while isolated switches the filter.  The ship log holds while a channel is isolated.
+
 ## v0.3.0 (2026-12-01)
 
 - Mission brief screen.  Full width, with no chatter column.  Title, location, objective, known details, success, and failure, revealed one block at a time.  Briefs for SAFE-01, E-17, and the Safety Enclosure (next session), word for word from the session docs.

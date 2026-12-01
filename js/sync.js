@@ -19,7 +19,7 @@
       round: S.startRound,
       counters: counters,
       clocks: clocks,
-      chatter: { lines: [], nextId: 1, ambient: true },
+      chatter: { lines: [], nextId: 1, ambient: true, isolate: null },
       pulse: false
     };
   }

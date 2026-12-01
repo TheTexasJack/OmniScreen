@@ -84,6 +84,14 @@
     o.textContent = k === 'STATIC' ? 'STATIC (REMNANT)' : C.speakers[k].tag;
     $('sayWho').appendChild(o);
   });
+  // ISOLATE: the TV column shows only the picked speaker until pressed again.  Nothing is deleted.
+  $('isolate').addEventListener('click', function () {
+    state.chatter.isolate = state.chatter.isolate ? null : $('sayWho').value;
+    commit();
+  });
+  $('sayWho').addEventListener('change', function () {
+    if (state.chatter.isolate) { state.chatter.isolate = this.value; commit(); }
+  });
   $('say').addEventListener('submit', function (e) {
     e.preventDefault();
     var text = $('sayText').value.trim();
@@ -133,7 +141,7 @@
       var i;
       do { i = Math.floor(Math.random() * C.ambient.length); } while (C.ambient.length > 1 && i === lastAmbient);
       lastAmbient = i;
-      pushLine(C.ambient[i][0], C.ambient[i][1]);
+      if (!state.chatter.isolate) pushLine(C.ambient[i][0], C.ambient[i][1]);   // ship log holds while a channel is isolated
       scheduleAmbient();
     }, secs * 1000);
   }
@@ -177,6 +185,10 @@
     $('ambient').classList.toggle('on', state.chatter.ambient);
     $('pulse').textContent = 'BLINKSPACE PULSE: ' + (state.pulse ? 'ON' : 'OFF');
     $('pulse').classList.toggle('on', state.pulse);
+    var iso = state.chatter.isolate;
+    $('isolate').textContent = iso ? 'ISOLATED: ' + (iso === 'STATIC' ? 'STATIC' : C.speakers[iso].tag) : 'ISOLATE';
+    $('isolate').classList.toggle('on', !!iso);
+    if (iso) $('sayWho').value = iso;
   }
 
   // ---------- TV preview ----------

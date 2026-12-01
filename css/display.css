@@ -129,3 +129,4 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 .brief .r{opacity:0;transform:translateY(14px)}
 .brief.go .r{animation:rise .6s ease forwards;animation-delay:calc(var(--i,0) * var(--step,350ms))}
 @keyframes rise{to{opacity:1;transform:none}}
+.rail.isolated .rail-title{color:var(--accent);border-bottom-color:var(--accent)}

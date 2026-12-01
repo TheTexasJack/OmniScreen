@@ -165,6 +165,11 @@
 
   function drawRail(s) {
     var lines = (s.chatter && s.chatter.lines) || [];
+    var iso = s.chatter && s.chatter.isolate;
+    if (iso) lines = lines.filter(function (L) { return L.who === iso; });
+    var isoSp = iso && C.speakers[iso];
+    $('railTitle').textContent = isoSp ? C.chatterIsolated + (iso === 'STATIC' ? 'REMNANT' : isoSp.tag) : C.chatterTitle;
+    $('rail').classList.toggle('isolated', !!isoSp);
     var log = $('railLog'), keep = {};
     lines.forEach(function (L) { keep[L.id] = true; });
     // Drop lines that left the state (trimmed or cleared).

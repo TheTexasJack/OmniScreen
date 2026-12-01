@@ -56,6 +56,7 @@
 
     // ---------- NPC chatter column ----------
     chatterTitle: 'SHIPNET // OPEN CHANNELS',
+    chatterIsolated: 'CHANNEL ISOLATED // ',
     chatterScreens: ['idle', 'combat'],   // screens that show the column
 
     // Who can speak in the column.  icon is a 64 px pixel head, or none.  static: shows as broken static.
