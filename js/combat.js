@@ -1,0 +1,83 @@
+/* OMNISCREEN combat helpers, shared by the control page and the TV.
+   A unit is one card: a Lancer or an enemy.  Everything about it lives in state.combat.units. */
+(function (root) {
+  'use strict';
+  var OMS = root.OMS = root.OMS || {};
+  var R = OMS.ROSTER, C = OMS.CONTENT;
+
+  function partyUnit(p) {
+    return { uid: p.id, side: 'party', ref: p.id, label: p.callsign, acted: false,
+      hp: p.hp, heat: 0, structure: p.structure, stress: p.stress, cond: [], mitosis: false };
+  }
+
+  function enemyUnit(e, n) {
+    var d = R.enemies[e.ref];
+    return { uid: 'e' + n + '-' + e.ref, side: 'enemy', ref: e.ref, label: e.label || d.cls, acted: false,
+      destroyed: !!e.destroyed, hidden: false,
+      hp: d.stats.hp, heat: 0, structure: d.stats.structure, stress: d.stats.stress,
+      cond: (e.cond || []).slice(), mitosis: false,
+      reveal: 0, live: false, snap: null, intel: '', ov: {} };
+  }
+
+  function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+
+  OMS.combat = {
+    defaultCombat: function () {
+      return { encounterId: null, units: R.party.map(partyUnit), nextId: 1,
+        showSys: false, show: { locks: true, mines: false, e17door: false, kraven: false } };
+    },
+
+    // Swap in an encounter's enemies.  The Lancers keep their current numbers.
+    loadEncounter: function (cb, id) {
+      var enc = byId(R.encounters, id);
+      if (!enc) return;
+      cb.encounterId = id;
+      cb.units = cb.units.filter(function (u) { return u.side === 'party'; });
+      cb.units.forEach(function (u) { u.acted = false; });
+      enc.enemies.forEach(function (e) { cb.units.push(enemyUnit(e, cb.nextId++)); });
+      Object.keys(cb.show).forEach(function (k) { cb.show[k] = enc.clocks.indexOf(k) !== -1; });
+    },
+
+    addEnemy: function (cb, ref, label) {
+      cb.units.push(enemyUnit({ ref: ref, label: label }, cb.nextId++));
+    },
+
+    enemyData: function (u) { return R.enemies[u.ref]; },
+    partyData: function (u) { return byId(R.party, u.ref); },
+    encounter: function (id) { return byId(R.encounters, id); },
+
+    // Take a snapshot of the numbers that change in play, stamped with the round.
+    stamp: function (u, round) { u.snap = { hp: u.hp, heat: u.heat, structure: u.structure, round: round }; },
+
+    // One tap for the Goat's Spotter 2: at least LOCKED, fresh snapshot, and the LOCK ON condition.
+    lockOn: function (u, round) {
+      if (u.reveal < 1) u.reveal = 1;
+      this.stamp(u, round);
+      if (u.cond.indexOf('LOCK ON') === -1) u.cond.push('LOCK ON');
+    },
+
+    // Is this field on the TV for this enemy?  An override wins, then LIVE, then the reveal level.
+    visible: function (u, f) {
+      var o = u.ov && u.ov[f.k];
+      if (o === 'show') return true;
+      if (o === 'hide') return false;
+      if (f.dyn && u.live) return true;
+      return u.reveal >= f.lvl;
+    },
+
+    // What the TV shows for a field: { text, stamp } where stamp is the round of a snapshot, or null when live or fixed.
+    value: function (u, f) {
+      var d = R.enemies[u.ref];
+      if (f.dyn) {
+        var src = (!u.live && u.snap) ? u.snap : u;
+        var max = f.k === 'hp' ? d.stats.hp : f.k === 'structure' ? d.stats.structure : d.stats.heatcap;
+        return { text: src[f.k] + '/' + max, stamp: (!u.live && u.snap) ? u.snap.round : null };
+      }
+      if (f.k === 'skills') return { text: d.skills.map(function (n) { return (n > 0 ? '+' : '') + n; }).join(' '), stamp: null };
+      if (f.k === 'weapons' || f.k === 'systems') return { text: (d[f.k] || []).join('  //  ') || '-', stamp: null };
+      return { text: String(d.stats[f.k]), stamp: null };
+    },
+
+    fields: function () { return C.enemyFields; }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

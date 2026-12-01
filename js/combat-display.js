@@ -1,0 +1,164 @@
+/* OMNISCREEN Combat HUD, TV side.  Draws state.combat.  Never changes state. */
+(function () {
+  'use strict';
+  var OMS = window.OMS, CFG = OMS.CONFIG, C = OMS.CONTENT, K = OMS.combat, L = C.combat;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function bar(label, cur, max, cls) {
+    var w = el('div', 'bar-row ' + (cls || ''));
+    w.appendChild(el('span', 'bar-k', label));
+    var track = el('div', 'bar-track');
+    var fill = el('div', 'bar-fill');
+    fill.style.width = (max > 0 ? Math.max(0, Math.min(1, cur / max)) * 100 : 0) + '%';
+    track.appendChild(fill);
+    w.appendChild(track);
+    w.appendChild(el('span', 'bar-v', cur + '/' + max));
+    return w;
+  }
+  function pips(label, cur, max, cls) {
+    var w = el('div', 'pip-row ' + (cls || ''));
+    w.appendChild(el('span', 'bar-k', label));
+    var p = el('div', 'pips');
+    for (var i = 0; i < max; i++) p.appendChild(el('i', i < cur ? 'on' : ''));
+    w.appendChild(p);
+    return w;
+  }
+  function conds(u) {
+    var w = el('div', 'conds');
+    if (u.mitosis) w.appendChild(el('span', 'chip mitosis', L.mitosis));
+    u.cond.forEach(function (c) { w.appendChild(el('span', 'chip' + (c === 'LOCK ON' ? ' lock' : ''), c)); });
+    return w;
+  }
+
+  function partyCard(u) {
+    var P = K.partyData(u);
+    var c = el('div', 'pc' + (u.acted ? ' acted' : ''));
+    var top = el('div', 'pc-top');
+    top.appendChild(el('b', null, u.label));
+    top.appendChild(el('span', 'turn', u.acted ? L.acted : L.ready));
+    c.appendChild(top);
+    c.appendChild(el('div', 'pc-frame', P.frame));
+    c.appendChild(bar('HP', u.hp, P.hp, 'hp'));
+    c.appendChild(bar('HEAT', u.heat, P.heatcap, 'heat'));
+    var pr = el('div', 'pc-pips');
+    pr.appendChild(pips('STRUCT', u.structure, P.structure, 'st'));
+    pr.appendChild(pips('STRESS', u.stress, P.stress, 'ss'));
+    c.appendChild(pr);
+    c.appendChild(conds(u));
+    return c;
+  }
+
+  function enemyCard(u) {
+    var D = K.enemyData(u);
+    var c = el('div', 'ec ' + D.faction + (u.acted ? ' acted' : '') + (u.destroyed ? ' destroyed' : ''));
+    var top = el('div', 'ec-top');
+    top.appendChild(el('b', null, u.label + (D.faction === 'pirate' ? ' ☠' : '')));
+    top.appendChild(el('span', 'lvl lvl' + u.reveal, u.destroyed ? L.destroyed : C.combat.levels[u.reveal]));
+    c.appendChild(top);
+    c.appendChild(el('div', 'ec-cls', D.cls + ' // ' + D.template + ' // T' + D.tier));
+    if (!u.destroyed) {
+      var grid = el('div', 'ec-grid'), lists = el('div', 'ec-lists'), stamp = null, any = false;
+      K.fields().forEach(function (f) {
+        if (!K.visible(u, f)) return;
+        var v = K.value(u, f);
+        if (v.stamp != null) stamp = v.stamp;
+        any = true;
+        if (f.k === 'weapons' || f.k === 'systems') {
+          var row = el('div', 'ec-list');
+          row.appendChild(el('span', 'ec-k', f.label));
+          row.appendChild(el('span', 'ec-lv', v.text));
+          lists.appendChild(row);
+        } else {
+          var cell = el('div', 'ec-cell' + (f.dyn ? ' dyn' : '') + (f.k === 'skills' ? ' skills' : ''));
+          cell.appendChild(el('span', 'ec-k', f.label));
+          cell.appendChild(el('span', 'ec-v', v.text));
+          grid.appendChild(cell);
+        }
+      });
+      if (any) {
+        if (grid.children.length) c.appendChild(grid);
+        if (lists.children.length) c.appendChild(lists);
+        var live = u.live ? L.live : (stamp != null ? L.asOf + stamp : null);
+        if (live) c.appendChild(el('div', 'ec-stamp' + (u.live ? ' live' : ''), live));
+      }
+      if (u.intel) {
+        var intel = el('div', 'ec-intel');
+        intel.appendChild(el('span', 'ec-k', L.intel));
+        intel.appendChild(document.createTextNode(' ' + u.intel));
+        c.appendChild(intel);
+      }
+      c.appendChild(conds(u));
+    }
+    return c;
+  }
+
+  function clockBox(def, s) {
+    var cb = s.combat, box = el('div', 'ck ck-' + def.kind);
+    box.appendChild(el('div', 'ck-k', def.label));
+    var body = el('div', 'ck-body');
+    if (def.kind === 'locks') {
+      for (var i = 0; i < CFG.session.locksTotal; i++) body.appendChild(el('i', 'lk' + (i < s.locksDone ? ' on' : '')));
+      body.appendChild(el('span', 'ck-v', s.locksDone + '/' + CFG.session.locksTotal));
+    } else if (def.kind === 'counter') {
+      var n = s.counters[def.counter];
+      body.appendChild(el('span', 'ck-big', String(n)));
+      body.appendChild(el('span', 'ck-v', def.suffix));
+    } else {
+      var segs = CFG.session.clocks[def.id].segments, fill = s.clocks[def.id] || 0;
+      for (var j = 0; j < segs; j++) body.appendChild(el('i', 'seg' + (j < fill ? ' on' : '')));
+      body.appendChild(el('span', 'ck-v', fill + '/' + segs));
+      if (fill >= segs) box.classList.add('full');
+    }
+    box.appendChild(body);
+    return box;
+  }
+
+  OMS.drawCombat = function (s) {
+    var cb = s.combat;
+    if (!cb) return;
+    var enc = cb.encounterId && K.encounter(cb.encounterId);
+    $('cbEncounter').textContent = enc ? enc.name : L.noEncounter;
+    $('cbRoundLbl').textContent = L.round;
+    $('cbRound').textContent = s.round;
+    var party = cb.units.filter(function (u) { return u.side === 'party'; });
+    var foes = cb.units.filter(function (u) { return u.side === 'enemy' && !u.hidden; });
+    var liveFoes = foes.filter(function (u) { return !u.destroyed; });
+    var tally = $('cbTally');
+    tally.textContent = '';
+    function t(label, units) {
+      var acted = units.filter(function (u) { return u.acted; }).length;
+      var x = el('span', 'tally');
+      x.appendChild(el('span', 'ec-k', label));
+      x.appendChild(el('b', null, acted + '/' + units.length));
+      x.appendChild(el('span', 'ec-k', L.acted));
+      tally.appendChild(x);
+    }
+    t(L.lancers, party);
+    t(L.hostiles, liveFoes);
+
+    var pBox = $('cbParty');
+    pBox.textContent = '';
+    party.forEach(function (u) { pBox.appendChild(partyCard(u)); });
+
+    var eBox = $('cbEnemies');
+    eBox.textContent = '';
+    var cols = foes.length && foes.length <= CFG.combat.enemyColumnsMax ? foes.length : CFG.combat.enemyColumns;
+    eBox.style.gridTemplateColumns = 'repeat(' + Math.max(1, cols) + ', minmax(0, 1fr))';
+    foes.forEach(function (u) { eBox.appendChild(enemyCard(u)); });
+
+    var kBox = $('cbClocks');
+    kBox.textContent = '';
+    C.clocks.forEach(function (def) { if (cb.show[def.id]) kBox.appendChild(clockBox(def, s)); });
+  };
+
+  // Chatter speakers hidden on the HUD (SYS) unless the GM turns them back on.
+  OMS.hudHides = function (s, who) {
+    return s.screen === 'combat' && !(s.combat && s.combat.showSys) && CFG.combat.hideOnHud.indexOf(who) !== -1;
+  };
+})();

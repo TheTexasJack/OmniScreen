@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="omniscreen-version" content="0.3.1">
+<meta name="omniscreen-version" content="0.4.0">
 <title>OMNISCREEN // TV</title>
-<link rel="stylesheet" href="css/display.css?v=0.3.1">
+<link rel="stylesheet" href="css/display.css?v=0.4.0">
 </head>
 <body>
 <div id="stage" class="stage">
@@ -61,6 +61,24 @@
     </div>
   </section>
 
+  <!-- COMBAT HUD (the chatter column sits on the right) -->
+  <section class="screen" data-screen="combat">
+    <header class="bar">
+      <div class="bar-l"><b class="js-title"></b><span class="js-campaign"></span></div>
+      <div class="bar-c" id="cbEncounter"></div>
+      <div class="bar-r js-clock">--:--</div>
+    </header>
+    <div class="cb">
+      <div class="cb-round">
+        <div class="cb-rnum"><span id="cbRoundLbl"></span> <b id="cbRound">1</b></div>
+        <div class="cb-tally" id="cbTally"></div>
+      </div>
+      <div class="cb-party" id="cbParty"></div>
+      <div class="cb-enemies" id="cbEnemies"></div>
+      <div class="cb-clocks" id="cbClocks"></div>
+    </div>
+  </section>
+
   <!-- Placeholder for screens that are not built yet -->
   <section class="screen" data-screen="pending">
     <div class="pending">
@@ -80,9 +98,12 @@
   <div class="scan" aria-hidden="true"></div>
 </div>
 
-<script src="js/config.js?v=0.3.1"></script>
-<script src="js/content.js?v=0.3.1"></script>
-<script src="js/sync.js?v=0.3.1"></script>
-<script src="js/display.js?v=0.3.1"></script>
+<script src="js/config.js?v=0.4.0"></script>
+<script src="js/content.js?v=0.4.0"></script>
+<script src="js/roster.js?v=0.4.0"></script>
+<script src="js/combat.js?v=0.4.0"></script>
+<script src="js/sync.js?v=0.4.0"></script>
+<script src="js/combat-display.js?v=0.4.0"></script>
+<script src="js/display.js?v=0.4.0"></script>
 </body>
 </html>

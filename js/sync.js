@@ -20,6 +20,7 @@
       counters: counters,
       clocks: clocks,
       chatter: { lines: [], nextId: 1, ambient: true, isolate: null },
+      combat: OMS.combat.defaultCombat(),
       pulse: false
     };
   }

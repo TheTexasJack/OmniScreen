@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="omniscreen-version" content="0.3.1">
+<meta name="omniscreen-version" content="0.4.0">
 <title>OMNISCREEN // GM control</title>
-<link rel="stylesheet" href="css/control.css?v=0.3.1">
+<link rel="stylesheet" href="css/control.css?v=0.4.0">
 </head>
 <body>
 <header class="top">
@@ -41,6 +41,25 @@
   </section>
 
   <section class="card wide">
+    <h2>Combat HUD</h2>
+    <div class="row wrap" id="cbEncs"></div>
+    <div class="row wrap cb-roundrow">
+      <span class="field-l">ROUND <output id="cbRoundOut" class="big-out"></output></span>
+      <button type="button" id="cbRoundDown" class="sm">-</button>
+      <button type="button" id="cbNewRound" class="primary">NEW ROUND (clears ACTED)</button>
+      <button type="button" id="cbSys">SYS ON HUD</button>
+    </div>
+    <h3>Clocks on the HUD</h3>
+    <div class="row wrap" id="cbClockCtl"></div>
+    <h3>Units</h3>
+    <div id="cbUnits"></div>
+    <div class="row wrap cb-add">
+      <select id="cbAddRef"></select>
+      <button type="button" id="cbAdd">ADD ENEMY</button>
+    </div>
+  </section>
+
+  <section class="card wide">
     <h2>NPC chatter</h2>
     <div class="row wrap">
       <button type="button" id="ambient">SHIP LOG: ON</button>
@@ -52,6 +71,7 @@
       <select id="sayWho"></select>
       <input id="sayText" type="text" placeholder="Type a line, then Enter">
       <button type="submit" class="primary">SEND</button>
+      <label class="leet"><input type="checkbox" id="leet"> L33T</label>
       <button type="button" id="isolate" title="Show only this speaker on the TV.  Press again to show everyone.">ISOLATE</button>
     </form>
     <div id="banks"></div>
@@ -74,9 +94,12 @@
 
 <footer class="foot">v<span id="ver"></span>.  Put the TV window on the TV, then press F or double-click it for full screen.</footer>
 
-<script src="js/config.js?v=0.3.1"></script>
-<script src="js/content.js?v=0.3.1"></script>
-<script src="js/sync.js?v=0.3.1"></script>
-<script src="js/control.js?v=0.3.1"></script>
+<script src="js/config.js?v=0.4.0"></script>
+<script src="js/content.js?v=0.4.0"></script>
+<script src="js/roster.js?v=0.4.0"></script>
+<script src="js/combat.js?v=0.4.0"></script>
+<script src="js/sync.js?v=0.4.0"></script>
+<script src="js/combat-control.js?v=0.4.0"></script>
+<script src="js/control.js?v=0.4.0"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.3.1';
+  OMS.VERSION = '0.4.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -45,6 +45,13 @@
     // Mission brief: each block fades in this long after the one before it
     brief: { revealStepMs: 350 },
 
+    // Combat HUD
+    combat: {
+      hideOnHud: ['SYS'],      // chatter speakers hidden on the HUD unless the GM turns them back on
+      enemyColumns: 3,         // enemy cards per row when there are more than enemyColumnsMax
+      enemyColumnsMax: 4       // up to this many enemies sit in one row
+    },
+
     // Screen changes
     fade: { screenMs: 450 },
 
@@ -54,7 +61,8 @@
       startRound: 1,
       workOrderStart: 2288,
       clocks: {
-        e17door: { segments: 5 }
+        e17door: { segments: 5 },
+        kraven: { segments: 6 }
       },
       counters: {
         mines: { start: 4, min: 0, max: 9 },

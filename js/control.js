@@ -92,10 +92,17 @@
   $('sayWho').addEventListener('change', function () {
     if (state.chatter.isolate) { state.chatter.isolate = this.value; commit(); }
   });
+  // L33T: turns the typed line into leet speak, for D33ZNu75.  A field tag like "P1:" stays as typed.
+  function leet(text) {
+    var m = text.match(/^(\s*[A-Za-z]{1,3}\d{0,2}:\s*)([\s\S]*)$/);
+    var head = m ? m[1] : '', body = m ? m[2] : text;
+    return head + body.replace(/[aeiost]/gi, function (ch) { return C.leet[ch.toLowerCase()]; });
+  }
   $('say').addEventListener('submit', function (e) {
     e.preventDefault();
     var text = $('sayText').value.trim();
     if (!text && $('sayWho').value !== 'STATIC') return;
+    if (text && $('leet').checked) text = leet(text);
     pushLine($('sayWho').value, text || '...');
     $('sayText').value = '';
   });
@@ -189,6 +196,7 @@
     $('isolate').textContent = iso ? 'ISOLATED: ' + (iso === 'STATIC' ? 'STATIC' : C.speakers[iso].tag) : 'ISOLATE';
     $('isolate').classList.toggle('on', !!iso);
     if (iso) $('sayWho').value = iso;
+    OMS.combatControl.draw();
   }
 
   // ---------- TV preview ----------
@@ -201,6 +209,8 @@
     loadPreview();
   });
   loadPreview();
+
+  OMS.combatControl.init({ state: function () { return state; }, commit: commit });
 
   $('ver').textContent = OMS.VERSION;
   draw();

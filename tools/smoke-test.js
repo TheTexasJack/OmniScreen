@@ -22,7 +22,7 @@ function check(ok, msg) {
 const ctx = {};
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-for (const f of ['js/config.js', 'js/content.js']) {
+for (const f of ['js/config.js', 'js/content.js', 'js/roster.js', 'js/combat.js']) {
   try { vm.runInContext(read(f), ctx, { filename: f }); check(true, f); }
   catch (e) { check(false, `${f} failed to load: ${e.message}`); }
 }
@@ -56,6 +56,37 @@ for (const B of C.briefs || []) {
   for (const f of ['id', 'title', 'tag', 'location', 'objective', 'details', 'success', 'failure']) check(typeof B[f] === 'string' && B[f].length > 0, `brief ${B.id}: has ${f}`);
 }
 check(new Set((C.briefs || []).map((b) => b.id)).size === (C.briefs || []).length, 'brief ids are unique');
+
+// ---------- Combat ----------
+const RO = OMS.ROSTER || {};
+check((RO.party || []).length > 0, 'roster has a party');
+for (const p of RO.party || []) check(p.hp > 0 && p.heatcap > 0 && p.structure > 0 && p.stress > 0, `party ${p.id} has max values`);
+for (const [k, e] of Object.entries(RO.enemies || {})) {
+  for (const s of ['hp', 'armor', 'structure', 'stress', 'evasion', 'edef', 'speed', 'sensors', 'save', 'heatcap']) check(typeof e.stats[s] === 'number', `enemy ${k} has ${s}`);
+  check(Array.isArray(e.skills) && e.skills.length === 4, `enemy ${k} has four mech skills`);
+  check(['pirate', 'kraven'].includes(e.faction), `enemy ${k} has a known faction`);
+}
+for (const enc of RO.encounters || []) {
+  for (const e of enc.enemies) check(!!RO.enemies[e.ref], `encounter ${enc.id}: enemy ${e.ref} exists`);
+  for (const c of enc.clocks) check((C.clocks || []).some((d) => d.id === c), `encounter ${enc.id}: clock ${c} exists`);
+}
+for (const d of C.clocks || []) {
+  if (d.kind === 'clock') check(S.clocks && S.clocks[d.id] && S.clocks[d.id].segments > 0, `clock ${d.id} has segments in config`);
+  if (d.kind === 'counter') check(S.counters && S.counters[d.counter], `counter ${d.counter} exists in config`);
+}
+check((C.combat && C.combat.levels || []).length === 3, 'three reveal levels');
+for (const f of C.enemyFields || []) check(f.lvl >= 0 && f.lvl < 3, `enemy field ${f.k} has a valid level`);
+try {
+  const cb = OMS.combat.defaultCombat();
+  for (const enc of RO.encounters || []) {
+    OMS.combat.loadEncounter(cb, enc.id);
+    check(cb.units.filter((u) => u.side === 'enemy').length === enc.enemies.length, `encounter ${enc.id} loads its enemies`);
+    const u = cb.units.find((x) => x.side === 'enemy' && !x.destroyed);
+    for (const f of C.enemyFields) OMS.combat.value(u, f);
+    OMS.combat.lockOn(u, 3);
+    check(u.reveal >= 1 && u.snap.round === 3 && u.cond.includes('LOCK ON'), `LOCK ON works in ${enc.id}`);
+  }
+} catch (e) { check(false, `combat helpers failed: ${e.message}`); }
 
 // ---------- Chatter ----------
 const speakers = C.speakers || {};

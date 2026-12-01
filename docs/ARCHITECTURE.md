@@ -15,6 +15,9 @@ One static site, two browser windows on the GM laptop.  The laptop screen shows 
 | `display.html`, `js/display.js`, `css/display.css` | The TV.  A fixed 1920 by 1080 stage, scaled to fit whatever screen it is on |
 | `js/config.js` | `OMS.VERSION` and every number: stage size, timings, clock sizes, counter limits |
 | `js/content.js` | Player-facing words for the session: screens, locks, locations, ship strip, R.O.C.K. lines |
+| `js/roster.js` | Game data: party max values, the enemy pool (stat blocks from `docs/remnant/rosters/`), and the encounters.  Stat blocks are game data, so they live here and not in config |
+| `js/combat.js` | Combat helpers both windows share: load an encounter, LOCK ON, which enemy fields are visible, snapshot values |
+| `js/combat-display.js`, `js/combat-control.js` | The Combat HUD on the TV, and its card on the control page |
 | `js/sync.js` | Sends state from control to display.  BroadcastChannel for live changes, localStorage so a reloaded window gets the latest |
 | `assets/icons/` | Art the screens use.  REM and RHANT heads are copies of `reference/remnant/icons/` |
 | `tools/stamp.js` | Writes `OMS.VERSION` into every page's version tag and `?v=` cache-busters |
@@ -23,6 +26,10 @@ One static site, two browser windows on the GM laptop.  The laptop screen shows 
 ## State
 
 The whole table state is one small object (`OMS.sync.defaultState()` in `js/sync.js`): which screen is up, the location, how many EP-7 locks are done, the round, counters (mines, work orders), clocks, the chatter log, and whether the blinkspace pulse is on.  Every button on the control page changes that object and publishes all of it.  RESET SESSION puts it back to the defaults.
+
+## Combat reveal levels
+
+Grounded in the Lancer core book (checked 1 December 2026): class and template are always public (GM chapter, NPCs and Information).  Spotter rank 2 (Panopticon) gives armor, speed, evasion, E-defense, mech skills, and current HP on Lock On.  A Scan for stats gives everything plus weapons and systems.  Scan results are a snapshot, so the HUD stamps them AS OF R#.  Live sources (Tracking Bug, Lotus Projector) map to the LIVE toggle.  `content.enemyFields` lists which level shows each field.
 
 ## TV preview
 

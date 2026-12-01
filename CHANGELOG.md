@@ -2,6 +2,15 @@
 
 Newest at the top.
 
+## v0.4.0 (2026-12-01)
+
+- Combat HUD.  Round banner with ACTED tallies (no initiative), four Lancer cards (HP and heat bars, structure and stress pips, conditions, MITOSIS tag), enemy cards, and a clocks strip.  The chatter column stays on the right with SYS lines hidden unless the GM shows them.
+- Enemy cards reveal in three levels, from the Lancer core book: CONTACT (name, class, template), LOCKED (Spotter 2's stat line: armor, speed, evasion, E-defense, mech skills, HP), SCANNED (everything, plus weapons and systems).  LIVE keeps HP, structure, and heat current.  With LIVE off they show a snapshot stamped AS OF R#.  INTEL adds one revealed secret.  Per-field overrides force any field on or off.
+- One-tap LOCK ON: raises the enemy to LOCKED, re-stamps the snapshot to this round, and adds the LOCK ON condition.
+- Control page: load SAFE-01 or E-17 (the session rosters), NEW ROUND clears ACTED, add or remove enemies, rename designations, mark destroyed or hide from the TV, and set the clocks (EP-7 locks, mines, enclosure door, Kraven trust).
+- L33T box by SEND turns a typed line into leet speak, for D33ZNu75.  A field tag like "P1:" stays readable.
+- New files: `js/roster.js` (party, enemy pool, encounters), `js/combat.js` (shared helpers), `js/combat-display.js`, `js/combat-control.js`.
+
 ## v0.3.1 (2026-12-01)
 
 - ISOLATE button next to SEND.  It filters the TV chatter column to the speaker picked in the dropdown, and the column title turns amber and names the channel.  Press it again to bring back the full log.  Nothing is deleted.  Picking another speaker while isolated switches the filter.  The ship log holds while a channel is isolated.

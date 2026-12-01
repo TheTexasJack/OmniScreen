@@ -13,7 +13,7 @@ Approved scope: five screens driven by hand from the GM laptop.  Target is done 
 | 2b | NPC chatter column, bark banks, ship-log trickle, blinkspace pulse audio | Done (v0.2.0) |
 | 2c | TV preview on control page, version handshake, pirate and Kraven speakers | Done (v0.2.1 to v0.2.3) |
 | 3 | Mission brief screen: SAFE-01, E-17, and the held SC-1 brief | Done (v0.3.0) |
-| 4 | Combat HUD: round banner, turn strip, E-17 door clock, MINES: 4 UNSEEN | |
+| 4 | Combat HUD: round and ACTED tracker, party cards, enemy reveal levels, clocks strip, L33T chatter | Done (v0.4.0) |
 | 5 | Comms: full-screen comms for the big moments (the chatter column covers everyday lines) | |
 | 6 | Takeovers: ISOLATION ARMED, WORK ORDER pings, Kraven standoff | |
 | 7 | Dry run on the TV | Nathan |

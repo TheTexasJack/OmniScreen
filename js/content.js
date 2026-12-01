@@ -57,6 +57,7 @@
     // ---------- NPC chatter column ----------
     chatterTitle: 'SHIPNET // OPEN CHANNELS',
     chatterIsolated: 'CHANNEL ISOLATED // ',
+    leet: { a: '4', e: '3', i: '1', o: '0', s: '5', t: '7' },   // the L33T box on the control page
     chatterScreens: ['idle', 'combat'],   // screens that show the column
 
     // Who can speak in the column.  icon is a 64 px pixel head, or none.  static: shows as broken static.
@@ -180,6 +181,54 @@
         details: 'Hell\'s Kraven hold the enclosure and are fighting pirates for it.  The Kraven have offered a deal: help clear the pirates and you get the console.  EP-7 says do not select EMERGENCY DUMP, and do not let SC-1 be damaged.',
         success: 'COUPLER RELEASED.  Lock 2 of 3.  Stage 3 can start.',
         failure: 'The coupler stays linked.  Stage 2 has to be tried again, with the enclosure in someone else\'s hands.' }
+    ],
+
+    // ---------- Combat HUD ----------
+    combat: {
+      round: 'ROUND',
+      lancers: 'LANCERS',
+      hostiles: 'HOSTILES',
+      acted: 'ACTED',
+      ready: 'READY',
+      destroyed: 'DESTROYED',
+      asOf: 'AS OF R',
+      live: 'LIVE',
+      intel: 'INTEL',
+      weapons: 'WEAPONS',
+      systems: 'SYSTEMS',
+      mitosis: 'MITOSIS',
+      noEncounter: 'NO CONTACTS',
+      // Reveal levels, from the Lancer core book: class and template are always public (GM chapter),
+      // Spotter rank 2 Lock On gives the stat line, a full Scan gives weapons and systems.
+      levels: ['CONTACT', 'LOCKED', 'SCANNED']
+    },
+
+    // Enemy card fields.  lvl: the reveal level that shows it.  dyn: changes in play, so it can be LIVE or a snapshot.
+    enemyFields: [
+      { k: 'hp', label: 'HP', lvl: 1, dyn: true },
+      { k: 'structure', label: 'STRUCT', lvl: 2, dyn: true },
+      { k: 'heat', label: 'HEAT', lvl: 2, dyn: true },
+      { k: 'armor', label: 'ARMOR', lvl: 1 },
+      { k: 'speed', label: 'SPEED', lvl: 1 },
+      { k: 'evasion', label: 'EVA', lvl: 1 },
+      { k: 'edef', label: 'E-DEF', lvl: 1 },
+      { k: 'skills', label: 'H/A/S/E', lvl: 1 },
+      { k: 'stress', label: 'STRESS', lvl: 2 },
+      { k: 'sensors', label: 'SENSOR', lvl: 2 },
+      { k: 'save', label: 'SAVE', lvl: 2 },
+      { k: 'heatcap', label: 'HEATCAP', lvl: 2 },
+      { k: 'weapons', label: 'WEAPONS', lvl: 2 },
+      { k: 'systems', label: 'SYSTEMS', lvl: 2 }
+    ],
+
+    conditions: ['LOCK ON', 'SHREDDED', 'JAMMED', 'IMPAIRED', 'SLOWED', 'IMMOBILIZED', 'STUNNED', 'PRONE', 'INVISIBLE', 'HIDDEN', 'EXPOSED', 'ENGAGED', 'DANGER ZONE'],
+
+    // Clocks strip on the Combat HUD.  The control page picks which ones show.
+    clocks: [
+      { id: 'locks', label: 'EP-7 LOCKS', kind: 'locks' },
+      { id: 'mines', label: 'MINES', kind: 'counter', counter: 'mines', suffix: 'UNSEEN' },
+      { id: 'e17door', label: 'ENCLOSURE DOOR', kind: 'clock' },
+      { id: 'kraven', label: 'KRAVEN', kind: 'clock' }
     ],
 
     party: [

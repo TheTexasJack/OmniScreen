@@ -4,7 +4,7 @@
   var OMS = window.OMS, CFG = OMS.CONFIG, C = OMS.CONTENT;
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('stage');
-  var BUILT = { idle: true, brief: true };   // screens that exist so far
+  var BUILT = { idle: true, brief: true, combat: true };   // screens that exist so far
   // ?preview=1 is the small copy on the control page: silent, no hello, no full screen.
   var PREVIEW = /[?&]preview=1/.test(location.search);
   if (PREVIEW) document.documentElement.classList.add('preview');
@@ -167,6 +167,7 @@
     var lines = (s.chatter && s.chatter.lines) || [];
     var iso = s.chatter && s.chatter.isolate;
     if (iso) lines = lines.filter(function (L) { return L.who === iso; });
+    else lines = lines.filter(function (L) { return !OMS.hudHides(s, L.who); });
     var isoSp = iso && C.speakers[iso];
     $('railTitle').textContent = isoSp ? C.chatterIsolated + (iso === 'STATIC' ? 'REMNANT' : isoSp.tag) : C.chatterTitle;
     $('rail').classList.toggle('isolated', !!isoSp);
@@ -269,6 +270,7 @@
     drawStrip(s);
     drawRail(s);
     drawBrief(s);
+    OMS.drawCombat(s);
     show(s.screen);
     applyPulse();
   }
