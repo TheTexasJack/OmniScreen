@@ -44,3 +44,17 @@ One shared corridor map.  The enemies change per gate.
 
 - The party is LL2.  The guide calls for Tier 1 NPCs.
 - The pirates now run at **Tier 2**.  The Tier 1 pirates were too easy for this table.  Nathan raised them and is watching how the fights go.  As of 2026-12-01 the players take big hits but still win.
+
+## Map assignment (proposed)
+
+Nathan's existing maps are in `reference/remnant/maps/`.  This matching is a proposal.  Nathan decides what fits, what gets cut, and what needs a new map.
+
+| Map | Proposed use |
+| --- | --- |
+| 01 hangar bay, intact, and 02 the same bay breached | A before and after pair.  ACCESS-02 if the damaged seal fails during the fight, or EXIT-09 if the pirates blow the airlock.  Swapping 01 for 02 is a moment the TV can take over the screen for. |
+| 03 multi-room compound | JCT-14 or CTRL-02.  The rooms give CTRL-02 a clear enclosure to hold. |
+| 04 reactor room, two holograms | RES-01 before Lock 3.  The two holograms read as REM and RHANT. |
+| 05 the same room, giant figure | The phase change in RES-01.  To decide: whether the giant figure is REMNANT (REM and RHANT fused) or the hitchhiker's Body.  The guide treats them as separate beings, and only the hitchhiker is the final fight. |
+| 06 Deimos service corridor | The shared corridor template for all nine corridor battles. |
+
+Still with no map: SAFE-01.  It may already have a printed map at the table.
