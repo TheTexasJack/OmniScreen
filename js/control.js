@@ -14,6 +14,7 @@
 
   // ---------- Build controls ----------
   C.screens.forEach(function (sc) {
+    if (sc.button === false) return;
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'screen-btn';
@@ -235,6 +236,7 @@
     $('isolate').classList.toggle('on', !!iso);
     if (iso) $('sayWho').value = iso;
     OMS.combatControl.draw();
+    OMS.takeoverControl.draw();
   }
 
   // ---------- TV preview ----------
@@ -249,6 +251,7 @@
   loadPreview();
 
   OMS.combatControl.init({ state: function () { return state; }, commit: commit });
+  OMS.takeoverControl.init({ state: function () { return state; }, commit: commit, pushLine: pushLine });
 
   $('ver').textContent = OMS.VERSION;
   draw();

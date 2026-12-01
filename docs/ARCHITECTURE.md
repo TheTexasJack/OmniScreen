@@ -18,6 +18,8 @@ One static site, two browser windows on the GM laptop.  The laptop screen shows 
 | `js/roster.js` | Game data: party max values, the enemy pool (stat blocks from `docs/remnant/rosters/`), and the encounters.  Stat blocks are game data, so they live here and not in config |
 | `js/combat.js` | Combat helpers both windows share: load an encounter, LOCK ON, which enemy fields are visible, snapshot values |
 | `js/combat-display.js`, `js/combat-control.js` | The Combat HUD on the TV, and its card on the control page |
+| `js/takeover-display.js`, `js/takeover-control.js` | Takeovers on the TV (one builder per type in `OMS.takeovers`), and the Takeover card and HOLD button on the control page |
+| `js/stage-fx.js` | TV effects: the screen fade, the HOLD screen, and the R.O.C.K. wipe |
 | `js/sync.js` | Sends state from control to display.  BroadcastChannel for live changes, localStorage so a reloaded window gets the latest |
 | `assets/icons/` | Art the screens use.  REM and RHANT heads are copies of `reference/remnant/icons/` |
 | `tools/stamp.js` | Writes `OMS.VERSION` into every page's version tag and `?v=` cache-busters |
@@ -40,6 +42,14 @@ The control page shows `display.html?preview=1` in a small frame.  Preview mode 
 The TV's hello carries its `OMS.VERSION`, and the control page pings for it when it opens.  If the versions differ, the control page shows VERSION MISMATCH and asks the TV to reload.  The TV reloads at `display.html?v=<version>`, a fresh address the browser hasn't cached, and tries only once per version so it can't loop.
 
 The control page can be the stale one too, and then the TV matches it and nothing looks wrong.  So the control page fetches `control.html` from the site every `update.checkMinutes` without the cache.  If the site is newer, it shows UPDATE READY.  Pressing it reloads the control page, and the handshake then reloads the TV.  The session state survives because it lives in localStorage.
+
+## HOLD, transitions, and takeovers
+
+- **HOLD** is a state flag.  While it is on, the TV shows black with a small R.O.C.K. in the corner (random blinks, and a small gag now and then on a long hold) and draws nothing new.  The control page keeps working, and its preview shows the staged result marked STAGED.  RELEASE plays the wipe and the staged state lands all at once.
+- **Transitions** live in `display.js` (`transitionFor`).  An ordinary screen change fades to black with a tiny R.O.C.K. and back.  Going into a takeover, and RELEASE, play the R.O.C.K. wipe: LOADING..., he flies in from a random corner, pauses, dashes through the letters (they scatter one of three ways, and sometimes he bonks the last one), and leaves.  A takeover with HARD CUT skips the wipe.  Leaving a REMNANT intrusion snaps back clean.  States that arrive during a transition wait, and only the newest is drawn.
+- **Takeovers** are `state.takeover` plus `screen: 'takeover'`.  `returnTo` remembers the screen it interrupted, and RETURN goes back there.  Auto-return sets `until`, and the control page checks it four times a second, so it survives a reload.  Under HOLD, the auto-return clock starts on RELEASE.
+- Intrusion and Reveal stamp are overlays: they draw in `#tkOver` on top of the screen they interrupted.  The other types are full screen.
+- **To add a type** (the Scene idea, for example): add it to `content.takeoverTypes` with the fields its form needs, add presets if you like, and register a builder in `OMS.takeovers` in `js/takeover-display.js`.  A builder takes the takeover and returns a DOM node.  The pipeline (FIRE, wipe or cut, auto-return, RETURN, HOLD) needs no change.
 
 ## Chatter and sound
 

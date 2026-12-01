@@ -4,7 +4,7 @@
   var OMS = window.OMS, CFG = OMS.CONFIG, C = OMS.CONTENT;
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('stage');
-  var BUILT = { idle: true, brief: true, combat: true };   // screens that exist so far
+  var BUILT = { idle: true, brief: true, combat: true, takeover: true };   // screens that exist so far
   // ?preview=1 is the small copy on the control page: silent, no hello, no full screen.
   var PREVIEW = /[?&]preview=1/.test(location.search);
   if (PREVIEW) document.documentElement.classList.add('preview');
@@ -23,7 +23,6 @@
 
   // Tunables from config into CSS
   var rs = document.documentElement.style;
-  rs.setProperty('--fade', CFG.fade.screenMs + 'ms');
   rs.setProperty('--rock-size', CFG.idle.rockSize + 'px');
   rs.setProperty('--bob-px', CFG.idle.rockBobPx + 'px');
   rs.setProperty('--bob-s', CFG.idle.rockBobSeconds + 's');
@@ -264,6 +263,12 @@
     stage.classList.toggle('has-rail', C.chatterScreens.indexOf(name) !== -1);
   }
 
+  // The screen the TV shows.  An overlay takeover (intrusion, stamp) sits on top of the screen it interrupted.
+  function baseScreen(s) {
+    if (s.screen === 'takeover' && OMS.takeoverIsOverlay(s.takeover)) return s.takeover.returnTo || 'idle';
+    return s.screen;
+  }
+
   function render(s) {
     state = s;
     drawLocks(s);
@@ -271,11 +276,64 @@
     drawRail(s);
     drawBrief(s);
     OMS.drawCombat(s);
-    show(s.screen);
+    show(baseScreen(s));
+    OMS.drawTakeover(s);
     applyPulse();
   }
 
-  OMS.sync.listen(render, PREVIEW);
+  // ---------- Transitions and HOLD ----------
+  // States queue up while a transition runs, and only the newest one is drawn when it ends.
+  var shown = null, pending = null, busy = false;
+  function viewKey(s) { return s.screen + (s.screen === 'takeover' && s.takeover ? ':' + s.takeover.id : ''); }
+  function transitionFor(prev, s, released) {
+    var tk = s.takeover;
+    if (s.screen === 'takeover' && tk && tk.cut) return 'none';     // urgent: hard cut
+    if (released) return 'wipe';
+    if (!prev || viewKey(prev) === viewKey(s)) return 'none';
+    if (s.screen === 'takeover') return 'wipe';
+    if (prev.screen === 'takeover' && OMS.takeoverIsOverlay(prev.takeover)) return 'none';   // snap back clean
+    return 'fade';
+  }
+  function step() {
+    if (busy || !pending) return;
+    var s = pending;
+    pending = null;
+    if (s.hold) {            // the GM is setting up: keep R.O.C.K. on screen and draw nothing new
+      OMS.fx.hold(true);
+      state = s;
+      applyPulse();
+      return;
+    }
+    var released = OMS.fx.held();
+    var kind = transitionFor(shown, s, released);
+    shown = s;
+    var finish = function () { busy = false; step(); };
+    if (kind === 'none') { render(s); OMS.fx.hold(false); return; }
+    busy = true;
+    if (kind === 'wipe') {
+      OMS.fx.wipe(function () { render(s); OMS.fx.hold(false); }, finish);
+      return;
+    }
+    OMS.fx.veil(true);
+    setTimeout(function () {
+      render(s);
+      OMS.fx.veil(false);
+      setTimeout(finish, CFG.fade.screenMs);
+    }, CFG.fade.screenMs);
+  }
+  function onState(s) {
+    if (PREVIEW) {           // the preview shows the staged state at once, marked STAGED while the TV is held
+      render(s);
+      var st = $('staged');
+      st.textContent = C.holdStaged;
+      st.classList.toggle('on', !!s.hold);
+      return;
+    }
+    pending = s;
+    step();
+  }
+
+  OMS.sync.listen(onState, PREVIEW);
 
   // ---------- Version handshake ----------
   // The control page asks which version the TV runs.  If it's out of date, the TV reloads itself

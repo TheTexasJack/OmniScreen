@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="omniscreen-version" content="0.4.4">
+<meta name="omniscreen-version" content="0.5.0">
 <title>OMNISCREEN // TV</title>
-<link rel="stylesheet" href="css/display.css?v=0.4.4">
+<link rel="stylesheet" href="css/display.css?v=0.5.0">
 </head>
 <body>
 <div id="stage" class="stage">
@@ -79,6 +79,9 @@
     </div>
   </section>
 
+  <!-- TAKEOVER: full-screen moments.  Overlay types (intrusion, stamp) draw in #tkOver instead. -->
+  <section class="screen" data-screen="takeover"><div id="tk"></div></section>
+
   <!-- Placeholder for screens that are not built yet -->
   <section class="screen" data-screen="pending">
     <div class="pending">
@@ -94,16 +97,29 @@
     <div class="rail-pulse" id="railPulse">BLINKSPACE PULSE</div>
   </aside>
 
+  <div class="tk-over" id="tkOver"></div>
+
+  <!-- Fade between screens: black with a tiny R.O.C.K. in the corner -->
+  <div class="veil" id="veil"><img id="veilRock" alt=""></div>
+  <!-- HOLD: watch R.O.C.K. while the GM sets things up -->
+  <div class="hold" id="hold"><img id="holdRock" alt=""></div>
+  <!-- The R.O.C.K. wipe -->
+  <div class="wipe" id="wipe"><div class="wipe-word" id="wipeWord"></div><img id="wipeRock" alt=""></div>
+  <!-- Control page preview only: the TV is held and this is the staged state -->
+  <div class="staged" id="staged"></div>
+
   <audio id="pulseAudio" loop preload="auto"></audio>
   <div class="scan" aria-hidden="true"></div>
 </div>
 
-<script src="js/config.js?v=0.4.4"></script>
-<script src="js/content.js?v=0.4.4"></script>
-<script src="js/roster.js?v=0.4.4"></script>
-<script src="js/combat.js?v=0.4.4"></script>
-<script src="js/sync.js?v=0.4.4"></script>
-<script src="js/combat-display.js?v=0.4.4"></script>
-<script src="js/display.js?v=0.4.4"></script>
+<script src="js/config.js?v=0.5.0"></script>
+<script src="js/content.js?v=0.5.0"></script>
+<script src="js/roster.js?v=0.5.0"></script>
+<script src="js/combat.js?v=0.5.0"></script>
+<script src="js/sync.js?v=0.5.0"></script>
+<script src="js/combat-display.js?v=0.5.0"></script>
+<script src="js/takeover-display.js?v=0.5.0"></script>
+<script src="js/stage-fx.js?v=0.5.0"></script>
+<script src="js/display.js?v=0.5.0"></script>
 </body>
 </html>

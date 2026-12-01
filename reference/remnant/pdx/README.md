@@ -1,6 +1,6 @@
 # PDX console backgrounds
 
-**Status: reference.**  Nathan's art for the PDX measurement console that watched the Co-Consciousness Lance experiment on Proxima and Deimos.  First made for the REMNANT video.  OMNISCREEN may use them later behind warning takeovers.  Nothing uses them yet.
+**Status: reference.**  Nathan's art for the PDX measurement console that watched the Co-Consciousness Lance experiment on Proxima and Deimos.  First made for the REMNANT video.  Since v0.5.0, the Alert takeover can use the warning and flatline images as a backdrop (JPEG copies in `assets/pdx/`).
 
 | File | What it shows |
 | --- | --- |

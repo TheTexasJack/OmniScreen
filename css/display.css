@@ -14,8 +14,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
 body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialiased}
 
 .stage{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--bg);overflow:hidden}
-.screen{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity var(--fade) ease,visibility 0s linear var(--fade)}
-.screen.on{opacity:1;visibility:visible;transition:opacity var(--fade) ease}
+/* Screens switch instantly.  The fade, the HOLD, and the R.O.C.K. wipe sit on top (see the end of this file). */
+.screen{position:absolute;inset:0;visibility:hidden}
+.screen.on{visibility:visible}
 
 /* CRT scanlines over everything */
 .scan{position:absolute;inset:0;pointer-events:none;z-index:50;
@@ -203,3 +204,118 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 .ck.full{border-color:var(--alert)} .ck.full .ck-k{color:var(--alert)}
 .ck i.lk{width:26px;height:26px;border-radius:50%;border:3px solid var(--accent);display:block;background:rgba(255,176,0,.25)}
 .ck i.lk.on{border-color:#fff;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.6)}
+
+/* ---------- Fade, HOLD, and the R.O.C.K. wipe ---------- */
+.veil,.hold,.wipe{position:absolute;inset:0;background:#000;pointer-events:none}
+.veil{z-index:42;opacity:0;transition:opacity var(--fade) ease}
+.veil.on{opacity:1}
+.veil img{position:absolute;right:40px;bottom:36px;width:var(--fade-rock);opacity:.85}
+.hold{z-index:44;opacity:0;visibility:hidden;transition:opacity var(--fade) ease,visibility 0s linear var(--fade)}
+.hold.on{opacity:1;visibility:visible;transition:opacity var(--fade) ease}
+.hold img{position:absolute;right:var(--hold-m);bottom:var(--hold-m);width:var(--hold-rock);
+  animation:bob 4.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(102,224,122,.25))}
+.hold img.blink{animation:bob 4.2s ease-in-out infinite,blink .5s steps(1) 1}
+@keyframes blink{0%{filter:brightness(.35)}30%{filter:brightness(1.6) drop-shadow(0 0 18px #66e07a)}60%{filter:brightness(.35)}100%{filter:none}}
+.hold img.gag-hop{animation:hop 1.1s ease-out 1}
+@keyframes hop{0%,100%{transform:none}20%{transform:translateY(-70px) rotate(-8deg)}40%{transform:none}55%{transform:translateY(-36px) rotate(6deg)}70%{transform:none}}
+.hold img.gag-spin{animation:spin 1.2s ease-in-out 1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hold img.gag-scoot{animation:scoot 3.2s ease-in-out 1}
+@keyframes scoot{0%,100%{transform:none}35%,55%{transform:translateX(-340px) scaleX(-1)}45%{transform:translateX(-340px) scaleX(-1) rotate(-10deg)}}
+.hold img.gag-tilt{animation:tilt 2.4s ease-in-out 1}
+@keyframes tilt{0%,100%{transform:none}25%,70%{transform:rotate(-16deg)}45%{transform:rotate(-16deg) translateY(-8px)}}
+.hold img.gag-ping{animation:ping 1.4s ease-out 1}
+@keyframes ping{0%,100%{filter:none}15%,45%,75%{filter:brightness(1.8) drop-shadow(0 0 30px #66e07a)}30%,60%{filter:brightness(.5)}}
+.wipe{z-index:46;display:none}
+.wipe.on{display:block}
+.wipe-word{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;
+  font-size:96px;letter-spacing:.24em;color:var(--line-hi);text-shadow:0 0 22px rgba(102,224,122,.35)}
+.wipe-word span{display:inline-block}
+.wipe img{position:absolute;left:0;top:0;transform:translate(-400px,-400px);will-change:transform}
+.staged{position:absolute;right:24px;top:110px;z-index:48;display:none;padding:10px 26px;font-size:44px;font-weight:700;
+  letter-spacing:.3em;color:#000;background:var(--accent)}
+.staged.on{display:block}
+
+/* ---------- Takeovers ---------- */
+#tk,.tk{position:absolute;inset:0}
+.tk{background:#000;overflow:hidden}
+.tone-amber{--tone:var(--accent);--tone-soft:rgba(255,176,0,.18)}
+.tone-red{--tone:var(--alert);--tone-soft:rgba(255,75,62,.2)}
+.tone-white{--tone:#ffffff;--tone-soft:rgba(255,255,255,.2)}
+.tone-green{--tone:var(--line-hi);--tone-soft:rgba(102,224,122,.18)}
+
+/* Alert */
+.tk-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32;filter:saturate(.7)}
+.tk-hazard{position:absolute;left:0;right:0;height:54px;opacity:.9;
+  background:repeating-linear-gradient(-45deg,var(--tone) 0 34px,#000 34px 68px)}
+.tk-hazard.top{top:0}.tk-hazard.bottom{bottom:0}
+.tone-white .tk-hazard{opacity:.35}
+.tk-frame{position:absolute;left:180px;right:180px;top:50%;transform:translateY(-50%);padding:64px 60px 70px;text-align:center;
+  border:4px solid var(--tone);background:rgba(0,0,0,.78);box-shadow:0 0 80px var(--tone-soft),inset 0 0 60px var(--tone-soft);
+  animation:alertIn .5s steps(1) 1}
+@keyframes alertIn{0%{opacity:0}20%{opacity:1}35%{opacity:0}50%{opacity:1}65%{opacity:.2}80%{opacity:1}}
+.tk-lamp{width:150px;height:150px;margin:0 auto 34px;border-radius:50%;border:4px solid var(--tone);
+  background:radial-gradient(circle,var(--tone) 0 40%,var(--tone-soft) 68%,transparent 74%);box-shadow:0 0 90px var(--tone);
+  animation:lamp 1.1s ease-in-out infinite}
+.tone-white .tk-lamp,.tone-green .tk-lamp{animation:none}
+@keyframes lamp{0%,100%{opacity:1}50%{opacity:.35}}
+.tk-head{font-size:112px;font-weight:700;letter-spacing:.1em;line-height:1.1;color:var(--tone);text-transform:uppercase;
+  text-shadow:0 0 30px var(--tone-soft)}
+.tk-sub{margin-top:26px;font-size:36px;letter-spacing:.22em;color:var(--text);text-transform:uppercase}
+
+/* Incoming transmission */
+.tk-trans{--sp:var(--line-hi);--sp-text:var(--text);padding:120px 160px}
+.tk-trans.sp-kraven{--sp:var(--alert);--sp-text:#ffd9d5}
+.tk-trans.sp-pirate{--sp:#ff6ad5;--sp-text:#ffe0f6}
+.tk-trans.sp-rem{--sp:#c79bff;--sp-text:#eadcff}
+.tk-trans.sp-remnant{--sp:var(--accent);--sp-text:#ffe3a3}
+.tk-trans.sp-sys{--sp:var(--dim)}
+.tk-kicker{display:flex;align-items:center;gap:22px;font-size:34px;letter-spacing:.34em;color:var(--sp,var(--accent))}
+.tk-dot{width:26px;height:26px;border-radius:50%;background:var(--sp);animation:lamp .9s ease-in-out infinite}
+.tk-card{display:flex;align-items:center;gap:48px;margin-top:64px;padding:36px 44px;border:3px solid var(--sp);
+  background:rgba(255,255,255,.02);box-shadow:0 0 50px rgba(0,0,0,.8),inset 0 0 50px rgba(255,255,255,.02)}
+.tk-ico{width:170px;height:170px;flex:none;border:3px solid var(--sp);object-fit:cover;image-rendering:pixelated}
+.tk-ico.none{display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:700;color:var(--sp)}
+.tk-who{display:flex;flex-direction:column;gap:14px;min-width:0}
+.tk-who b{font-size:76px;letter-spacing:.1em;color:var(--sp)}
+.tk-who span{font-size:30px;letter-spacing:.3em;color:var(--dim)}
+.tk-bars{display:flex;align-items:flex-end;gap:8px;height:40px}
+.tk-bars i{width:14px;background:var(--sp);animation:bars 1.2s ease-in-out infinite}
+.tk-bars i:nth-child(1){height:30%;animation-delay:-.2s}.tk-bars i:nth-child(2){height:50%;animation-delay:-.5s}
+.tk-bars i:nth-child(3){height:70%;animation-delay:-.8s}.tk-bars i:nth-child(4){height:90%;animation-delay:-.1s}
+.tk-bars i:nth-child(5){height:100%;animation-delay:-.6s}
+@keyframes bars{0%,100%{opacity:1}50%{opacity:.25}}
+.tk-line{margin-top:64px;font-size:62px;line-height:1.35;letter-spacing:.02em;color:var(--sp-text)}
+.tk-line .caret{display:inline-block;width:.55em;height:1em;margin-left:6px;vertical-align:-.12em;background:currentColor;animation:lamp .8s steps(1) infinite}
+
+/* Overlays: they sit on the screen they interrupted */
+.tk-over{position:absolute;inset:0;z-index:30;display:none;pointer-events:none}
+.tk-over.on{display:block}
+.tk-ov{position:absolute;inset:0}
+.tk-intrude{animation:corrupt .9s steps(6) 1}
+@keyframes corrupt{0%{background:rgba(0,0,0,0)}100%{background:rgba(0,0,0,.55)}}
+.tk-glyphs{position:absolute;inset:-20px;white-space:pre;font-size:46px;line-height:49px;letter-spacing:.1em;color:#c79bff;
+  opacity:.55;mix-blend-mode:screen;animation:glyphIn .9s steps(5) 1,jitter .18s steps(2) infinite}
+.slammed .tk-glyphs{opacity:.18;animation:none}
+@keyframes glyphIn{0%{opacity:0;clip-path:inset(0 0 100% 0)}40%{opacity:.4;clip-path:inset(0 0 55% 0)}100%{opacity:.55;clip-path:inset(0)}}
+@keyframes jitter{0%{transform:translate(0,0)}50%{transform:translate(-14px,6px)}}
+.tk-wo{position:absolute;left:140px;right:140px;top:50%;transform:translateY(-50%);padding:54px 60px;
+  border:4px solid #c79bff;background:rgba(10,0,20,.92);box-shadow:0 0 90px rgba(199,155,255,.35);animation:slam .32s cubic-bezier(.2,1.6,.4,1) 1}
+.tk-wo .tk-kicker{color:#c79bff;font-size:30px}
+.tk-wo-line{margin-top:28px;font-size:56px;line-height:1.3;letter-spacing:.06em;color:#fff;text-transform:uppercase}
+@keyframes slam{0%{transform:translateY(-50%) scale(1.8);opacity:0}60%{opacity:1}100%{transform:translateY(-50%) scale(1)}}
+.tk-stamp{background:rgba(0,0,0,.6);animation:fadeIn .15s linear 1}
+@keyframes fadeIn{from{opacity:0}}
+.tk-stamp-box{position:absolute;left:50%;top:50%;padding:40px 70px;text-align:center;border:10px double var(--tone);
+  background:rgba(0,0,0,.6);transform:translate(-50%,-50%) rotate(-4deg);box-shadow:0 0 70px var(--tone-soft);
+  animation:stamp .34s cubic-bezier(.3,1.5,.5,1) 1}
+.tk-stamp-box .tk-head{font-size:104px;white-space:nowrap}
+.tk-stamp-box .tk-sub{font-size:38px}
+@keyframes stamp{0%{transform:translate(-50%,-50%) rotate(-12deg) scale(2.6);opacity:0}70%{opacity:1}100%{transform:translate(-50%,-50%) rotate(-4deg) scale(1)}}
+
+/* Blackout */
+.tk-black{background:#000}
+.tk-lost{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-size:40px;letter-spacing:.5em;color:var(--dim);
+  animation:flicker 3s infinite}
+.tk-drift{position:absolute;left:50%;top:50%;width:200px;margin:-100px 0 0 -100px;opacity:.9;animation:drift 14s ease-in forwards}
+@keyframes drift{0%{transform:translate(0,0) rotate(0) scale(1);opacity:.9}100%{transform:translate(520px,-340px) rotate(220deg) scale(.04);opacity:0}}

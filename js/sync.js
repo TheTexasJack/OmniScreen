@@ -21,7 +21,10 @@
       clocks: clocks,
       chatter: { lines: [], nextId: 1, ambient: true, isolate: null },
       combat: OMS.combat.defaultCombat(),
-      pulse: false
+      pulse: false,
+      hold: false,          // TV shows R.O.C.K. on black and draws nothing new until RELEASE
+      takeover: { id: 0, type: 'alert', head: '', sub: '', tone: 'amber', backdrop: 'none', who: 'KRAVEN', line: '',
+        drift: false, cut: true, auto: 0, until: 0, returnTo: 'idle' }
     };
   }
 

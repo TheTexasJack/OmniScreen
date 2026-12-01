@@ -81,3 +81,16 @@ button.ov.off{border-color:var(--alert);color:var(--alert)}
 .cb-add select{flex:1}
 .leet{display:flex;align-items:center;gap:6px;border:2px solid var(--line);padding:0 12px;min-height:52px;color:#ff6ad5;letter-spacing:.1em;cursor:pointer;white-space:nowrap}
 .leet input{width:20px;height:20px;accent-color:#ff6ad5}
+/* HOLD and Takeover */
+#hold.on{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700;animation:held 1.6s ease-in-out infinite}
+@keyframes held{50%{opacity:.6}}
+body.held .top{border-bottom-color:var(--accent)}
+.tk-form{margin:12px 0;align-items:center}
+.tk-form label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim)}
+.tk-form select{min-width:140px}
+.tk-in{display:block;width:100%;margin:8px 0;font:inherit;font-size:18px;color:var(--text);background:#000;border:2px solid var(--line);padding:12px}
+.tk-in[hidden],[data-tkfield][hidden]{display:none}
+.tk-go{margin-top:8px;align-items:center}
+.tk-num{width:80px;font:inherit;font-size:18px;color:var(--text);background:#000;border:2px solid var(--line);padding:8px}
+#tkFire{min-width:180px;font-weight:700}
+.leet.plain{color:var(--text)} .leet.plain input{accent-color:var(--accent)}

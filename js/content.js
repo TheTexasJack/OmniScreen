@@ -15,8 +15,7 @@
       { id: 'idle', label: 'IDLE' },
       { id: 'brief', label: 'MISSION BRIEF' },
       { id: 'combat', label: 'COMBAT HUD' },
-      { id: 'comms', label: 'COMMS' },
-      { id: 'takeover', label: 'TAKEOVER' }
+      { id: 'takeover', label: 'TAKEOVER', button: false }   // reached through FIRE on the Takeover card
     ],
 
     // EP-7, Linked Casket Separation.  One lamp per lock: amber until done, white when done.
@@ -96,6 +95,53 @@
       { id: 'sc1-door', label: 'SC-1 door', lines: [
         ['STATIC', 'Long and soft, as the Kraven gun lowers.']
       ] }
+    ],
+
+    // ---------- HOLD and the R.O.C.K. wipe ----------
+    wipeWord: 'LOADING...',
+    holdStaged: 'STAGED',      // on the control page preview while the TV is held
+    holdGags: ['hop', 'spin', 'scoot', 'tilt', 'ping'],   // small idle bits on a long hold, picked at random
+
+    // ---------- Takeovers ----------
+    // Each type has its own look.  Hard cut skips the wipe (urgent alerts).  Auto is the default auto-return.
+    takeoverTypes: [
+      { id: 'alert', label: 'ALERT', cut: true, fields: ['head', 'sub', 'tone', 'backdrop'] },
+      { id: 'transmission', label: 'INCOMING TRANSMISSION', cut: false, fields: ['who', 'head', 'line'] },
+      { id: 'intrusion', label: 'REMNANT INTRUSION', cut: true, overlay: true, fields: ['line'] },
+      { id: 'stamp', label: 'REVEAL STAMP', cut: true, overlay: true, fields: ['head', 'sub', 'tone'] },
+      { id: 'blackout', label: 'BLACKOUT', cut: true, fields: ['head', 'drift'] }
+    ],
+    takeoverTones: [
+      { id: 'amber', label: 'AMBER' },
+      { id: 'red', label: 'RED' },
+      { id: 'white', label: 'WHITE' },
+      { id: 'green', label: 'GREEN' }
+    ],
+    takeoverBackdrops: [
+      { id: 'none', label: 'NONE', src: null },
+      { id: 'pdx-warning', label: 'PDX WARNING', src: 'assets/pdx/pdx-warning.jpg' },
+      { id: 'pdx-flat', label: 'PDX FLATLINE', src: 'assets/pdx/pdx-flatline.jpg' }
+    ],
+    transmissionKicker: 'INCOMING TRANSMISSION',
+    intrusionKicker: 'REMNANT // PRIORITY OVERRIDE',
+
+    // Presets fill the fields.  The GM can still edit them before FIRE.
+    takeoverPresets: [
+      { type: 'alert', label: 'ISOLATION ARMED (lamp)', head: 'ISOLATION ARMED', sub: 'SPINE LAMP // STEADY WHITE // FRAME 112', tone: 'white', backdrop: 'none' },
+      { type: 'alert', label: 'SIGNAL INSTABILITY (PDX)', head: 'WARNING // SIGNAL INSTABILITY', sub: 'COUPLING TELEMETRY OUTSIDE MONITORING LIMITS', tone: 'amber', backdrop: 'pdx-warning' },
+      { type: 'alert', label: 'EMERGENCY DUMP', head: 'EMERGENCY DUMP', sub: 'ENDS THE LINK // ENDS REM, RHANT, AND REMNANT', tone: 'red', backdrop: 'none' },
+      { type: 'alert', label: 'MINE DETONATION', head: 'PROXIMITY DETONATION', sub: 'DOCKING SPINE // SAFE-01', tone: 'red', backdrop: 'none' },
+      { type: 'transmission', label: 'Kraven at the door', who: 'KRAVEN', head: 'OPEN CHANNEL', line: 'Lancers.  Good timing.  You want that console?  Then help us clear the pirates off it.' },
+      { type: 'transmission', label: 'Kraven at the door (door cut)', who: 'KRAVEN', head: 'OPEN CHANNEL', line: 'Your pirate friends made a mess of the console on the way in.  Hope you brought a toolbox.' },
+      { type: 'transmission', label: 'Kraven trust breaks', who: 'KRAVEN', head: 'OPEN CHANNEL', line: '' },
+      { type: 'intrusion', label: 'WORK ORDER 2291 (SC-1 locker)', line: 'WORK ORDER 2291 // REPAIR: KEY LOCKER SEAL, SC-1 ROOM // ASSIGNED TO <CALLSIGN> // THANK YOU FOR OPENING IT' },
+      { type: 'intrusion', label: 'WORK ORDER 2288 (spine lamp)', line: 'WORK ORDER 2288 // REPAIR: SPINE LAMP HOUSING, FRAME 112 // PRIORITY: ROUTINE // THANK YOU' },
+      { type: 'intrusion', label: 'WORK ORDER 2290 (E-17 door)', line: 'WORK ORDER 2290 // REPAIR: ENCLOSURE DOOR, E-17 // DAMAGE: 300 MM CUT, FULL DEPTH // THANK YOU' },
+      { type: 'stamp', label: 'EP-7 LOCK 1 SECURED', head: 'EP-7 LOCK 1 // SECURED', sub: 'ISOLATION ARMED', tone: 'white' },
+      { type: 'stamp', label: 'EP-7 LOCK 2 SECURED', head: 'EP-7 LOCK 2 // SECURED', sub: 'COUPLER RELEASED', tone: 'white' },
+      { type: 'stamp', label: 'NEW CONTACT', head: 'NEW CONTACT', sub: '', tone: 'red' },
+      { type: 'blackout', label: 'Cut to black', head: '', drift: false },
+      { type: 'blackout', label: 'SIGNAL LOST', head: 'SIGNAL LOST', drift: true }
     ],
 
     // Empty bark buttons held for later.  How many: config chatter.spareSlots.

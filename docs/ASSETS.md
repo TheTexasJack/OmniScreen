@@ -6,6 +6,7 @@ Art, icons, and media: where they live and the rules for them.  R.O.C.K. is the 
 | --- | --- | --- |
 | R.O.C.K., pirate tagged | `assets/rock-pirate-tagged.png` | Nathan's Foundry token art, cropped.  Source for the green version |
 | R.O.C.K. on the Idle screen | `assets/rock-token-green.png` | The token recolored to the green skin (each shade of grey mapped to a shade of green), 640 px wide |
+| PDX backdrops for Alert takeovers | `assets/pdx/pdx-warning.jpg`, `assets/pdx/pdx-flatline.jpg` | Nathan's PDX console art from `reference/remnant/pdx/`, saved as JPEG to load faster |
 | Blinkspace pulse | `assets/audio/pulse.mp3` | Nathan's audio.  Made to loop cleanly.  Manual only |
 | PDX console backgrounds | `reference/remnant/pdx/` | Nathan's art.  Reference for warning takeovers later |
 | REM and RHANT heads | `assets/icons/` | Copies of `reference/remnant/icons/`.  64 x 64 pixel art, scaled with hard pixel edges |

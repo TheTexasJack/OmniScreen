@@ -2,6 +2,14 @@
 
 Newest at the top.
 
+## v0.5.0 (2026-12-01)
+
+- HOLD button at the top of the control page.  The TV goes black with a small R.O.C.K. in the corner while you set things up, and the preview shows the staged result marked STAGED.  RELEASE plays the wipe.
+- Screen changes now fade to black with a tiny R.O.C.K. in the corner, then fade in.
+- The R.O.C.K. wipe: LOADING..., R.O.C.K. flies in from a corner, pauses, dashes through the letters, and leaves.  Under 2 seconds.  Used into takeovers and on RELEASE.
+- Takeover card with five types: Alert (amber, red, white, or green, optional PDX backdrop), Incoming Transmission (replaces the Comms screen), REMNANT intrusion, Reveal stamp, and Blackout (optional SIGNAL LOST drift).  Presets from the session docs, HARD CUT, auto-return, and one-tap RETURN.
+- Smoke test checks takeover presets, backdrops, and that the wipe stays under 2 seconds.
+
 ## v0.4.4 (2026-12-01)
 
 - Control page: the pre-written REM and RHANT bark buttons are gone.  The REMNANT work orders and static lines stay.  A new "For future use" group holds three empty buttons.  The lines are still in the session barks doc.

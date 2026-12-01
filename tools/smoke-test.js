@@ -38,7 +38,7 @@ check(CFG.sync && CFG.sync.channel && CFG.sync.storageKey, 'sync channel and sto
 
 // ---------- Content agrees with config ----------
 const screenIds = (C.screens || []).map((s) => s.id);
-for (const id of ['idle', 'brief', 'combat', 'comms', 'takeover']) check(screenIds.includes(id), `screen "${id}" listed in content`);
+for (const id of ['idle', 'brief', 'combat', 'takeover']) check(screenIds.includes(id), `screen "${id}" listed in content`);
 check((C.locks || []).length === S.locksTotal, 'one lock in content per locksTotal in config');
 check((C.coupler || []).length === S.locksTotal + 1, 'one coupler readout per lock count (0 to locksTotal)');
 check((C.locations || []).length > 0, 'at least one location');
@@ -92,6 +92,22 @@ try {
     check(!u.cond.includes('LOCK ON') && u.reveal >= 1, `CONSUME LOCK ON keeps the reveal in ${enc.id}`);
   }
 } catch (e) { check(false, `combat helpers failed: ${e.message}`); }
+
+// ---------- Takeovers ----------
+const tkTypes = (C.takeoverTypes || []).map((t) => t.id);
+for (const id of ['alert', 'transmission', 'intrusion', 'stamp', 'blackout']) check(tkTypes.includes(id), `takeover type ${id} listed`);
+for (const p of C.takeoverPresets || []) {
+  check(tkTypes.includes(p.type), `preset "${p.label}" has a real type`);
+  if (p.tone) check((C.takeoverTones || []).some((t) => t.id === p.tone), `preset "${p.label}" tone exists`);
+  if (p.backdrop) check((C.takeoverBackdrops || []).some((b) => b.id === p.backdrop), `preset "${p.label}" backdrop exists`);
+  if (p.who) check(!!(C.speakers || {})[p.who], `preset "${p.label}" speaker exists`);
+}
+for (const b of C.takeoverBackdrops || []) if (b.src) check(fs.existsSync(path.join(ROOT, b.src)), `backdrop ${b.id} file exists`);
+check((C.holdGags || []).length > 0 && typeof C.wipeWord === 'string', 'HOLD gags and wipe word set');
+const WP = CFG.wipe || {};
+const wipeMs = WP.fadeInMs + WP.enterMs + WP.pauseMs + WP.dashMs + WP.bonkMs + WP.blankMs + WP.fadeOutMs;
+check(wipeMs <= 2000, `the R.O.C.K. wipe stays under 2 seconds, even with a bonk (${wipeMs} ms)`);
+check(CFG.fade && CFG.fade.screenMs * 2 <= 2000, 'screen fade stays under 2 seconds');
 
 // ---------- Chatter ----------
 const speakers = C.speakers || {};

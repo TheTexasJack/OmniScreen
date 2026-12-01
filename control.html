@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="omniscreen-version" content="0.4.4">
+<meta name="omniscreen-version" content="0.5.0">
 <title>OMNISCREEN // GM control</title>
-<link rel="stylesheet" href="css/control.css?v=0.4.4">
+<link rel="stylesheet" href="css/control.css?v=0.5.0">
 </head>
 <body>
 <header class="top">
   <h1>OMNISCREEN <span>GM control</span></h1>
   <div class="link" id="link">TV: NOT SEEN</div>
+  <button type="button" id="hold" title="Black screen with R.O.C.K. in the corner.  Set things up, then RELEASE.">HOLD</button>
   <button type="button" id="update" class="danger" hidden>UPDATE</button>
   <button type="button" id="openTv" class="primary">OPEN TV WINDOW</button>
 </header>
@@ -42,6 +43,28 @@
   </section>
 
   <section class="card wide">
+    <h2>Takeover</h2>
+    <div class="row wrap" id="tkTypes"></div>
+    <div class="row wrap tk-form">
+      <select id="tkPreset" title="Fills the fields.  You can still edit them before FIRE."></select>
+      <label data-tkfield="who">SPEAKER <select id="tkWho"></select></label>
+      <label data-tkfield="tone">COLOR <select id="tkTone"></select></label>
+      <label data-tkfield="backdrop">BACKDROP <select id="tkBackdrop"></select></label>
+      <label data-tkfield="drift" class="leet plain"><input type="checkbox" id="tkDrift"> R.O.C.K. DRIFTS AWAY</label>
+    </div>
+    <input data-tkfield="head" id="tkHead" class="tk-in" type="text" placeholder="HEADLINE (or channel name for a transmission)">
+    <input data-tkfield="sub" id="tkSub" class="tk-in" type="text" placeholder="SUBLINE">
+    <textarea data-tkfield="line" id="tkLine" class="tk-in" rows="2" placeholder="The line"></textarea>
+    <div class="row wrap tk-go">
+      <label class="leet plain" title="Urgent: skip the R.O.C.K. wipe"><input type="checkbox" id="tkCut"> HARD CUT</label>
+      <label class="leet plain">AUTO-RETURN <input type="number" id="tkAuto" min="0" step="1" class="tk-num"> s (0 = off)</label>
+      <button type="button" id="tkFire" class="primary">FIRE</button>
+      <button type="button" id="tkReturn">RETURN</button>
+    </div>
+    <p class="hint" id="tkStatus"></p>
+  </section>
+
+  <section class="card wide">
     <h2>Combat HUD</h2>
     <div class="row wrap" id="cbEncs"></div>
     <div class="row wrap cb-roundrow">
@@ -49,7 +72,7 @@
       <button type="button" id="cbRoundDown" class="sm">-</button>
       <button type="button" id="cbNewRound" class="primary">NEW ROUND (clears ACTED)</button>
       <button type="button" id="cbSys">SYS + SHIP LOG ON HUD</button>
-      <label class="leet" title="Spotter rank 2: LOCK ON also raises the enemy to LOCKED and stamps HP"><input type="checkbox" id="cbPano"> PANOPTICON ON LOCK ON</label>
+      <label class="leet plain" title="Spotter rank 2: LOCK ON also raises the enemy to LOCKED and stamps HP"><input type="checkbox" id="cbPano"> PANOPTICON ON LOCK ON</label>
     </div>
     <h3>Clocks on the HUD</h3>
     <div class="row wrap" id="cbClockCtl"></div>
@@ -96,12 +119,13 @@
 
 <footer class="foot">v<span id="ver"></span>.  Put the TV window on the TV, then press F or double-click it for full screen.</footer>
 
-<script src="js/config.js?v=0.4.4"></script>
-<script src="js/content.js?v=0.4.4"></script>
-<script src="js/roster.js?v=0.4.4"></script>
-<script src="js/combat.js?v=0.4.4"></script>
-<script src="js/sync.js?v=0.4.4"></script>
-<script src="js/combat-control.js?v=0.4.4"></script>
-<script src="js/control.js?v=0.4.4"></script>
+<script src="js/config.js?v=0.5.0"></script>
+<script src="js/content.js?v=0.5.0"></script>
+<script src="js/roster.js?v=0.5.0"></script>
+<script src="js/combat.js?v=0.5.0"></script>
+<script src="js/sync.js?v=0.5.0"></script>
+<script src="js/combat-control.js?v=0.5.0"></script>
+<script src="js/takeover-control.js?v=0.5.0"></script>
+<script src="js/control.js?v=0.5.0"></script>
 </body>
 </html>

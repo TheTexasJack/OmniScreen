@@ -14,8 +14,9 @@ Approved scope: five screens driven by hand from the GM laptop.  Target is done 
 | 2c | TV preview on control page, version handshake, pirate and Kraven speakers | Done (v0.2.1 to v0.2.3) |
 | 3 | Mission brief screen: SAFE-01, E-17, and the held SC-1 brief | Done (v0.3.0) |
 | 4 | Combat HUD: round and ACTED tracker, party cards, enemy reveal levels, clocks strip, L33T chatter | Done (v0.4.0) |
-| 5 | Comms: full-screen comms for the big moments (the chatter column covers everyday lines) | |
-| 6 | Takeovers: ISOLATION ARMED, WORK ORDER pings, Kraven standoff | |
+| 5 | Comms: folded into the Incoming Transmission takeover | Done (v0.5.0) |
+| 6 | HOLD, the R.O.C.K. wipe, and takeovers: Alert, Incoming Transmission, REMNANT intrusion, Reveal stamp, Blackout | Done (v0.5.0), waiting on Nathan |
+| 6b | Scene takeover (90s motion comic, panel sequences) | In discussion, not started |
 | 7 | Dry run on the TV | Nathan |
 
 Out of scope for Saturday: Foundry, LM Studio, live stats, live voice.  Stretch: a slot for pre-rendered ElevenLabs lines.
