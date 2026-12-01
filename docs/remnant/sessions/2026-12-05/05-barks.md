@@ -24,6 +24,16 @@ From Nathan (1 December): REMNANT is paracausal.  He sees the past and the futur
 6. **He never explains how he knows.**  The guide is firm that his temporal perception is never explained at the table.
 7. **Calm and exact.**  Literal more than poetic.  Sometimes annoyed by feelings from REM and RHANT that he can't place.
 
+**The catchphrase**
+
+At the end of the experiment, REMNANT said: **"The question implies that my body is not bread!"**
+
+It means nothing.  It is deliberate nonsense, left for the players to chew on.  (When you're paracausal, your body technically could be bread, and maybe he took offense.)  Rules for it:
+
+- Never explain it, and never confirm or deny a player's theory.
+- Use it at most once a session, at a moment nobody expects.  A good trigger is a player asking him a direct "what are you" style question.
+- **This session:** if anyone at SC-1 asks REMNANT whether he's a person, a ship, or a program, that's the moment.
+
 **Work order format**
 
 ```
