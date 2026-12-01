@@ -18,6 +18,10 @@ Planning.  No tech stack is chosen and there is no app code yet.  Direction is b
 | Table screens | Two monitors set into the center of the table | Roll20-style battle maps |
 | GM station | Laptop at the GM's elbow | Controls, prep, the map tool |
 
+## Mascot
+
+R.O.C.K. is the project's mascot.  He's an NHP who was told he is a rock, so he wants to be a rock.  He shows up on loading and idle screens and anywhere OMNISCREEN needs a face (decision D-004).  His icons come from Nathan.
+
 ## OMNISCREEN and OMNISLATE
 
 | | OMNISLATE | OMNISCREEN |

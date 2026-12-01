@@ -54,6 +54,8 @@ AI covers short enemy barks only: LM Studio plus a personality sheet per NPC, vo
 
 - **Jolly Roger tracker for Alpha.**  Alpha's Kidd builds a Jolly Roger die from 1 to 6, and it pays off at 3 (Plunder), 5 (Swindle), and 6 (Shiver Timbers).  A small d6 dial on the wall with those three marks gives the whole table something to cheer at as it climbs.  The die resets to 1 when it's spent.  A Skull and Bones flag can show for the rest of the scene once the active is used.  The GM or Alpha's player ticks it by hand.
 
+- **Work-order queue.**  REMNANT sent each player five or six work orders, and every one was dismissed.  A small panel on the wall lists each callsign with OPEN and OVERDUE counts that never go down.  REMNANT wants the ship repaired, and the orders are ordinary repair jobs.  If a player ever actually does one, the count finally goes down and the whole table sees it.  The GM edits the counts by hand.
+
 ## What the wall TV needs to do
 
 - Fill the screen with no scrolling and no tabs.

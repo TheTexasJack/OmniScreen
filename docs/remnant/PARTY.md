@@ -34,6 +34,19 @@ These are the Goblin's base stats plus mech skills and Grit.  Effects from syste
 
 **Look:** small goat horns, goat eyes, black hair, pale skin, a loose uniform with buttons.  The export links to a pilot portrait with a transparent background, which could work as a comms or token image.
 
+## R.O.C.K. (shared exotic gear)
+
+Listed as exotic gear for both **The Goat** and **Alpha** (Drake).  Only one of them can have it out at a time.
+
+- **What it is.**  An NHP in a casket that was told it is a rock.  So it wants to be a rock.
+- **Look.**  A boulder about the size of a person, which next to a mech is a rock.  Little eyes, a little radar dish, and hover pods.  The pirates tagged him with a flaming skull in spray paint.  It's only paint.
+- **At the table.**  He's the players' pet.  They mess around with him and use him however they like.
+- **Rules at the table (Nathan, 1 December).**  No HP.  It can't be destroyed.  It doesn't follow commands.  It can be thrown like any other object under the normal Lancer rules, which makes it a way to set off motion triggers and mines.
+- **Confirmed (1 December):** the pilots can carry and throw R.O.C.K., and it won't take orders.  It also floats around on its own, bumps into things, and can move them.  Sometimes it just flies off.
+- **GM tool, last resort.**  Since R.O.C.K. does what it likes, the GM can have him bump a button or set something off, but only when the players' own actions call for it or a mission is dragging badly.  Otherwise he stays theirs.
+
+OMNISLATE has an R.O.C.K. idle screen in its Generic content, if OMNISCREEN ever wants one.
+
 ## Placeholders
 
 Stand-ins until the real exports arrive.  These show each frame's base stats only, with no mech skills, Grit, or gear added.
