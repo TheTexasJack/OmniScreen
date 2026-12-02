@@ -49,6 +49,9 @@
     },
 
     // Stat blocks.  The roster wins.  A card made from Foundry that the roster doesn't know uses what Foundry sent.
+    // Tier shown for an enemy: Foundry's tier marker (or the GM's T# button) wins over the stat block.
+    tier: function (u) { return u.ftier || this.enemyData(u).tier; },
+
     enemyData: function (u) { return R.enemies[u.ref] || u.data || UNKNOWN; },
 
     // Max values for a card.  Foundry's numbers win when the unit is linked (js/foundry-feed.js), then the roster.

@@ -32,7 +32,7 @@
   function conds(u) {
     var w = el('div', 'conds');
     if (u.mitosis) w.appendChild(el('span', 'chip mitosis', L.mitosis));
-    K.conditions(u).forEach(function (c) { w.appendChild(el('span', 'chip' + (c === 'LOCK ON' ? ' lock' : ''), c)); });
+    K.conditions(u).forEach(function (c) { w.appendChild(el('span', 'chip' + (c === 'LOCK ON' ? ' lock' : c.indexOf('RES ') === 0 ? ' res' : ''), c)); });
     return w;
   }
 
@@ -63,7 +63,7 @@
     top.appendChild(el('span', 'lvl lvl' + u.reveal, u.destroyed ? L.destroyed : C.combat.levels[u.reveal]));
     if (u.active && !u.destroyed) top.appendChild(el('span', 'turn', L.active));
     c.appendChild(top);
-    c.appendChild(el('div', 'ec-cls', D.cls + ' // ' + D.template + ' // T' + D.tier));
+    c.appendChild(el('div', 'ec-cls', D.cls + ' // ' + D.template + ' // T' + K.tier(u)));
     if (!u.destroyed) {
       var grid = el('div', 'ec-grid'), lists = el('div', 'ec-lists'), stamp = null, any = false;
       K.fields().forEach(function (f) {

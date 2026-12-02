@@ -75,6 +75,14 @@ for (const d of C.clocks || []) {
   if (d.kind === 'counter') check(S.counters && S.counters[d.counter], `counter ${d.counter} exists in config`);
 }
 check((C.combat && C.combat.levels || []).length === 3, 'three reveal levels');
+const fmapNames = Object.values(C.foundryConditions || {});
+for (const g of C.conditionGroups || []) for (const c of g.items) check((C.conditions || []).includes(c), `condition group ${g.label}: ${c} is a condition`);
+check((C.conditionGroups || []).reduce((n, g) => n + g.items.length, 0) === (C.conditions || []).length, 'every condition is in one group');
+for (const c of C.conditions || []) check(fmapNames.includes(c), `condition ${c} has a Foundry status id`);
+{
+  const bridgeSrc = read('foundry/bridge.js');
+  for (const id of Object.keys(C.foundryConditions || {}).concat(Object.keys(C.foundryTiers || {}))) check(bridgeSrc.includes(`'${id}'`), `bridge may write status ${id}`);
+}
 for (const f of C.enemyFields || []) check(f.lvl >= 0 && f.lvl < 3, `enemy field ${f.k} has a valid level`);
 try {
   const cb = OMS.combat.defaultCombat();
@@ -157,6 +165,7 @@ try {
   const AC = CFG.autoChatter || {};
   check(['ask', 'auto', 'off'].includes(AC.defaultMode), 'auto chatter default mode is ask, auto, or off');
   check(AC.cooldownSeconds >= 1 && AC.queueMax > 0, 'auto chatter cooldown and queue set');
+  for (const id of AC.conditions || []) check(!!(C.foundryConditions || {})[id], `auto chatter condition ${id} has a chip name`);
 
   vm.runInContext(read('js/foundry-feed.js'), ctx, { filename: 'js/foundry-feed.js' });
   vm.runInContext(read('js/chatter-auto.js'), ctx, { filename: 'js/chatter-auto.js' });
@@ -192,6 +201,9 @@ try {
   // The invisible Seeder never speaks, is never spoken about, and is left out of counts.
   b = [goat(), sc(), seeder()]; b[2].hp = hp(1, 14); b[2].statuses = ['invisible', 'burn'];
   check(T.detect(ix(a), ix(b)).length === 0, 'auto chatter: an invisible unit makes no events');
+  b = [goat(), sc(), seeder()]; b[1].statuses = ['cover_hard', 'resistance_heat', 'jammed'];
+  ev = T.detect(ix(a), ix(b));
+  check(ev.length === 1 && ev[0].cond === 'JAMMED', 'auto chatter: JAMMED gets a line, cover and resists stay quiet');
   let ok = true;
   for (let i = 0; i < 40; i++) {
     const s2 = T.speak({ t: 'contact', key: '', prio: 7 }, ix([goat(), sc(), seeder()]));

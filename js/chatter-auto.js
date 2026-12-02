@@ -110,7 +110,6 @@
 
   var PRIO = { destroyed: 9, meltdown: 8, structure: 7, contact: 7, newContact: 6, stress: 6, bigHit: 5, lowHp: 5,
     burn: 4, heat: 4, hit: 3, cond: 3, round: 2, turn: 1 };
-  var QUIET_COND = ['invisible', 'hidden', 'engaged', 'dangerzone', 'downandout'];
 
   function detect(p, n) {
     var ev = [];
@@ -137,9 +136,9 @@
       var ht = c.heat || {}, oht = o.heat || {}, dz = Math.ceil((ht.max || 0) / 2);
       if (ht.max > 0 && ht.value >= dz && oht.value < dz) add('heat', c.key);
       (c.statuses || []).forEach(function (id) {
-        if ((o.statuses || []).indexOf(id) !== -1 || QUIET_COND.indexOf(id) !== -1) return;
+        if ((o.statuses || []).indexOf(id) !== -1) return;
         if (id === 'burn') add('burn', c.key);
-        else if (C.foundryConditions[id]) add('cond', c.key, { cond: C.foundryConditions[id] });
+        else if (CFG.conditions.indexOf(id) !== -1) add('cond', c.key, { cond: C.foundryConditions[id] || id.toUpperCase() });
       });
     });
     return ev;

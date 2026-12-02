@@ -154,7 +154,8 @@ function queue() {
 // only these four numbers (kept between 0 and their max), these statuses, and the combatant's activations.
 const STATS = ['hp', 'heat', 'structure', 'stress'];
 const STATUSES = ['lockon', 'shredded', 'jammed', 'impaired', 'slow', 'immobilized', 'stunned', 'prone', 'invisible',
-  'hidden', 'exposed', 'engaged', 'dangerzone', 'shutdown', 'burn', 'downandout'];
+  'hidden', 'exposed', 'engaged', 'dangerzone', 'shutdown', 'burn', 'downandout', 'bolster', 'flying', 'cover_hard', 'cover_soft',
+  'resistance_burn', 'resistance_energy', 'resistance_explosive', 'resistance_heat', 'resistance_kinetic', 'npc_tier_1', 'npc_tier_2', 'npc_tier_3'];
 
 function findToken(key) {
   const scene = canvas && canvas.scene;

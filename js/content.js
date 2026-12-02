@@ -270,10 +270,24 @@
       lockon: 'LOCK ON', shredded: 'SHREDDED', jammed: 'JAMMED', impaired: 'IMPAIRED', slow: 'SLOWED',
       immobilized: 'IMMOBILIZED', stunned: 'STUNNED', prone: 'PRONE', invisible: 'INVISIBLE', hidden: 'HIDDEN',
       exposed: 'EXPOSED', engaged: 'ENGAGED', dangerzone: 'DANGER ZONE', shutdown: 'SHUT DOWN', burn: 'BURN',
-      downandout: 'DOWN AND OUT'
+      downandout: 'DOWN AND OUT', bolster: 'BOLSTER', flying: 'FLYING', cover_hard: 'HARD COVER', cover_soft: 'SOFT COVER',
+      resistance_burn: 'RES BURN', resistance_energy: 'RES ENERGY', resistance_explosive: 'RES EXPLOSIVE',
+      resistance_heat: 'RES HEAT', resistance_kinetic: 'RES KINETIC'
     },
 
-    conditions: ['LOCK ON', 'SHREDDED', 'JAMMED', 'IMPAIRED', 'SLOWED', 'IMMOBILIZED', 'STUNNED', 'PRONE', 'INVISIBLE', 'HIDDEN', 'EXPOSED', 'ENGAGED', 'DANGER ZONE'],
+    // Foundry's NPC tier markers.  They set the tier in the enemy's type line (PIRATE // T2) instead of a chip.
+    foundryTiers: { npc_tier_1: 1, npc_tier_2: 2, npc_tier_3: 3 },
+
+    conditions: ['LOCK ON', 'SHREDDED', 'JAMMED', 'IMPAIRED', 'SLOWED', 'IMMOBILIZED', 'STUNNED', 'PRONE', 'INVISIBLE', 'HIDDEN', 'EXPOSED', 'ENGAGED', 'DANGER ZONE',
+      'BOLSTER', 'FLYING', 'HARD COVER', 'SOFT COVER', 'BURN', 'SHUT DOWN', 'DOWN AND OUT',
+      'RES BURN', 'RES ENERGY', 'RES EXPLOSIVE', 'RES HEAT', 'RES KINETIC'],
+
+    // How the control page groups the condition buttons.  Every name here is in conditions above.
+    conditionGroups: [
+      { label: 'CONDITIONS', items: ['LOCK ON', 'SHREDDED', 'JAMMED', 'IMPAIRED', 'SLOWED', 'IMMOBILIZED', 'STUNNED', 'PRONE', 'INVISIBLE', 'HIDDEN', 'EXPOSED', 'ENGAGED', 'DANGER ZONE'] },
+      { label: 'STATUS', items: ['BOLSTER', 'FLYING', 'HARD COVER', 'SOFT COVER', 'BURN', 'SHUT DOWN', 'DOWN AND OUT'] },
+      { label: 'RESIST', items: ['RES BURN', 'RES ENERGY', 'RES EXPLOSIVE', 'RES HEAT', 'RES KINETIC'] }
+    ],
 
     // Clocks strip on the Combat HUD.  The control page picks which ones show.
     clocks: [

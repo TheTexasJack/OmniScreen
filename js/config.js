@@ -57,6 +57,8 @@
       workOrderSpread: 100,
       // Chance a trigger makes a line at all.  Unlisted triggers always do.
       chance: { hit: 0.7, cond: 0.8, turn: 0.35, round: 0.5 },
+      // Foundry status ids that get a line when gained.  Burn has its own lines.  Cover, resists, Flying, and the like stay quiet.
+      conditions: ['lockon', 'shredded', 'jammed', 'impaired', 'slow', 'immobilized', 'stunned', 'prone', 'exposed', 'shutdown'],
       // Fill-in used when a line needs one that the event doesn't have
       blank: { them: 'TARGET', frame: 'MECH', count: 'SEVERAL', one: 'MECH', cond: 'A PROBLEM', me: '' }
     },

@@ -11,6 +11,13 @@ Newest at the top.
 - Invisible or Hidden units never speak, are never talked about, and are left out of the "I see 4 mechs" counts.
 - Bridge snapshot v3 adds each unit's AI item name and actor folder.  Lines live in the new `js/barks.js` (about 370).
 
+## v0.10.1 (2026-12-02)
+
+- More Foundry statuses reach OMNISCREEN, both ways: BOLSTER, FLYING, HARD COVER, SOFT COVER, and RES BURN, RES ENERGY, RES EXPLOSIVE, RES HEAT, RES KINETIC.  BURN, SHUT DOWN, and DOWN AND OUT also get buttons.  Resist chips are green on the TV so they read apart from conditions.
+- NPC Tier 1, 2, 3 markers set the tier in the enemy's type line (PIRATE // T3) instead of a chip.  T1, T2, T3 buttons in the enemy row of the action panel set the marker in Foundry.  Pressing the lit one clears it.
+- The action panel groups its buttons in three rows: CONDITIONS, STATUS, RESIST.
+- Smoke test checks that every condition has a Foundry status id and that the bridge may write it.
+
 ## v0.10.0 (2026-12-02)
 
 - Two-way Foundry sync (D-009).  New WRITE TO FOUNDRY button (ON by default).  On a linked unit, the +/- steppers, conditions (including LOCK ON), and ACTED now change Foundry too, so Foundry no longer undoes them.

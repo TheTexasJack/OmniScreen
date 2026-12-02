@@ -170,6 +170,7 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 .conds{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}
 .chip{font-size:16px;letter-spacing:.1em;padding:2px 8px;border:2px solid var(--accent);color:var(--accent)}
 .chip.lock{border-color:var(--alert);color:var(--alert)}
+.chip.res{border-color:var(--line-hi);color:var(--line-hi)}
 .chip.mitosis{border-color:var(--alert);background:var(--alert);color:#000;font-weight:700}
 
 .cb-enemies{flex:1;min-height:0;display:grid;gap:14px;align-content:start;align-items:start;overflow:hidden}

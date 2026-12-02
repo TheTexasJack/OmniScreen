@@ -112,6 +112,11 @@
         u.active = !!c.active && tracked;
         if (c.act && tracked && !keep(u, 'acted')) OMS.combat.markActed(cb, u, c.act.value <= 0 && !u.active);
         if (!keep(u, 'cond')) u.fcond = conditions(c.statuses);
+        if (u.side === 'enemy' && !keep(u, 'tier')) {
+          var tier = 0;
+          (c.statuses || []).forEach(function (id) { if (C.foundryTiers && C.foundryTiers[id]) tier = C.foundryTiers[id]; });
+          if (tier) u.ftier = tier; else delete u.ftier;
+        }
         if (u.side === 'party' && c.frame) u.frame = norm(c.actor) + ' // ' + norm(c.frame);
         if (u.side === 'enemy') {
           u.destroyed = !!c.defeated;
