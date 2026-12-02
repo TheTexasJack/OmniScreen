@@ -220,17 +220,65 @@
     } };
   }
 
+  // The pages can only hear Foundry when Foundry serves them (same address as the GM's Foundry tab).
+  var onFoundry = /\/modules\/omniscreen\//.test(location.pathname);
+  var foundryUrl = 'http://localhost:30000/modules/omniscreen/control.html';
+
+  function feedState() {
+    if (!onFoundry) return 'away';
+    if (!feed) return 'none';
+    if ((Date.now() - feedAt) / 1000 > CFG.foundry.staleSeconds) return 'lost';
+    return 'ok';
+  }
+
+  function say(st, cls, text, link) {
+    st.textContent = text;
+    st.className = 'hint ' + cls;
+    if (link) {
+      st.appendChild(document.createTextNode('  '));
+      var a = el('a', null, link);
+      a.href = link;
+      st.appendChild(a);
+    }
+  }
+
   function drawFeed() {
-    var on = S().foundry.on, st = $('cbFoundryStatus');
+    var s = S(), on = s.foundry.on, st = $('cbFoundryStatus'), fs = feedState();
     $('cbFoundry').textContent = 'FOUNDRY FEED: ' + (on ? 'ON' : 'OFF (all by hand)');
     $('cbFoundry').classList.toggle('on', on);
-    var age = feed ? Math.round((Date.now() - feedAt) / 1000) : null;
-    if (!feed) { st.textContent = 'FOUNDRY: not heard yet.  Open Foundry as the GM in this same browser, at the same address as this page.'; st.className = 'hint'; return; }
-    if (age > CFG.foundry.staleSeconds) { st.textContent = 'FOUNDRY: LOST (last heard ' + age + 's ago).  Is the Foundry GM tab still open?'; st.className = 'hint bad'; return; }
-    var linked = S().combat.units.filter(function (u) { return u.fkey; }).length;
-    st.textContent = 'FOUNDRY: LINKED.  ' + (feed.inCombat ? 'Round ' + feed.round + ', ' : 'No combat started, ') +
-      feed.combatants.length + ' in the tracker, ' + linked + ' cards linked' + (on ? '.' : ', but the feed is OFF.');
-    st.className = 'hint ' + (on ? 'ok' : '');
+    $('cbConnect').disabled = fs !== 'ok';
+    if (fs === 'away') say(st, 'bad', 'FOUNDRY: OFF.  This copy of the page can\'t reach Foundry.  For Foundry, open this one in the same browser as your Foundry GM tab:', foundryUrl);
+    else if (fs === 'none') say(st, 'bad', 'FOUNDRY: NOT HEARD.  Check: Foundry is open in this same browser, you are logged in as Gamemaster there, and OMNISCREEN Bridge is ticked in Manage Modules.  Foundry pops up "OMNISCREEN bridge is on" when it loads.');
+    else if (fs === 'lost') say(st, 'bad', 'FOUNDRY: LOST (last heard ' + Math.round((Date.now() - feedAt) / 1000) + 's ago).  Is the Foundry GM tab still open?');
+    else {
+      var linked = s.combat.units.filter(function (u) { return u.fkey; }).length;
+      say(st, on ? 'ok' : '', 'FOUNDRY: CONNECTED.  ' + feed.combatants.length + ' mechs and NPCs on the scene' +
+        (feed.inCombat ? ', round ' + feed.round : ', no combat started') + '.  ' + linked + ' of ' + s.combat.units.length + ' cards follow Foundry' +
+        (on ? '.' : ', but the feed is OFF.') + (feed.combatants.length && !linked ? '  Press CONNECT TO FOUNDRY.' : ''));
+    }
+    // One chip per card: green for the party, red for enemies.  Solid = following Foundry right now.
+    var box = $('cbFoundryLinks'), byKey = {};
+    ((feed && feed.combatants) || []).forEach(function (c) { byKey[c.key] = c; });
+    box.textContent = '';
+    if (fs === 'away') return;
+    s.combat.units.forEach(function (u) {
+      var c = u.fkey && byKey[u.fkey], ok = !!(c && on && fs === 'ok');
+      var t = u.label + (!u.fkey ? ': BY HAND' : c ? ' = ' + c.name : ': NOT ON THE SCENE');
+      box.appendChild(el('span', 'fd-link ' + u.side + (ok ? ' ok' : '') + (u.fkey && !c ? ' miss' : ''), t));
+    });
+  }
+
+  function connect() {
+    var fs = feedState();
+    if (fs === 'away') { window.alert('This copy of the control page can\'t reach Foundry.  Open ' + foundryUrl + ' in the same browser as your Foundry GM tab.'); return; }
+    if (fs !== 'ok') { window.alert('Foundry isn\'t talking to this page yet.  See the red line under the button.'); return; }
+    if (!feed.combatants.length) { window.alert('Foundry is connected, but the scene you have open in Foundry has no visible mechs or NPCs.'); return; }
+    if (!window.confirm('This will reset all players and enemies to match Foundry (' + feed.combatants.length + ' on the scene).  Continue?')) return;
+    var s = S();
+    s.foundry.on = true;
+    var n = OMS.foundry.connect(s, feed);
+    api.commit();
+    OMS.sync.send('foundry-linked', { cards: n });
   }
 
   OMS.combatControl = {
@@ -261,6 +309,7 @@
         api.commit();
       });
       $('cbRoundDown').addEventListener('click', function () { var s = S(); s.round = Math.max(1, s.round - 1); api.commit(); });
+      $('cbConnect').addEventListener('click', connect);
       $('cbFoundry').addEventListener('click', function () {
         var s = S();
         s.foundry.on = !s.foundry.on;

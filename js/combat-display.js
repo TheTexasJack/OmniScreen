@@ -44,7 +44,7 @@
     top.appendChild(el('b', null, u.label));
     top.appendChild(el('span', 'turn', u.active ? L.active : u.acted ? L.acted : L.ready));
     c.appendChild(top);
-    c.appendChild(el('div', 'pc-frame', P.frame));
+    c.appendChild(el('div', 'pc-frame', u.frame || P.frame));
     c.appendChild(bar('HP', u.hp, M.hp, 'hp'));
     c.appendChild(bar('HEAT', u.heat, M.heat, 'heat'));
     var pr = el('div', 'pc-pips');
@@ -125,7 +125,7 @@
     var cb = s.combat;
     if (!cb) return;
     var enc = cb.encounterId && K.encounter(cb.encounterId);
-    $('cbEncounter').textContent = enc ? enc.name : L.noEncounter;
+    $('cbEncounter').textContent = enc ? enc.name : cb.fromFoundry ? L.foundryTitle : L.noEncounter;
     $('cbRoundLbl').textContent = L.round;
     $('cbRound').textContent = s.round;
     var party = cb.units.filter(function (u) { return u.side === 'party'; });

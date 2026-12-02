@@ -270,7 +270,7 @@
 
   // ---------- Foundry feed ----------
   // The bridge (foundry/bridge.js) runs in the GM's Foundry tab and answers on the same channel.
-  OMS.sync.on('foundry', function (snap) { if (snap && snap.v === 1) OMS.combatControl.feed(snap); });
+  OMS.sync.on('foundry', function (snap) { if (snap && snap.v >= 1 && snap.combatants) OMS.combatControl.feed(snap); });
   setInterval(function () { OMS.sync.send('foundry?'); }, OMS.CONFIG.foundry.pingMs);
   OMS.sync.send('foundry?');
 

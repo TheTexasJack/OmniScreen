@@ -1,66 +1,101 @@
 /* OMNISCREEN bridge, the Foundry side.  Loaded by Foundry as the "omniscreen" module.
-   Runs only in the GM's browser.  Reads the current combat and posts a snapshot on the
+   Runs only in the GM's browser.  Posts a snapshot of the scene the GM is viewing on the
    "omniscreen" BroadcastChannel, which the OMNISCREEN control page hears when both are
    open from the same address (http://localhost:30000).  Read-only: it never changes Foundry.
 
-   Player-facing rule: a combatant that is hidden in the tracker, or whose token is hidden,
-   is left out completely.  Its name and numbers never leave Foundry.
+   What it sends: every mech and NPC token on the GM's current scene, with combat tracker
+   details for the ones in the fight.  Player-facing rule: a hidden token, or a combatant
+   hidden in the tracker, is left out completely.  Its name and numbers never leave Foundry.
 
    The channel name must match OMS.CONFIG.sync.channel in js/config.js (the smoke test checks). */
 
 const CHANNEL = 'omniscreen';
 const DEBOUNCE_MS = 120;
+const TYPES = ['mech', 'npc'];
 
 let channel = null;
 let timer = null;
+let heardControl = false;
 
 function num(field) {
   if (!field || typeof field !== 'object') return null;
   return { value: Number(field.value) || 0, max: Number(field.max) || 0 };
 }
+function n(v) { return Number(v) || 0; }
 
-function side(c) {
-  // Lancer's combatant.disposition: 2 = player-owned friendly, 1 = friendly, 0 = neutral, -1 = hostile.
-  const d = c.disposition;
-  if (d >= 1) return 'friendly';
+function side(d) {
+  // Lancer's combatant disposition: 2 = player-owned friendly, 1 = friendly, 0 = neutral, -1 = hostile.
+  if (d >= 2) return 'party';
+  if (d === 1) return 'friendly';
   if (d === 0) return 'neutral';
   return 'hostile';
 }
 
-function combatantInfo(c, combat) {
-  const token = c.token;
-  if (c.hidden || !token || token.hidden) return null;
-  const actor = c.actor;
-  if (!actor) return null;
-  const sys = actor.system || {};
-  const act = c.system && c.system.activations;
+function disposition(token, actor) {
+  const d = token.disposition;
+  if (d === CONST.TOKEN_DISPOSITIONS.FRIENDLY && actor.hasPlayerOwner) return 2;
+  return d;
+}
+
+// The stat block of an NPC, for a card the OMNISCREEN roster doesn't know.
+function npcData(actor) {
+  const s = actor.system || {};
+  const feats = actor.items.filter((i) => i.type === 'npc_feature');
   return {
-    key: token.actorLink ? 'a:' + c.actorId : 't:' + c.tokenId,
-    name: token.name || c.name,
+    cls: (s.class && s.class.name) || actor.name,
+    template: (s.templates || []).map((t) => t.name).join(' ') || 'NPC',
+    tier: n(s.tier) || 1,
+    stats: { hp: n(s.hp && s.hp.max), armor: n(s.armor), structure: n(s.structure && s.structure.max), stress: n(s.stress && s.stress.max),
+      evasion: n(s.evasion), edef: n(s.edef), speed: n(s.speed), sensors: n(s.sensor_range), save: n(s.save), heatcap: n(s.heat && s.heat.max) },
+    skills: [n(s.hull), n(s.agi), n(s.sys), n(s.eng)],
+    weapons: feats.filter((i) => i.system.type === 'Weapon').map((i) => i.name),
+    systems: feats.filter((i) => i.system.type !== 'Weapon').map((i) => i.name)
+  };
+}
+
+function unitInfo(token, combat, combatant) {
+  const actor = token.actor;
+  const sys = actor.system || {};
+  const act = combatant && combatant.system && combatant.system.activations;
+  const frame = actor.type === 'mech' ? actor.items.find((i) => i.type === 'frame') : null;
+  return {
+    key: token.actorLink ? 'a:' + actor.id : 't:' + token.id,
+    name: token.name || actor.name,
     actor: actor.name,
     type: actor.type,
-    side: side(c),
+    side: side(combatant ? combatant.disposition : disposition(token, actor)),
+    frame: frame ? frame.name : '',
     hp: num(sys.hp),
     heat: num(sys.heat),
     structure: num(sys.structure),
     stress: num(sys.stress),
-    act: act ? { value: Number(act.value) || 0, max: Number(act.max) || 0 } : null,
-    active: !!(combat.combatant && combat.combatant.id === c.id),
-    defeated: !!c.isDefeated,
-    statuses: Array.from(actor.statuses || [])
+    inTracker: !!combatant,
+    act: act ? { value: n(act.value), max: n(act.max) } : null,
+    active: !!(combatant && combat.combatant && combat.combatant.id === combatant.id),
+    defeated: !!(combatant && combatant.isDefeated),
+    statuses: Array.from(actor.statuses || []),
+    data: actor.type === 'npc' ? npcData(actor) : null
   };
 }
 
 function snapshot() {
+  const scene = canvas && canvas.scene;
   const combat = game.combat;
-  const snap = { v: 1, module: game.modules.get('omniscreen')?.version || '', at: Date.now(),
-    inCombat: false, round: 0, combatants: [] };
-  if (!combat) return snap;
-  snap.inCombat = !!combat.started;
-  snap.round = combat.round || 0;
-  for (const c of combat.combatants) {
-    const info = combatantInfo(c, combat);
-    if (info) snap.combatants.push(info);
+  const snap = { v: 2, module: game.modules.get('omniscreen')?.version || '', at: Date.now(),
+    scene: scene ? scene.id : '', inCombat: false, round: 0, combatants: [] };
+  if (!scene) return snap;
+  const byToken = {};
+  if (combat && (!combat.scene || combat.scene.id === scene.id)) {
+    snap.inCombat = !!combat.started;
+    snap.round = combat.round || 0;
+    for (const c of combat.combatants) if (c.tokenId) byToken[c.tokenId] = c;
+  }
+  for (const token of scene.tokens) {
+    const actor = token.actor;
+    if (!actor || token.hidden || TYPES.indexOf(actor.type) === -1) continue;
+    const c = byToken[token.id];
+    if (c && c.hidden) continue;
+    snap.combatants.push(unitInfo(token, combat, c));
   }
   return snap;
 }
@@ -77,16 +112,28 @@ function queue() {
   timer = setTimeout(send, DEBOUNCE_MS);
 }
 
+function onMessage(ev) {
+  const m = ev.data || {};
+  if (m.type === 'foundry?') {
+    if (!heardControl) { heardControl = true; ui.notifications.info('OMNISCREEN: the control page is connected.'); }
+    queue();
+  } else if (m.type === 'foundry-linked') {
+    const d = m.data || {};
+    ui.notifications.info('OMNISCREEN: ' + n(d.cards) + ' cards now follow this scene.');
+  }
+}
+
 Hooks.once('ready', () => {
   if (!game.user.isGM) return;
   channel = new BroadcastChannel(CHANNEL);
-  // The control page asks every few seconds.  Answering keeps it fresh even if a hook is missed.
-  channel.addEventListener('message', (ev) => { if (ev.data && ev.data.type === 'foundry?') queue(); });
+  channel.addEventListener('message', onMessage);
   for (const hook of ['createCombat', 'updateCombat', 'deleteCombat', 'combatStart', 'combatRound', 'combatTurn',
-    'createCombatant', 'updateCombatant', 'deleteCombatant', 'updateActor', 'updateToken',
+    'createCombatant', 'updateCombatant', 'deleteCombatant', 'createToken', 'updateToken', 'deleteToken', 'updateActor',
     'createActiveEffect', 'updateActiveEffect', 'deleteActiveEffect', 'canvasReady']) {
     Hooks.on(hook, queue);
   }
+  ui.notifications.info('OMNISCREEN bridge is on.  Open the control page in this browser: ' +
+    location.origin + '/modules/omniscreen/control.html');
   console.log('OMNISCREEN bridge: ready, sending on "' + CHANNEL + '"');
   queue();
 });

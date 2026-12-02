@@ -237,6 +237,7 @@
       systems: 'SYSTEMS',
       mitosis: 'MITOSIS',
       noEncounter: 'NO CONTACTS',
+      foundryTitle: 'TACTICAL // LIVE FEED',   // header after CONNECT TO FOUNDRY
       // Reveal levels, from the Lancer core book: class and template are always public (GM chapter),
       // Spotter rank 2 Lock On gives the stat line, a full Scan gives weapons and systems.
       levels: ['CONTACT', 'LOCKED', 'SCANNED']

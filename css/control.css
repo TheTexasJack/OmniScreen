@@ -66,6 +66,14 @@ button.sm{min-height:40px;padding:0 10px;font-size:13px}
 .urow.is-acted{opacity:.6}
 .urow.is-active{box-shadow:inset 0 0 0 2px var(--text)}
 .flink select{max-width:260px}
+.fd-box{border:1px solid var(--line);padding:10px 12px;margin-bottom:12px}
+.fd-box .hint{margin:8px 0 6px;font-size:16px}
+.fd-box .hint a{color:var(--accent)}
+.fd-links{display:flex;flex-wrap:wrap;gap:6px}
+.fd-link{font-size:13px;padding:3px 8px;border:1px solid var(--line);color:var(--dim)}
+.fd-link.party.ok{border-color:var(--line-hi);color:var(--line-hi)}
+.fd-link.enemy.ok{border-color:#ff5a4f;color:#ff8a82}
+.fd-link.miss{border-style:dashed}
 .flink.on .mini-k{color:var(--line-hi)}
 .urow.is-dead{opacity:.4}
 .urow-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

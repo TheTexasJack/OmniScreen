@@ -19,6 +19,10 @@
       reveal: 0, live: false, snap: null, intel: '', ov: {} };
   }
 
+  var UNKNOWN = { cls: 'UNKNOWN', template: '', tier: '?', faction: 'pirate',
+    stats: { hp: 0, armor: 0, structure: 0, stress: 0, evasion: 0, edef: 0, speed: 0, sensors: 0, save: 0, heatcap: 0 },
+    skills: [0, 0, 0, 0], weapons: [], systems: [] };
+
   function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
 
   OMS.combat = {
@@ -32,6 +36,7 @@
       var enc = byId(R.encounters, id);
       if (!enc) return;
       cb.encounterId = id;
+      cb.fromFoundry = false;
       cb.units = cb.units.filter(function (u) { return u.side === 'party'; });
       cb.units.forEach(function (u) { u.acted = false; });
       enc.enemies.forEach(function (e) { cb.units.push(enemyUnit(e, cb.nextId++)); });
@@ -42,13 +47,14 @@
       cb.units.push(enemyUnit({ ref: ref, label: label }, cb.nextId++));
     },
 
-    enemyData: function (u) { return R.enemies[u.ref]; },
+    // Stat blocks.  The roster wins.  A card made from Foundry that the roster doesn't know uses what Foundry sent.
+    enemyData: function (u) { return R.enemies[u.ref] || u.data || UNKNOWN; },
 
     // Max values for a card.  Foundry's numbers win when the unit is linked (js/foundry-feed.js), then the roster.
     maxes: function (u) {
       var m = u.max || {}, b;
-      if (u.side === 'party') { var P = byId(R.party, u.ref); b = { hp: P.hp, heat: P.heatcap, structure: P.structure, stress: P.stress }; }
-      else { var D = R.enemies[u.ref]; b = { hp: D.stats.hp, heat: D.stats.heatcap, structure: D.stats.structure, stress: D.stats.stress }; }
+      if (u.side === 'party') { var P = this.partyData(u); b = { hp: P.hp, heat: P.heatcap, structure: P.structure, stress: P.stress }; }
+      else { var D = this.enemyData(u); b = { hp: D.stats.hp, heat: D.stats.heatcap, structure: D.stats.structure, stress: D.stats.stress }; }
       ['hp', 'heat', 'structure', 'stress'].forEach(function (k) { if (m[k] > 0) b[k] = m[k]; });
       return b;
     },
@@ -59,7 +65,10 @@
       (u.fcond || []).forEach(function (c) { if (out.indexOf(c) === -1) out.push(c); });
       return out;
     },
-    partyData: function (u) { return byId(R.party, u.ref); },
+    partyData: function (u) {
+      var P = byId(R.party, u.ref), m = u.max || {};
+      return P || { id: '', callsign: u.label, frame: u.frame || '', hp: m.hp || 0, heatcap: m.heat || 0, structure: m.structure || 0, stress: m.stress || 0 };
+    },
     encounter: function (id) { return byId(R.encounters, id); },
 
     // Take a snapshot of the numbers that change in play, stamped with the round.
@@ -92,7 +101,7 @@
 
     // What the TV shows for a field: { text, stamp } where stamp is the round of a snapshot, or null when live or fixed.
     value: function (u, f) {
-      var d = R.enemies[u.ref];
+      var d = this.enemyData(u);
       if (f.dyn) {
         var src = (!u.live && u.snap) ? u.snap : u;
         var mx = this.maxes(u), max = mx[f.k];

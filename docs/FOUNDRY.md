@@ -1,8 +1,8 @@
 # Foundry bridge
 
-The bridge lets Foundry feed the Combat HUD.  When it's on, the TV follows Foundry by itself: HP, heat, structure, stress, who has acted, whose turn it is, the round, and conditions.  The control page still works the way it always has, and you can switch the feed off at any time.
+The bridge lets Foundry feed the Combat HUD.  Press CONNECT TO FOUNDRY and the cards are rebuilt from the scene you have open in Foundry.  From then on the TV follows Foundry by itself: HP, heat, structure, stress, who has acted, whose turn it is, the round, and conditions.  The control page still works the way it always has, and you can switch the feed off at any time.
 
-Status: built in v0.7.0, waiting on Nathan's dry run.  Read-only: it never changes anything in Foundry.
+Status: v0.7.0 built the bridge.  Nathan's first test (2026-12-02) showed nothing, so v0.8.0 added the CONNECT TO FOUNDRY button, pop-ups inside Foundry, and a status line that says what is wrong.  Read-only: it never changes anything in Foundry.
 
 ## How it works, in one paragraph
 
@@ -11,7 +11,7 @@ OMNISCREEN's pages talk to each other inside one browser, and a browser only let
 ## What the TV gets, and what it never gets
 
 - **Never sent:** a combatant that is hidden in the combat tracker, or whose token is hidden (the eye toggle).  Its name and numbers never leave Foundry.  The mines on SAFE-01 are safe.
-- **Sent:** everyone else in the combat tracker.  Enemy numbers go to the control page, and the TV still shows only what the reveal level allows (CONTACT, LOCKED, SCANNED).  A scan snapshot stays a snapshot until you press LIVE or RE-STAMP.
+- **Sent:** every other mech and NPC token on the scene you are looking at in Foundry, in combat or not.  Pilots and deployables are left out.  Enemy numbers go to the control page, and the TV still shows only what the reveal level allows (CONTACT, LOCKED, SCANNED).  A scan snapshot stays a snapshot until you press LIVE or RE-STAMP.
 - If you hide a linked enemy's token in the middle of a fight, its card leaves the TV.  Unhide it and the card comes back.
 
 ## Install (once, on Beast)
@@ -52,18 +52,30 @@ The one rule: **Foundry's GM tab, the control page, and the TV window all live i
 
    Bookmark it.  This replaces the GitHub Pages address on Foundry nights.
 4. Press **OPEN TV WINDOW** as usual, drag it to the TV, and press F.
-5. On the control page, under **Combat HUD**, the line under the FOUNDRY FEED button should say **FOUNDRY: LINKED**.
+5. On the control page, under **Combat HUD**, the line under the buttons should say **FOUNDRY: CONNECTED**, and Foundry pops up **OMNISCREEN: the control page is connected**.
+
+## If it says something else
+
+Foundry tells you what it sees with small pop-ups at the top of its window, and the control page says it in the line under CONNECT TO FOUNDRY.
+
+| You see | What it means | Fix |
+| --- | --- | --- |
+| Control page: **FOUNDRY: OFF.  This copy of the page can't reach Foundry** | You opened the GitHub Pages copy (or a local copy) | Open `http://localhost:30000/modules/omniscreen/control.html` |
+| No **OMNISCREEN bridge is on** pop-up when Foundry loads the world | The module isn't on | Game Settings, Manage Modules, tick OMNISCREEN Bridge, Save.  If it isn't in the list, the folder isn't in `Data/modules`, or it isn't named `omniscreen` |
+| The pop-up shows, but the control page says **NOT HEARD** | Foundry and the control page are in different browsers or windows (the Foundry app window counts as its own browser), or one uses `127.0.0.1` | Log in as Gamemaster in the same browser as the control page, at `localhost` |
+| **CONNECTED** but 0 mechs and NPCs | The scene open in Foundry has no visible mech or NPC tokens | Open the right scene in Foundry, or unhide the tokens you want |
+| Control page says **LOST** | The Foundry tab was closed or reloaded | Reopen it.  The TV keeps the last numbers meanwhile |
 
 The control page saves its session separately for each address.  The GitHub Pages copy and the Foundry copy don't share a session, so pick one for the night.
 
 ## Test it (dry run checklist)
 
-1. On the SAFE-01 scene in Foundry, put the mechs and pirates in the combat tracker (select the tokens, right-click one, and press the crossed swords on the token menu).  Leave the mines hidden and add one to the tracker anyway, as a test.
-2. Press **Begin Combat** in the tracker.
-3. On the control page press **LOAD SAFE-01**.  The line should now say how many cards are linked.
-4. Look at the **FOUNDRY** picker on each card in the Units list.  Each one should name the Foundry token it follows.  Fix any that are wrong by picking the right token.  Pick **NONE** for a card you want to run by hand.  The hidden mine must not be in any picker.
-5. Change The Goat's HP on Deez's sheet in Foundry.  The TV should follow within a few seconds.
-6. Activate a mech in the tracker.  Its card on the TV lights up white and says ACTIVE.  When its activation is spent, it shows ACTED.
+1. Open the SAFE-01 scene in Foundry.  Leave the mines hidden.
+2. On the control page press **CONNECT TO FOUNDRY**.  It warns: **This will reset all players and enemies to match Foundry.  Continue?**  Press OK.
+3. Under the buttons, one chip appears per card: green for the party, red for enemies, each showing **CARD = Foundry token**.  Foundry pops up how many cards follow the scene.  The hidden mines must not be there.
+4. Press the COMBAT screen button.  The TV header says TACTICAL // LIVE FEED.
+5. Change The Goat's HP on Deez's sheet in Foundry.  The TV follows within a few seconds.
+6. Add the tokens to the combat tracker and press **Begin Combat**.  Activate a mech.  Its card lights up white and says ACTIVE.  When its activation is spent, it shows ACTED.  The round follows the tracker.
 7. Put a condition on a mech in Foundry (Lock On, Slowed, Shredded).  The chip shows on its card.
 8. Hide the Assault's token.  Its card leaves the TV.  Unhide it and it comes back.
 9. Close the Foundry tab.  Within ten seconds the control page says FOUNDRY: LOST, and the TV keeps the last numbers.  Everything still works by hand.
@@ -72,13 +84,15 @@ The control page saves its session separately for each address.  The GitHub Page
 
 Each card on the control page has a FOUNDRY picker:
 
+CONNECT TO FOUNDRY links every card for you.  The picker is for fixing one card by hand, or for an encounter loaded with the LOAD buttons.
+
 - **AUTO** (the start): the card links itself to the first good match by name the next time Foundry talks.  Party cards look for their mech's name (Drake, Deez, Orange, Blue) and enemy cards look for their class (Assault, Mirage, Seeder T1 or T2).  The names live in `js/roster.js` under `foundry`.
 - **NONE (by hand):** Foundry never touches this card.
 - **A token's name:** the card follows that token.  Player mechs stay linked across scenes.
 
 A linked card takes from Foundry: HP, heat, structure, stress, their maximums, ACTED, the active turn, DESTROYED (defeated in the tracker), the round, and conditions.  You still own reveal levels, LOCK ON, PANOPTICON, LIVE, intel, field overrides, and MITOSIS.  If you change a linked card's numbers by hand, Foundry puts its own numbers back within a few seconds, so set the card to NONE first.
 
-**Blue** may not link by itself, since Nathan's Foundry mech names were not known when this was built.  Pick it in the picker once and it stays.
+CONNECT TO FOUNDRY gives party mechs their callsign when the name matches (Deez becomes THE GOAT).  A mech or NPC the roster doesn't know still gets a card, named after its token, with the numbers and stat block Foundry sends.
 
 ## Switching it off
 
@@ -104,6 +118,6 @@ The module lives in Foundry's Data folder, so copying the Data folder to the lap
 ## For developers
 
 - `module.json` at the repo root makes the whole repo a Foundry module with the id `omniscreen`.  `tools/stamp.js` keeps its version equal to `OMS.VERSION`.
-- `foundry/bridge.js` runs in the GM's Foundry tab only.  It posts `{ type: 'foundry', data: snapshot }` on the `omniscreen` BroadcastChannel after any combat, actor, token, or effect change, and whenever the control page asks with `foundry?` (every `foundry.pingMs`).
+- `foundry/bridge.js` runs in the GM's Foundry tab only.  It posts `{ type: 'foundry', data: snapshot }` (v2: every visible mech and NPC token on `canvas.scene`, with tracker details) on the `omniscreen` BroadcastChannel after any combat, actor, token, or effect change, and whenever the control page asks with `foundry?` (every `foundry.pingMs`).  It shows a Foundry pop-up on load, on the first `foundry?`, and on `foundry-linked` (sent by CONNECT).
 - `js/foundry-feed.js` merges a snapshot into `state.combat` on the control page.  The TV still hears only the control page.
 - Lancer data paths (system 3.1.3): `actor.system.hp`, `heat`, `structure`, `stress` as `{ value, max }`; `combatant.system.activations`; status ids in `actor.statuses`.  The id to chip map is `foundryConditions` in `js/content.js`.

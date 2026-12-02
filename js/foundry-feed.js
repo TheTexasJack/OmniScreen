@@ -22,17 +22,20 @@
     return h.length > 2 && (words(c.name).indexOf(h) !== -1 || words(c.actor).indexOf(h) !== -1);
   }
 
+  // A player's mech: owned by a player, or (older bridge) a friendly mech.
+  function isParty(c) { return c.side === 'party' || (c.side === 'friendly' && c.type === 'mech'); }
+
   // How well does Foundry combatant c match OMNISCREEN unit u?  0 = not at all.
   function score(u, c) {
     var i, hints;
     if (u.side === 'party') {
-      if (c.side !== 'friendly') return 0;
+      if (!isParty(c)) return 0;
       var P = OMS.combat.partyData(u);
       hints = (P && P.foundry) || [];
       for (i = 0; i < hints.length; i++) if (has(c, hints[i])) return c.type === 'mech' ? 3 : 2;   // a mech beats its pilot
       return 0;
     }
-    if (c.side === 'friendly') return 0;
+    if (isParty(c)) return 0;
     if (norm(c.name) === norm(u.label)) return 4;
     var D = OMS.ROSTER.enemies[u.ref];
     hints = (D && D.foundry) || [];
@@ -46,7 +49,19 @@
     return out;
   }
 
+  // Foundry's stat block for an enemy card the roster doesn't know.  The color follows the disposition.
+  function enemyBlock(c) {
+    var d = c.data, b = {};
+    for (var k in d) b[k] = d[k];
+    b.cls = norm(d.cls);
+    b.template = norm(d.template);
+    b.faction = c.side === 'hostile' ? 'pirate' : 'kraven';
+    return b;
+  }
+
   OMS.foundry = {
+    isParty: isParty,
+
     // Link every AUTO unit to an unclaimed match.  The best matches go first, so the exact name
     // "Seeder T2" wins over a card that only shares the class SEEDER.  Units that find nothing stay AUTO.
     autoLink: function (units, combatants) {
@@ -90,13 +105,62 @@
         if (c.structure) { u.structure = c.structure.value; m.structure = c.structure.max; }
         if (c.stress) { u.stress = c.stress.value; m.stress = c.stress.max; }
         u.max = m;
-        u.active = !!c.active && snap.inCombat;
-        if (c.act && snap.inCombat) u.acted = c.act.value <= 0 && !u.active;
+        var tracked = c.inTracker !== false && snap.inCombat;
+        u.active = !!c.active && tracked;
+        if (c.act && tracked) u.acted = c.act.value <= 0 && !u.active;
         u.fcond = conditions(c.statuses);
-        if (u.side === 'enemy') { u.destroyed = !!c.defeated; u.hidden = false; }
+        if (u.side === 'party' && c.frame) u.frame = norm(c.actor) + ' // ' + norm(c.frame);
+        if (u.side === 'enemy') {
+          u.destroyed = !!c.defeated;
+          u.hidden = false;
+          if (c.data && !OMS.ROSTER.enemies[u.ref]) u.data = enemyBlock(c);
+        }
       });
       if (snap.inCombat && snap.round > 0) state.round = snap.round;
       return JSON.stringify([cb.units, state.round]) !== before;
+    },
+
+    // CONNECT TO FOUNDRY: throw away the cards on the board and make one for every mech and NPC
+    // Foundry sent, each linked from the start.  Party cards keep their roster callsign when the name matches.
+    connect: function (state, snap) {
+      var R = OMS.ROSTER, cb = state.combat, units = [], used = {};
+      function uniq(label) {
+        var l = label, i = 2;
+        while (used[l]) l = label + ' ' + i++;
+        used[l] = true;
+        return l;
+      }
+      snap.combatants.forEach(function (c) {
+        var party = isParty(c), best = null, bestScore = 0, u;
+        if (party) {
+          R.party.forEach(function (P) {
+            var s = score({ side: 'party', ref: P.id }, c);
+            if (s > bestScore && !used['#' + P.id]) { best = P; bestScore = s; }
+          });
+          if (best) used['#' + best.id] = true;
+          u = { uid: 'f' + cb.nextId++, side: 'party', ref: best ? best.id : '', label: uniq(best ? best.callsign : norm(c.name)),
+            acted: false, hp: 0, heat: 0, structure: 0, stress: 0, cond: [], mitosis: false };
+        } else {
+          Object.keys(R.enemies).forEach(function (k) {
+            var s = score({ side: 'enemy', ref: k, label: '' }, c);
+            if (s > bestScore) { best = k; bestScore = s; }
+          });
+          u = { uid: 'f' + cb.nextId++, side: 'enemy', ref: best || '', label: uniq(norm(c.name)),
+            acted: false, destroyed: false, hidden: false, hp: 0, heat: 0, structure: 0, stress: 0,
+            cond: [], mitosis: false, reveal: 0, live: false, snap: null, intel: '', ov: {} };
+          if (!best) u.data = enemyBlock(c);
+        }
+        u.fkey = c.key;
+        units.push(u);
+      });
+      // Party first, then the rest, in Foundry's order.
+      cb.units = units.filter(function (u) { return u.side === 'party'; }).concat(units.filter(function (u) { return u.side === 'enemy'; }));
+      cb.encounterId = null;
+      cb.fromFoundry = true;
+      state.foundry.on = true;
+      state.round = snap.inCombat && snap.round > 0 ? snap.round : OMS.CONFIG.session.startRound;
+      this.apply(state, snap);
+      return cb.units.length;
     },
 
     // Text for the link picker on the control page.

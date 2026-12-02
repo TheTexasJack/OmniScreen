@@ -2,6 +2,15 @@
 
 Newest at the top.
 
+## v0.8.0 (2026-12-02)
+
+- CONNECT TO FOUNDRY button on the Combat HUD card.  It warns first, then rebuilds every card from the scene open in Foundry, each one linked.  Party mechs keep their callsign when the name matches.  Mechs and NPCs the roster doesn't know get a card from Foundry's numbers and stat block.
+- One chip per card shows what it follows (green party, red enemies).
+- The status line now says what is wrong: GitHub copy (with the right address to open), not heard, lost, or connected.
+- Foundry pops up when the bridge starts, when the control page connects, and after CONNECT.
+- The bridge now sends every visible mech and NPC on the GM's scene, before combat too.  Hidden tokens and hidden combatants are still never sent.
+- TV header reads TACTICAL // LIVE FEED after a connect.
+
 ## v0.7.0 (2026-12-02)
 
 - Foundry bridge.  The repo is now also a Foundry module (`module.json`, `foundry/bridge.js`).  Foundry serves the control and TV pages, so the GM's Foundry tab can talk to them.  Install and test steps: `docs/FOUNDRY.md`.

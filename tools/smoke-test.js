@@ -153,7 +153,7 @@ try {
   for (const f of mf.esmodules || []) check(fs.existsSync(path.join(ROOT, f)), `module script ${f} exists`);
   const bridge = read('foundry/bridge.js');
   check(bridge.includes(`const CHANNEL = '${CFG.sync.channel}'`), 'bridge talks on the same channel as the pages');
-  check(/c\.hidden \|\| !token \|\| token\.hidden/.test(bridge), 'bridge leaves out hidden combatants and hidden tokens');
+  check(/token\.hidden/.test(bridge) && /c && c\.hidden\) continue/.test(bridge), 'bridge leaves out hidden tokens and hidden combatants');
   check(!/—/.test(bridge), 'no em dashes in foundry/bridge.js');
 } catch (e) { check(false, `module.json or bridge failed: ${e.message}`); }
 try {
@@ -186,6 +186,23 @@ try {
   st.foundry.on = false;
   snap.combatants[0].hp = hp(1, 9);
   check(OMS.foundry.apply(st, snap) === false && goat.hp === 5, 'feed: OFF means hand-driven');
+  // CONNECT TO FOUNDRY rebuilds the board from the scene.
+  const blk = { cls: 'Berserker', template: 'Pirate', tier: 2, stats: { hp: 20, armor: 1, structure: 1, stress: 1, evasion: 8, edef: 8, speed: 5, sensors: 5, save: 10, heatcap: 6 }, skills: [2, 1, 0, 0], weapons: ['Axe'], systems: [] };
+  const scene = { v: 2, inCombat: false, round: 0, combatants: [
+    { key: 'a:deez', name: 'Deez', actor: 'Deez', type: 'mech', side: 'party', frame: 'Goblin', hp: hp(7, 9), heat: hp(0, 6), structure: hp(4, 4), stress: hp(4, 4), inTracker: false, statuses: [] },
+    { key: 'a:xr', name: 'Xravo', actor: 'Xravo', type: 'mech', side: 'party', frame: 'Nelson', hp: hp(8, 8), heat: hp(0, 6), structure: hp(4, 4), stress: hp(4, 4), inTracker: false, statuses: [] },
+    { key: 't:s2', name: 'Seeder T2', actor: 'Seeder T2', type: 'npc', side: 'hostile', hp: hp(14, 14), heat: hp(0, 10), structure: hp(1, 1), stress: hp(1, 1), inTracker: false, statuses: [], data: blk },
+    { key: 't:bz', name: 'Berserker', actor: 'Berserker', type: 'npc', side: 'hostile', hp: hp(20, 20), heat: hp(0, 6), structure: hp(1, 1), stress: hp(1, 1), inTracker: false, statuses: [], data: blk }
+  ] };
+  const st2 = { round: 4, foundry: { on: false }, combat: OMS.combat.defaultCombat() };
+  check(OMS.foundry.connect(st2, scene) === 4 && st2.combat.units.every((u) => u.fkey), 'connect: one linked card per mech and NPC on the scene');
+  const [c1, c2, c3, c4] = st2.combat.units;
+  check(c1.ref === 'goat' && c1.label === 'THE GOAT' && c1.frame === 'DEEZ // GOBLIN', 'connect: Deez becomes THE GOAT with its frame');
+  check(c2.ref === '' && c2.label === 'XRAVO' && OMS.combat.maxes(c2).hp === 8, 'connect: an unknown party mech still gets a card');
+  check(c3.ref === 'seeder2' && !c3.data, 'connect: Seeder T2 uses the roster stat block');
+  check(c4.ref === '' && OMS.combat.enemyData(c4).cls === 'BERSERKER' && OMS.combat.enemyData(c4).faction === 'pirate', 'connect: an unknown NPC uses the stat block Foundry sent');
+  for (const f of C.enemyFields) OMS.combat.value(c4, f);
+  check(st2.round === 1, 'connect: no combat started means round 1');
 } catch (e) { check(false, `js/foundry-feed.js failed: ${e.message}`); }
 
 // ---------- Pages: version stamp and local links ----------

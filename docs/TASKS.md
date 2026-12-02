@@ -19,6 +19,7 @@ Approved scope: five screens driven by hand from the GM laptop.  Target is done 
 | 6a | Planetary Scan screen: OMNISLATE's 32 worlds, GM picks one from a dropdown, one compact screen with the rotating wireframe | Done (v0.6.0), waiting on Nathan |
 | 6b | Scene takeover (90s motion comic, panel sequences) | In discussion, not started |
 | 7 | Dry run on the TV | Nathan |
-| 8 | Foundry bridge: the Combat HUD follows Foundry's combat tracker.  Install and test steps in [FOUNDRY.md](FOUNDRY.md) | Done (v0.7.0), waiting on Nathan's Thu/Fri dry run |
+| 8 | Foundry bridge: the Combat HUD follows Foundry's combat tracker.  Install and test steps in [FOUNDRY.md](FOUNDRY.md) | v0.7.0 showed nothing in Nathan's test.  v0.8.0 adds CONNECT TO FOUNDRY and clear status, waiting on Nathan |
+| 9 | Control page: one compact grid (party green, enemies red: name, type, HP, heat, structure, stress, status, round order) with one shared action panel below | Next, after step 8 checks out |
 
 Out of scope for Saturday: LM Studio, live stats, live voice.  Stretch: a slot for pre-rendered ElevenLabs lines.
