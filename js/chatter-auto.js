@@ -137,8 +137,10 @@
       if (ht.max > 0 && ht.value >= dz && oht.value < dz) add('heat', c.key);
       // Burn: the Burn number on the sheet goes up (Burn damage from a roll adds to it),
       // or the Burn status icon is switched on.  Either one is one burn line.
+      // Since v0.11.2 the bridge puts the Burning icon on whenever the number goes above 0, so the icon
+      // only counts when the number is 0 (otherwise one burn would speak twice).
       var burnUp = (Number(c.burn) || 0) > (Number(o.burn) || 0);
-      var burnIcon = (c.statuses || []).indexOf('burn') !== -1 && (o.statuses || []).indexOf('burn') === -1;
+      var burnIcon = !(Number(c.burn) > 0) && (c.statuses || []).indexOf('burn') !== -1 && (o.statuses || []).indexOf('burn') === -1;
       if (burnUp || burnIcon) add('burn', c.key);
       (c.statuses || []).forEach(function (id) {
         if ((o.statuses || []).indexOf(id) !== -1 || id === 'burn') return;
