@@ -141,3 +141,4 @@ body.held .top{border-bottom-color:var(--accent)}
 .ap-enemy[hidden]{display:none}
 .apanel button.cond.from-foundry{border-style:dashed}
 .ap-head .uname{width:280px;min-height:36px}
+.ap-k{font-size:12px;letter-spacing:.12em;color:var(--dim);min-width:96px}

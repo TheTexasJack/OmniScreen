@@ -75,7 +75,7 @@
   function typeText(u) {
     if (u.side === 'party') return u.frame || K.partyData(u).frame;
     var D = K.enemyData(u);
-    return D.cls + ' // ' + D.template + ' // T' + D.tier;
+    return D.cls + ' // ' + D.template + ' // T' + K.tier(u);
   }
   function statusText(u) {
     var c = K.conditions(u).slice();
@@ -158,6 +158,16 @@
     if (on && i === -1) u.cond.push(c);
     if (!on && i !== -1) u.cond.splice(i, 1);
   }
+  function setTier(u, t) {
+    if (writes(u)) {
+      Object.keys(C.foundryTiers).forEach(function (id) {
+        var n = C.foundryTiers[id], on = n === t;
+        if (on || u.ftier === n) OMS.sync.send('foundry-write', { key: u.fkey, status: id, active: on });
+      });
+      hold(u, 'tier');
+    }
+    if (t) u.ftier = t; else delete u.ftier;
+  }
   function hasCond(u, c) { return K.conditions(u).indexOf(c) !== -1; }
 
   function act(fn) { return function () { var u = selected(); if (!u) return; fn(u); api.commit(); }; }
@@ -201,13 +211,16 @@
     });
     box.appendChild(r1);
 
-    var r2 = el('div', 'row wrap ap-conds');
     P.conds = {};
-    C.conditions.forEach(function (c) {
-      P.conds[c] = btn(c, 'sm cond', act(function (u) { setCond(u, c, !hasCond(u, c)); }));
-      r2.appendChild(P.conds[c]);
+    C.conditionGroups.forEach(function (g) {
+      var r2 = el('div', 'row wrap ap-conds');
+      r2.appendChild(el('span', 'ap-k', g.label));
+      g.items.forEach(function (c) {
+        P.conds[c] = btn(c, 'sm cond', act(function (u) { setCond(u, c, !hasCond(u, c)); }));
+        r2.appendChild(P.conds[c]);
+      });
+      box.appendChild(r2);
     });
-    box.appendChild(r2);
 
     // Enemy only
     P.enemy = el('div', 'ap-enemy');
@@ -218,6 +231,12 @@
     }));
     r3.appendChild(P.lock);
     r3.appendChild(btn('PANOPTICON', 'sm', act(function (u) { K.panopticon(u, S().round); })));
+    // Tier marker: shows as T# in the type line.  Pressing the lit one clears it back to the stat block's tier.
+    P.tiers = [1, 2, 3].map(function (t) {
+      var b = btn('T' + t, 'sm', act(function (u) { setTier(u, u.ftier === t ? 0 : t); }));
+      r3.appendChild(b);
+      return b;
+    });
     P.levels = C.combat.levels.map(function (name, i) {
       var b = btn(name, 'sm', act(function (u) {
         if (i > u.reveal) K.stamp(u, S().round);   // a fresh scan stamps the numbers
@@ -288,6 +307,7 @@
     });
     P.enemy.hidden = !isE;
     if (!isE) return;
+    P.tiers.forEach(function (b, i) { b.classList.toggle('on', u.ftier === i + 1); });
     var locked = hasCond(u, 'LOCK ON');
     P.lock.textContent = locked ? 'CONSUME LOCK ON' : 'LOCK ON';
     P.lock.classList.toggle('on', locked);

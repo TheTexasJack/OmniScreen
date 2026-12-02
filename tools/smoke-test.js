@@ -75,6 +75,14 @@ for (const d of C.clocks || []) {
   if (d.kind === 'counter') check(S.counters && S.counters[d.counter], `counter ${d.counter} exists in config`);
 }
 check((C.combat && C.combat.levels || []).length === 3, 'three reveal levels');
+const fmapNames = Object.values(C.foundryConditions || {});
+for (const g of C.conditionGroups || []) for (const c of g.items) check((C.conditions || []).includes(c), `condition group ${g.label}: ${c} is a condition`);
+check((C.conditionGroups || []).reduce((n, g) => n + g.items.length, 0) === (C.conditions || []).length, 'every condition is in one group');
+for (const c of C.conditions || []) check(fmapNames.includes(c), `condition ${c} has a Foundry status id`);
+{
+  const bridgeSrc = read('foundry/bridge.js');
+  for (const id of Object.keys(C.foundryConditions || {}).concat(Object.keys(C.foundryTiers || {}))) check(bridgeSrc.includes(`'${id}'`), `bridge may write status ${id}`);
+}
 for (const f of C.enemyFields || []) check(f.lvl >= 0 && f.lvl < 3, `enemy field ${f.k} has a valid level`);
 try {
   const cb = OMS.combat.defaultCombat();
