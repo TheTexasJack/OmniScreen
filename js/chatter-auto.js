@@ -135,9 +135,13 @@
       else if (ss.value < oss.value) add('stress', c.key);
       var ht = c.heat || {}, oht = o.heat || {}, dz = Math.ceil((ht.max || 0) / 2);
       if (ht.max > 0 && ht.value >= dz && oht.value < dz) add('heat', c.key);
+      // Burn: the Burn number on the sheet goes up (Burn damage from a roll adds to it),
+      // or the Burn status icon is switched on.  Either one is one burn line.
+      var burnUp = (Number(c.burn) || 0) > (Number(o.burn) || 0);
+      var burnIcon = (c.statuses || []).indexOf('burn') !== -1 && (o.statuses || []).indexOf('burn') === -1;
+      if (burnUp || burnIcon) add('burn', c.key);
       (c.statuses || []).forEach(function (id) {
-        if ((o.statuses || []).indexOf(id) !== -1) return;
-        if (id === 'burn') add('burn', c.key);
+        if ((o.statuses || []).indexOf(id) !== -1 || id === 'burn') return;
         else if (CFG.conditions.indexOf(id) !== -1) add('cond', c.key, { cond: C.foundryConditions[id] || id.toUpperCase() });
       });
     });

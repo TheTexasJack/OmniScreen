@@ -103,6 +103,7 @@ function unitInfo(token, combat, combatant) {
     heat: num(sys.heat),
     structure: num(sys.structure),
     stress: num(sys.stress),
+    burn: n(sys.burn),   // Lancer's Burn counter on the sheet
     inTracker: !!combatant,
     act: act ? { value: n(act.value), max: n(act.max) } : null,
     active: !!(combatant && combat.combatant && combat.combatant.id === combatant.id),

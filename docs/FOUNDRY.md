@@ -114,6 +114,8 @@ The bridge also lets OMNISCREEN react to what happens in Foundry.  The switch is
 
 Who talks depends on the Foundry actor folder: Pirates, Hell's Kraven, Hitchhikers.  Party mechs get TACNET callouts, or their AI's voice when they have one.  Deployables and Props never talk.  A unit with the Invisible or Hidden status never talks and is never mentioned.
 
+**Burn.**  A burn line fires when the Burn number on the mech or NPC sheet goes up (roll Burn damage and apply it from the chat card, or type a number in the sheet's Burn box), or when the Burn status icon is switched on.
+
 **AI names.**  Pick a unit in the grid.  The AI row in the action panel shows what Foundry found on the sheet.  AUTO trusts that; HAS AI and NO AI override it.  Type a name to have the AI's lines signed with it.  The Goat's COMP/CON is SON GOKU unless you type another.
 
 ## Switching it off

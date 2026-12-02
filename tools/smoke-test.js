@@ -192,6 +192,10 @@ try {
   // Burn on The Goat: The Goat's COMP/CON (SON GOKU, from the roster) speaks.
   b = [goat(), sc(), seeder()]; b[0].statuses = ['burn'];
   ev = T.detect(ix(a), ix(b));
+  check(ev.length === 1, 'auto chatter: the Burn icon makes one event');
+  b = [goat(), sc(), seeder()]; b[0].burn = 2;
+  ev = T.detect(ix(a), ix(b));
+  check(ev.length === 1 && ev[0].t === 'burn', 'auto chatter: the Burn number going up is a burn event');
   sp = T.speak(ev[0], ix(b));
   check(ev[0].t === 'burn' && sp.who === 'AI' && sp.as === 'SON GOKU', 'auto chatter: The Goat\'s AI speaks as SON GOKU');
   st.ai['a:deez'] = { mode: 'off' };

@@ -2,6 +2,11 @@
 
 Newest at the top.
 
+## v0.11.1 (2026-12-02)
+
+- Auto chatter: Burn now fires from the Burn number on the Foundry sheet (the counter that Burn damage adds to), as well as from the Burn status icon.  Lancer's default icon set has no Burn icon, so before this only the alt icon sets could trigger it.
+- Bridge sends each unit's Burn number.
+
 ## v0.11.0 (2026-12-02)
 
 - Auto chatter from Foundry.  When Foundry shows a hit, a big hit (a quarter of max HP or more), low HP, lost structure, reactor stress, a meltdown, the danger zone, Burn or another condition, a kill, a new turn, a new round, the fight starting, or a new contact, OMNISCREEN picks a line in the right voice for the SHIPNET column.
