@@ -119,7 +119,7 @@
         }
         if (u.side === 'party' && c.frame) u.frame = norm(c.actor) + ' // ' + norm(c.frame);
         if (u.side === 'enemy') {
-          u.destroyed = !!c.defeated;
+          if (!keep(u, 'destroyed')) u.destroyed = !!c.defeated;
           u.hidden = false;
           if (c.data && !OMS.ROSTER.enemies[u.ref]) u.data = enemyBlock(c);
         }

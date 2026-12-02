@@ -147,6 +147,14 @@
   // Turn a condition on or off.  On a linked unit it goes to Foundry; otherwise it's the GM's own chip.
   function setCond(u, c, on) {
     var id = statusId(c);
+    if (writes(u) && c === 'BURN') {
+      // Burn is a number on the sheet.  The bridge sets it, and the Burning icon follows.
+      u.fcond = (u.fcond || []).filter(function (x) { return x !== c; });
+      if (on) u.fcond.push(c);
+      u.cond = u.cond.filter(function (x) { return x !== c; });
+      write(u, 'cond', { burnOn: on });
+      return;
+    }
     if (writes(u) && id) {
       u.fcond = (u.fcond || []).filter(function (x) { return x !== c; });
       if (on) u.fcond.push(c);
@@ -269,7 +277,11 @@
     P.live = btn(L.live, 'sm', act(function (u) { u.live = !u.live; if (!u.live) K.stamp(u, S().round); }));
     r3.appendChild(P.live);
     r3.appendChild(btn('RE-STAMP', 'sm', act(function (u) { K.stamp(u, S().round); })));
-    P.dead = btn(L.destroyed, 'sm danger', act(function (u) { u.destroyed = !u.destroyed; }));
+    // DESTROYED on a linked enemy sets Down and Out in Foundry, Lancer's defeated marker.
+    P.dead = btn(L.destroyed, 'sm danger', act(function (u) {
+      u.destroyed = !u.destroyed;
+      if (writes(u)) write(u, 'destroyed', { status: 'downandout', active: u.destroyed });
+    }));
     r3.appendChild(P.dead);
     P.hide = btn('HIDE FROM TV', 'sm', act(function (u) { u.hidden = !u.hidden; }));
     r3.appendChild(P.hide);

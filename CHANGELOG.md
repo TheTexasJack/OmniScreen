@@ -2,6 +2,12 @@
 
 Newest at the top.
 
+## v0.11.2 (2026-12-02)
+
+- Burning: the bridge adds a Burning status (Foundry's fire icon) to the token status menu, since Lancer's default icons have none.  It follows the Burn number on the sheet: above 0 puts the icon on, 0 takes it off.  BURN on the control page sets the number (at least 1, or 0).  Steps in `docs/FOUNDRY.md`.
+- Destroyed fix: a unit with Down and Out, or 0 structure, now counts as destroyed even when it isn't in the combat tracker.  Before, Pirate Seeder Type 2 (Down and Out, not in the tracker) showed as alive, and DESTROYED was undone by the next snapshot.
+- DESTROYED on a linked enemy now sets or clears Down and Out in Foundry.
+
 ## v0.11.1 (2026-12-02)
 
 - Auto chatter: Burn now fires from the Burn number on the Foundry sheet (the counter that Burn damage adds to), as well as from the Burn status icon.  Lancer's default icon set has no Burn icon, so before this only the alt icon sets could trigger it.

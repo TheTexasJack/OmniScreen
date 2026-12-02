@@ -107,7 +107,9 @@ function unitInfo(token, combat, combatant) {
     inTracker: !!combatant,
     act: act ? { value: n(act.value), max: n(act.max) } : null,
     active: !!(combatant && combat.combatant && combat.combatant.id === combatant.id),
-    defeated: !!(combatant && combatant.isDefeated),
+    // Destroyed: defeated in the tracker, Down and Out (Lancer's defeated marker), or out of structure.
+    defeated: !!(combatant && combatant.isDefeated) || (actor.statuses && actor.statuses.has('downandout')) ||
+      (n(sys.structure && sys.structure.max) > 0 && n(sys.structure && sys.structure.value) <= 0),
     statuses: Array.from(actor.statuses || []),
     ai: aiName(actor),
     folder: folderPath(token),
@@ -138,8 +140,40 @@ function snapshot() {
   return snap;
 }
 
+// ---------- Burning ----------
+// Lancer's default status icons have no Burn icon, so the module adds one: "Burning", with Foundry's fire icon.
+// It follows the Burn number on the sheet: Burn above 0 puts the icon on the token, Burn at 0 takes it off.
+// Set the number on the sheet and the icon takes care of itself.
+const BURN_STATUS = { id: 'burn', name: 'Burning', img: 'icons/svg/fire.svg' };
+function addBurning() {
+  if (!Array.isArray(CONFIG.statusEffects)) return;
+  if (!CONFIG.statusEffects.some((s) => s.id === BURN_STATUS.id)) CONFIG.statusEffects.push(Object.assign({}, BURN_STATUS));
+}
+Hooks.on('lancer.statusInitComplete', addBurning);
+Hooks.on('lancer.statusesReady', addBurning);
+Hooks.once('ready', addBurning);
+
+const burnBusy = new Set();
+function syncBurn() {
+  const scene = canvas && canvas.scene;
+  const gm = game.users.activeGM;
+  if (!scene || (gm ? !gm.isSelf : !game.user.isGM)) return;   // one GM client does this
+  for (const token of scene.tokens) {
+    const actor = token.actor;
+    if (!actor || TYPES.indexOf(actor.type) === -1 || !actor.statuses) continue;
+    const on = n(actor.system && actor.system.burn) > 0;
+    const id = actor.uuid;
+    if (on === actor.statuses.has(BURN_STATUS.id) || burnBusy.has(id)) continue;
+    burnBusy.add(id);
+    actor.toggleStatusEffect(BURN_STATUS.id, { active: on })
+      .catch((e) => console.warn('OMNISCREEN bridge: Burning icon', e))
+      .finally(() => burnBusy.delete(id));
+  }
+}
+
 function send() {
   timer = null;
+  try { syncBurn(); } catch (e) { console.warn('OMNISCREEN bridge: Burning icon', e); }
   if (!channel) return;
   try { channel.postMessage({ type: 'foundry', data: snapshot() }); }
   catch (e) { console.warn('OMNISCREEN bridge: could not send', e); }
@@ -184,6 +218,11 @@ async function onWrite(d) {
       await actor.update({ ['system.' + d.stat + '.value']: v });
     }
     if (STATUSES.indexOf(d.status) !== -1) await actor.toggleStatusEffect(d.status, { active: !!d.active });
+    // BURN from the control page sets the Burn number (at least 1 to turn it on, 0 to clear).  The icon follows.
+    if (typeof d.burnOn === 'boolean') {
+      const cur = n(actor.system.burn);
+      await actor.update({ 'system.burn': d.burnOn ? Math.max(cur, 1) : 0 });
+    }
     if (typeof d.acted === 'boolean' && c) {
       const max = n(c.system && c.system.activations && c.system.activations.max) || 1;
       await c.update({ 'system.activations.value': d.acted ? 0 : max });

@@ -146,3 +146,20 @@ The module lives in Foundry's Data folder, so copying the Data folder to the lap
 - `js/foundry-feed.js` merges a snapshot into `state.combat` on the control page.  The TV still hears only the control page.
 - `js/chatter-auto.js` compares each snapshot with the one before it, turns the differences into events, and picks a line from `js/barks.js`.  A scene change or the first snapshot never makes a line.
 - Lancer data paths (system 3.1.3): `actor.system.hp`, `heat`, `structure`, `stress` as `{ value, max }`; `combatant.system.activations`; status ids in `actor.statuses`.  The id to chip map is `foundryConditions` in `js/content.js`.
+
+## Burn
+
+Lancer's default status icons have no Burn icon, so the bridge adds one to Foundry's token status menu: **Burning**, with Foundry's fire icon.  The Burn number on the sheet is what counts, and the icon follows it.
+
+1. A mech or NPC takes Burn: open its sheet and raise the **Burn** number (or let an attack roll add it).
+2. The Burning icon appears on the token by itself, and BURN shows on the grid and the TV.
+3. At the end of its turn, make the Burn check as usual.  If it passes, set Burn back to 0.  The icon goes away by itself.
+
+On the control page, the BURN button on a linked unit sets the Burn number too: ON makes it at least 1, OFF sets it to 0.  If you tick the Burning icon by hand in Foundry while Burn is 0, the bridge takes it off again, because the number wins.
+
+## Destroyed
+
+A unit counts as destroyed when the tracker has it defeated, when it has **Down and Out** (Lancer's defeated marker), or when its structure is 0.  DESTROYED on the control page sets or clears Down and Out in Foundry on a linked enemy.
+
+An NPC at 0 HP isn't destroyed by itself: in Lancer, 0 HP costs a structure, and the NPC is destroyed when structure runs out.
+
