@@ -1,7 +1,8 @@
 /* OMNISCREEN bridge, the Foundry side.  Loaded by Foundry as the "omniscreen" module.
    Runs only in the GM's browser.  Posts a snapshot of the scene the GM is viewing on the
    "omniscreen" BroadcastChannel, which the OMNISCREEN control page hears when both are
-   open from the same address (http://localhost:30000).  Read-only: it never changes Foundry.
+   open from the same address (http://localhost:30000).  When WRITE TO FOUNDRY is on, the control page can
+   change HP, heat, structure, stress, conditions, and ACTED on a linked unit, and the bridge makes that change here.
 
    What it sends: every mech and NPC token on the GM's current scene, with combat tracker
    details for the ones in the fight.  Actors in the Props folder are skipped.  Player-facing rule: a hidden token, or a combatant
@@ -123,11 +124,57 @@ function queue() {
   timer = setTimeout(send, DEBOUNCE_MS);
 }
 
+// ---------- Write-back from the control page ----------
+// Only a token the bridge would send (on the GM's scene, visible, not a prop) can be changed,
+// only these four numbers (kept between 0 and their max), these statuses, and the combatant's activations.
+const STATS = ['hp', 'heat', 'structure', 'stress'];
+const STATUSES = ['lockon', 'shredded', 'jammed', 'impaired', 'slow', 'immobilized', 'stunned', 'prone', 'invisible',
+  'hidden', 'exposed', 'engaged', 'dangerzone', 'shutdown', 'burn', 'downandout'];
+
+function findToken(key) {
+  const scene = canvas && canvas.scene;
+  if (!scene || typeof key !== 'string') return null;
+  for (const token of scene.tokens) {
+    const actor = token.actor;
+    if (!actor || token.hidden || TYPES.indexOf(actor.type) === -1 || isProp(token)) continue;
+    if ((token.actorLink ? 'a:' + actor.id : 't:' + token.id) === key) return token;
+  }
+  return null;
+}
+
+async function onWrite(d) {
+  const token = findToken(d.key);
+  if (!token) return;
+  const actor = token.actor;
+  const combat = game.combat;
+  const c = combat && combat.combatants.find((x) => x.tokenId === token.id);
+  if (c && c.hidden) return;
+  try {
+    if (STATS.indexOf(d.stat) !== -1) {
+      const f = actor.system[d.stat];
+      if (!f || typeof f !== 'object') return;
+      const v = Math.max(0, Math.min(n(f.max), Math.round(n(d.value))));
+      await actor.update({ ['system.' + d.stat + '.value']: v });
+    }
+    if (STATUSES.indexOf(d.status) !== -1) await actor.toggleStatusEffect(d.status, { active: !!d.active });
+    if (typeof d.acted === 'boolean' && c) {
+      const max = n(c.system && c.system.activations && c.system.activations.max) || 1;
+      await c.update({ 'system.activations.value': d.acted ? 0 : max });
+    }
+  } catch (e) {
+    console.warn('OMNISCREEN bridge: write failed', d, e);
+    ui.notifications.warn('OMNISCREEN: could not change ' + (token.name || 'a token') + ' in Foundry.  See the console (F12).');
+  }
+  queue();
+}
+
 function onMessage(ev) {
   const m = ev.data || {};
   if (m.type === 'foundry?') {
     if (!heardControl) { heardControl = true; ui.notifications.info('OMNISCREEN: the control page is connected.'); }
     queue();
+  } else if (m.type === 'foundry-write') {
+    onWrite(m.data || {});
   } else if (m.type === 'foundry-linked') {
     const d = m.data || {};
     ui.notifications.info('OMNISCREEN: ' + n(d.cards) + ' cards now follow this scene.');

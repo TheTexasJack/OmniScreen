@@ -2,7 +2,7 @@
 
 The bridge lets Foundry feed the Combat HUD.  Press CONNECT TO FOUNDRY and the cards are rebuilt from the scene you have open in Foundry.  From then on the TV follows Foundry by itself: HP, heat, structure, stress, who has acted, whose turn it is, the round, and conditions.  The control page still works the way it always has, and you can switch the feed off at any time.
 
-Status: v0.7.0 built the bridge.  Nathan's first test (2026-12-02) showed nothing, so v0.8.0 added the CONNECT TO FOUNDRY button, pop-ups inside Foundry, and a status line that says what is wrong.  Read-only: it never changes anything in Foundry.
+Status: v0.7.0 built the bridge.  Nathan's first test (2026-12-02) showed nothing, so v0.8.0 added the CONNECT TO FOUNDRY button, pop-ups inside Foundry, and a status line that says what is wrong.  Since v0.10.0 it also writes back: with WRITE TO FOUNDRY on, changes you make on the control page for a linked unit are made in Foundry too (see below).
 
 ## How it works, in one paragraph
 
@@ -90,7 +90,17 @@ CONNECT TO FOUNDRY links every card for you.  The picker is for fixing one card 
 - **NONE (by hand):** Foundry never touches this card.
 - **A token's name:** the card follows that token.  Player mechs stay linked across scenes.
 
-A linked card takes from Foundry: HP, heat, structure, stress, their maximums, ACTED, the active turn, DESTROYED (defeated in the tracker), the round, and conditions.  You still own reveal levels, LOCK ON, PANOPTICON, LIVE, intel, field overrides, and MITOSIS.  If you change a linked card's numbers by hand, Foundry puts its own numbers back within a few seconds, so set the card to NONE first.
+A linked card takes from Foundry: HP, heat, structure, stress, their maximums, ACTED, the active turn, DESTROYED (defeated in the tracker), the round, and conditions.  You still own reveal levels, LOCK ON, PANOPTICON, LIVE, intel, field overrides, and MITOSIS.  ## Writing back to Foundry
+
+The **WRITE TO FOUNDRY** button sits next to FOUNDRY FEED (ON by default, Nathan approved 2026-12-02).  While it's ON, these changes on a linked unit are made in Foundry too: HP, heat, structure, and stress (the +/- buttons), conditions (including LOCK ON), and ACTED (sets the combatant's activations to 0, or back to full).  The grid shows the change at once, and Foundry's next snapshot agrees.  Foundry shows its usual floating numbers on the token.
+
+OMNISCREEN-only things never go to Foundry: reveal level, PANOPTICON, LIVE, RE-STAMP, intel, rename, field overrides, MITOSIS, DESTROYED, and HIDE FROM TV.
+
+Turn it OFF and Foundry is the only source again: a number you change on the control page is put back by Foundry within a few seconds.  To run one card by hand, set its picker to NONE.
+
+The bridge only changes a token it would send anyway: on the scene you have open, visible, and outside the Props folder.  Numbers stay between 0 and their max.
+
+**Test it:** select The Goat in the grid, press HP - twice.  Deez's sheet in Foundry drops by 2 and the token shows -2 HP.  Press JAMMED: the Jammed icon appears on the token.  Remove it in Foundry: the chip goes away on the control page.  Turn WRITE TO FOUNDRY off and press HP -: Foundry puts it back within a few seconds.
 
 CONNECT TO FOUNDRY gives party mechs their callsign when the name matches (Deez becomes THE GOAT).  A mech or NPC the roster doesn't know still gets a card, named after its token, with the numbers and stat block Foundry sends.
 

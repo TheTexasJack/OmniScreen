@@ -2,6 +2,13 @@
 
 Newest at the top.
 
+## v0.10.0 (2026-12-02)
+
+- Two-way Foundry sync (D-009).  New WRITE TO FOUNDRY button (ON by default).  On a linked unit, the +/- steppers, conditions (including LOCK ON), and ACTED now change Foundry too, so Foundry no longer undoes them.
+- The bridge accepts only those changes, only for visible tokens on the GM's scene outside Props, and keeps numbers between 0 and max.  A failed change shows a warning in Foundry.
+- For 2.5 seconds after a change, snapshots leave that field alone, so the grid doesn't flicker back (`foundry.writeHoldMs`).
+- The action panel says whether changes go to Foundry or will be put back.
+
 ## v0.9.1 (2026-12-02)
 
 - Bridge: tokens whose actor sits in a Foundry actor folder named Props (or a folder inside it) are skipped, so props never get a card on the grid or the TV.

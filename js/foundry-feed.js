@@ -84,7 +84,9 @@
     },
 
     // Merge one snapshot.  Returns true when anything the TV draws changed.
-    apply: function (state, snap) {
+    // held(u, field), optional: true while the control page is waiting for Foundry to take a change it sent.
+    apply: function (state, snap, held) {
+      var keep = held || function () { return false; };
       if (!state.foundry || !state.foundry.on || !snap || !snap.combatants) return false;
       var cb = state.combat, before = JSON.stringify([cb.units, state.round]);
       var byKey = {};
@@ -100,15 +102,16 @@
           return;
         }
         var m = u.max || {};
-        if (c.hp) { u.hp = c.hp.value; m.hp = c.hp.max; }
-        if (c.heat) { u.heat = c.heat.value; m.heat = c.heat.max; }
-        if (c.structure) { u.structure = c.structure.value; m.structure = c.structure.max; }
-        if (c.stress) { u.stress = c.stress.value; m.stress = c.stress.max; }
+        ['hp', 'heat', 'structure', 'stress'].forEach(function (k) {
+          if (!c[k]) return;
+          m[k] = c[k].max;
+          if (!keep(u, k)) u[k] = c[k].value;
+        });
         u.max = m;
         var tracked = c.inTracker !== false && snap.inCombat;
         u.active = !!c.active && tracked;
-        if (c.act && tracked) OMS.combat.markActed(cb, u, c.act.value <= 0 && !u.active);
-        u.fcond = conditions(c.statuses);
+        if (c.act && tracked && !keep(u, 'acted')) OMS.combat.markActed(cb, u, c.act.value <= 0 && !u.active);
+        if (!keep(u, 'cond')) u.fcond = conditions(c.statuses);
         if (u.side === 'party' && c.frame) u.frame = norm(c.actor) + ' // ' + norm(c.frame);
         if (u.side === 'enemy') {
           u.destroyed = !!c.defeated;

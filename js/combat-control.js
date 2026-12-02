@@ -126,6 +126,40 @@
   // ---------- The one action panel ----------
   var P = {};   // panel parts, built once in buildPanel
 
+  // ---------- Write-back: changes on a linked unit go to Foundry ----------
+  // The change shows here at once, the bridge applies it in Foundry, and Foundry's next snapshot agrees.
+  // For a moment after a change, snapshots don't overwrite that field (an older snapshot may be in flight).
+  var pend = {};
+  function writes(u) { var f = S().foundry; return !!(u && u.fkey && f.on && f.write !== false); }
+  function hold(u, field) { pend[u.uid + ':' + field] = Date.now() + CFG.foundry.writeHoldMs; }
+  function held(u, field) { return (pend[u.uid + ':' + field] || 0) > Date.now(); }
+  function write(u, field, data) {
+    data.key = u.fkey;
+    hold(u, field);
+    OMS.sync.send('foundry-write', data);
+  }
+  // Lancer's status id for a condition chip, from content.foundryConditions.
+  function statusId(name) {
+    var map = C.foundryConditions || {};
+    for (var id in map) if (map[id] === name) return id;
+    return null;
+  }
+  // Turn a condition on or off.  On a linked unit it goes to Foundry; otherwise it's the GM's own chip.
+  function setCond(u, c, on) {
+    var id = statusId(c);
+    if (writes(u) && id) {
+      u.fcond = (u.fcond || []).filter(function (x) { return x !== c; });
+      if (on) u.fcond.push(c);
+      u.cond = u.cond.filter(function (x) { return x !== c; });
+      write(u, 'cond', { status: id, active: on });
+      return;
+    }
+    var i = u.cond.indexOf(c);
+    if (on && i === -1) u.cond.push(c);
+    if (!on && i !== -1) u.cond.splice(i, 1);
+  }
+  function hasCond(u, c) { return K.conditions(u).indexOf(c) !== -1; }
+
   function act(fn) { return function () { var u = selected(); if (!u) return; fn(u); api.commit(); }; }
 
   function buildPanel() {
@@ -138,12 +172,16 @@
     P.name.title = 'Name on the TV';
     P.name.addEventListener('change', act(function (u) { u.label = P.name.value.trim() || u.label; }));
     head.appendChild(P.name);
-    P.linked = el('span', 'hint ap-linked', 'FOLLOWS FOUNDRY: number changes here are replaced by Foundry within a few seconds.');
+    P.linked = el('span', 'hint ap-linked');
     head.appendChild(P.linked);
     box.appendChild(head);
 
     var r1 = el('div', 'row wrap');
-    P.acted = btn(L.acted, 'sm', act(function (u) { K.markActed(S().combat, u, !u.acted); }));
+    P.acted = btn(L.acted, 'sm', act(function (u) {
+      var v = !u.acted;
+      K.markActed(S().combat, u, v);
+      if (writes(u)) write(u, 'acted', { acted: v });
+    }));
     P.mito = btn(L.mitosis, 'sm', act(function (u) { u.mitosis = !u.mitosis; }));
     r1.appendChild(P.acted);
     r1.appendChild(P.mito);
@@ -151,9 +189,13 @@
     [['hp', 'HP'], ['heat', 'HEAT'], ['structure', 'STR'], ['stress', 'STRESS']].forEach(function (d) {
       var k = d[0], w = el('span', 'mini'), out = el('output');
       w.appendChild(el('span', 'mini-k', d[1]));
-      w.appendChild(btn('-', 'sm', act(function (u) { u[k] = clamp(u[k] - 1, 0, maxes(u)[k]); })));
+      function step(u, by) {
+        u[k] = clamp(u[k] + by, 0, maxes(u)[k]);
+        if (writes(u)) write(u, k, { stat: k, value: u[k] });
+      }
+      w.appendChild(btn('-', 'sm', act(function (u) { step(u, -1); })));
       w.appendChild(out);
-      w.appendChild(btn('+', 'sm', act(function (u) { u[k] = clamp(u[k] + 1, 0, maxes(u)[k]); })));
+      w.appendChild(btn('+', 'sm', act(function (u) { step(u, 1); })));
       P.steps[k] = out;
       r1.appendChild(w);
     });
@@ -162,10 +204,7 @@
     var r2 = el('div', 'row wrap ap-conds');
     P.conds = {};
     C.conditions.forEach(function (c) {
-      P.conds[c] = btn(c, 'sm cond', act(function (u) {
-        var i = u.cond.indexOf(c);
-        if (i === -1) u.cond.push(c); else u.cond.splice(i, 1);
-      }));
+      P.conds[c] = btn(c, 'sm cond', act(function (u) { setCond(u, c, !hasCond(u, c)); }));
       r2.appendChild(P.conds[c]);
     });
     box.appendChild(r2);
@@ -174,8 +213,8 @@
     P.enemy = el('div', 'ap-enemy');
     var r3 = el('div', 'row wrap');
     P.lock = btn('LOCK ON', 'sm primary', act(function (u) {
-      if (u.cond.indexOf('LOCK ON') !== -1) K.clearLock(u);
-      else { K.lockOn(u); if (S().combat.panoOnLock) K.panopticon(u, S().round); }
+      if (hasCond(u, 'LOCK ON')) setCond(u, 'LOCK ON', false);
+      else { setCond(u, 'LOCK ON', true); if (S().combat.panoOnLock) K.panopticon(u, S().round); }
     }));
     r3.appendChild(P.lock);
     r3.appendChild(btn('PANOPTICON', 'sm', act(function (u) { K.panopticon(u, S().round); })));
@@ -236,18 +275,20 @@
     P.name.hidden = !isE;
     if (isE && document.activeElement !== P.name) P.name.value = u.label;
     P.linked.hidden = !(u.fkey && S().foundry.on);
+    P.linked.textContent = writes(u) ? 'FOLLOWS FOUNDRY: changes here are sent to Foundry.'
+      : 'FOLLOWS FOUNDRY: WRITE is OFF, so number changes here are replaced by Foundry within a few seconds.';
     P.acted.classList.toggle('on', !!u.acted);
     P.mito.classList.toggle('on', !!u.mitosis);
     var m = maxes(u);
     Object.keys(P.steps).forEach(function (k) { P.steps[k].textContent = u[k] + '/' + m[k]; });
     var fc = u.fcond || [];
     C.conditions.forEach(function (c) {
-      P.conds[c].classList.toggle('on', u.cond.indexOf(c) !== -1);
+      P.conds[c].classList.toggle('on', hasCond(u, c));
       P.conds[c].classList.toggle('from-foundry', fc.indexOf(c) !== -1);
     });
     P.enemy.hidden = !isE;
     if (!isE) return;
-    var locked = u.cond.indexOf('LOCK ON') !== -1;
+    var locked = hasCond(u, 'LOCK ON');
     P.lock.textContent = locked ? 'CONSUME LOCK ON' : 'LOCK ON';
     P.lock.classList.toggle('on', locked);
     P.levels.forEach(function (b, i) { b.classList.toggle('on', u.reveal === i); });
@@ -305,6 +346,10 @@
     $('cbFoundry').textContent = 'FOUNDRY FEED: ' + (on ? 'ON' : 'OFF (all by hand)');
     $('cbFoundry').classList.toggle('on', on);
     $('cbConnect').disabled = fs !== 'ok';
+    var wr = s.foundry.write !== false;
+    $('cbWrite').textContent = 'WRITE TO FOUNDRY: ' + (wr ? 'ON' : 'OFF');
+    $('cbWrite').classList.toggle('on', wr && on);
+    $('cbWrite').hidden = fs === 'away';
     if (fs === 'away') say(st, 'bad', 'FOUNDRY: OFF.  This copy of the page can\'t reach Foundry.  For Foundry, open this one in the same browser as your Foundry GM tab:', foundryUrl);
     else if (fs === 'none') say(st, 'bad', 'FOUNDRY: NOT HEARD.  Check: Foundry is open in this same browser, you are logged in as Gamemaster there, and OMNISCREEN Bridge is ticked in Manage Modules.  Foundry pops up "OMNISCREEN bridge is on" when it loads.');
     else if (fs === 'lost') say(st, 'bad', 'FOUNDRY: LOST (last heard ' + Math.round((Date.now() - feedAt) / 1000) + 's ago).  Is the Foundry GM tab still open?');
@@ -345,7 +390,7 @@
       feed = snap;
       feedAt = Date.now();
       feedSig = snap.combatants.map(function (c) { return c.key + '=' + c.name; }).join(',');
-      if (OMS.foundry.apply(S(), snap)) api.commit(); else { this.draw(); }
+      if (OMS.foundry.apply(S(), snap, held)) api.commit(); else { this.draw(); }
     },
 
     init: function (a) {
@@ -372,6 +417,7 @@
       buildPanel();
       document.addEventListener('keydown', onKey);
       $('cbConnect').addEventListener('click', connect);
+      $('cbWrite').addEventListener('click', function () { var f = S().foundry; f.write = f.write === false; api.commit(); });
       $('cbFoundry').addEventListener('click', function () {
         var s = S();
         s.foundry.on = !s.foundry.on;
