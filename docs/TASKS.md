@@ -16,6 +16,7 @@ Approved scope: five screens driven by hand from the GM laptop.  Target is done 
 | 4 | Combat HUD: round and ACTED tracker, party cards, enemy reveal levels, clocks strip, L33T chatter | Done (v0.4.0) |
 | 5 | Comms: folded into the Incoming Transmission takeover | Done (v0.5.0) |
 | 6 | HOLD, the R.O.C.K. wipe, and takeovers: Alert, Incoming Transmission, REMNANT intrusion, Reveal stamp, Blackout | Done (v0.5.0), waiting on Nathan |
+| 6a | Planetary Scan screen: OMNISLATE's 32 worlds, GM picks one from a dropdown, one compact screen with the rotating wireframe | Done (v0.6.0), waiting on Nathan |
 | 6b | Scene takeover (90s motion comic, panel sequences) | In discussion, not started |
 | 7 | Dry run on the TV | Nathan |
 

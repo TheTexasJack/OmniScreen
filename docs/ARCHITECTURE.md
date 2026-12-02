@@ -19,10 +19,13 @@ One static site, two browser windows on the GM laptop.  The laptop screen shows 
 | `js/combat.js` | Combat helpers both windows share: load an encounter, LOCK ON, which enemy fields are visible, snapshot values |
 | `js/combat-display.js`, `js/combat-control.js` | The Combat HUD on the TV, and its card on the control page |
 | `js/takeover-display.js`, `js/takeover-control.js` | Takeovers on the TV (one builder per type in `OMS.takeovers`), and the Takeover card and HOLD button on the control page |
+| `js/worlds.js` | The worlds for the Planetary Scan screen.  Generated from OMNISLATE by `tools/import-worlds.py`, so don't edit it by hand |
+| `js/scan-display.js` | The Planetary Scan screen on the TV: OMNISLATE's wireframe globe (same geometry, so a world looks the same in both), the data panels, and the survey text, which shrinks until it fits |
 | `js/stage-fx.js` | TV effects: the screen fade, the HOLD screen, and the R.O.C.K. wipe |
 | `js/sync.js` | Sends state from control to display.  BroadcastChannel for live changes, localStorage so a reloaded window gets the latest |
 | `assets/icons/` | Art the screens use.  REM and RHANT heads are copies of `reference/remnant/icons/` |
 | `tools/stamp.js` | Writes `OMS.VERSION` into every page's version tag and `?v=` cache-busters |
+| `tools/import-worlds.py` | Reads OMNISLATE's worlds with OMNISLATE's own parser and writes `js/worlds.js`.  Usage: `python3 tools/import-worlds.py ../omnislate`.  It never writes to OMNISLATE |
 | `tools/smoke-test.js` | Checks config and content load and agree, pages are stamped, links exist, and no em dashes in content |
 
 ## State
@@ -50,6 +53,10 @@ The control page can be the stale one too, and then the TV matches it and nothin
 - **Takeovers** are `state.takeover` plus `screen: 'takeover'`.  `returnTo` remembers the screen it interrupted, and RETURN goes back there.  Auto-return sets `until`, and the control page checks it four times a second, so it survives a reload.  Under HOLD, the auto-return clock starts on RELEASE.
 - Intrusion and Reveal stamp are overlays: they draw in `#tkOver` on top of the screen they interrupted.  The other types are full screen.
 - **To add a type** (the Scene idea, for example): add it to `content.takeoverTypes` with the fields its form needs, add presets if you like, and register a builder in `OMS.takeovers` in `js/takeover-display.js`.  A builder takes the takeover and returns a DOM node.  The pipeline (FIRE, wipe or cut, auto-return, RETURN, HOLD) needs no change.
+
+## Planetary scan
+
+`state.scan` holds the world's slug and a counter.  PLANETARY SCAN on the control page sets both and switches to the `scan` screen, so pressing it again replays the reveal even for the same world.  Every world is read at full depth: the GM decides when the table sees it.  To refresh the worlds after editing OMNISLATE, run the import script, then bump the version as usual.
 
 ## Chatter and sound
 

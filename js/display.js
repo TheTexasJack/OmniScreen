@@ -4,7 +4,7 @@
   var OMS = window.OMS, CFG = OMS.CONFIG, C = OMS.CONTENT;
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('stage');
-  var BUILT = { idle: true, brief: true, combat: true, takeover: true };   // screens that exist so far
+  var BUILT = { idle: true, brief: true, combat: true, scan: true, takeover: true };   // screens that exist so far
   // ?preview=1 is the small copy on the control page: silent, no hello, no full screen.
   var PREVIEW = /[?&]preview=1/.test(location.search);
   if (PREVIEW) document.documentElement.classList.add('preview');
@@ -48,6 +48,7 @@
   function fillAll(sel, text) { var l = document.querySelectorAll(sel); for (var i = 0; i < l.length; i++) l[i].textContent = text; }
   fillAll('.js-title', C.title);
   fillAll('.js-campaign', C.campaign);
+  $('scanTag').textContent = C.scan.tag;
 
   function tickClock() {
     var d = new Date();
@@ -277,6 +278,7 @@
     drawBrief(s);
     OMS.drawCombat(s);
     show(baseScreen(s));
+    OMS.drawScan(s);
     OMS.drawTakeover(s);
     applyPulse();
   }

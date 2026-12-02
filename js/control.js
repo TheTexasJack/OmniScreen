@@ -24,6 +24,21 @@
     $('screens').appendChild(b);
   });
 
+  // Planetary scan: pick a world, then press the button.  Pressing it again replays the scan.
+  (OMS.WORLDS || []).forEach(function (w) {
+    var o = document.createElement('option');
+    o.value = w.fields.slug;
+    o.textContent = w.name.toUpperCase() + '  (' + ((w.deep && w.deep.cls) || '?') + ')';
+    $('scanWorld').appendChild(o);
+  });
+  if (state.scan && state.scan.slug) $('scanWorld').value = state.scan.slug;   // start on the last world scanned
+  $('scanGo').textContent = C.scan.button;
+  $('scanGo').addEventListener('click', function () {
+    state.scan = { slug: $('scanWorld').value, id: ((state.scan && state.scan.id) || 0) + 1 };
+    state.screen = 'scan';
+    commit();
+  });
+
   C.briefs.forEach(function (B) {
     var b = document.createElement('button');
     b.type = 'button';

@@ -15,6 +15,7 @@
       { id: 'idle', label: 'IDLE' },
       { id: 'brief', label: 'MISSION BRIEF' },
       { id: 'combat', label: 'COMBAT HUD' },
+      { id: 'scan', label: 'PLANETARY SCAN', button: false },   // reached through the planet dropdown on the Screen card
       { id: 'takeover', label: 'TAKEOVER', button: false }   // reached through FIRE on the Takeover card
     ],
 
@@ -173,6 +174,30 @@
 
     // ---------- Mission briefs ----------
     // From docs/remnant/sessions/2026-12-05/.  Player-facing only.  Same six fields as the session docs.
+    // ---------- Planetary scan ----------
+    // The worlds themselves come from OMNISLATE (js/worlds.js, made by tools/import-worlds.py).
+    scan: {
+      tag: 'PLANETARY SCAN',
+      button: 'PLANETARY SCAN',
+      kicker: 'WORLD ',
+      scanning: 'SCANNING...',
+      complete: 'SCAN COMPLETE',
+      globe: 'SENSOR RECONSTRUCTION',
+      habitability: 'HABITABILITY',
+      hazards: 'HAZARD FLAGS',
+      noHazards: 'NO HAZARDS FLAGGED',
+      noReturn: 'NO RETURN',
+      // Quick strip across the top of the right side
+      strip: [['atmosphere', 'ATMOSPHERE'], ['life', 'LIFE'], ['settlementSummary', 'SETTLEMENT']],
+      // Planetary data cells
+      data: [['primary', 'PRIMARY'], ['orbit', 'ORBIT'], ['year', 'LOCAL YEAR'],
+        ['radius', 'MEAN RADIUS'], ['gravity', 'GRAVITY'], ['temp', 'SURFACE TEMP']],
+      // Text panels: description runs full width, the rest sit two to a row
+      text: [['description', 'DESCRIPTION'], ['natural', 'NATURAL FEATURE'], ['anthro', 'ANTHROPOCENTRIC FEATURE'],
+        ['settlements', 'SETTLEMENTS'], ['observed', 'OBSERVED FROM SPACE'], ['planetside', 'PLANETSIDE FEATURE'],
+        ['life', 'LIFE']]
+    },
+
     briefKicker: 'MISSION BRIEF',
     briefLabels: { objective: 'OBJECTIVE', details: 'KNOWN DETAILS', success: 'SUCCESS', failure: 'FAILURE' },
     briefs: [

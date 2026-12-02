@@ -22,7 +22,7 @@ function check(ok, msg) {
 const ctx = {};
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-for (const f of ['js/config.js', 'js/content.js', 'js/roster.js', 'js/combat.js']) {
+for (const f of ['js/config.js', 'js/content.js', 'js/worlds.js', 'js/roster.js', 'js/combat.js']) {
   try { vm.runInContext(read(f), ctx, { filename: f }); check(true, f); }
   catch (e) { check(false, `${f} failed to load: ${e.message}`); }
 }
@@ -108,6 +108,17 @@ const WP = CFG.wipe || {};
 const wipeMs = WP.fadeInMs + WP.enterMs + WP.pauseMs + WP.dashMs + WP.bonkMs + WP.blankMs + WP.fadeOutMs;
 check(wipeMs <= 2000, `the R.O.C.K. wipe stays under 2 seconds, even with a bonk (${wipeMs} ms)`);
 check(CFG.fade && CFG.fade.screenMs * 2 <= 2000, 'screen fade stays under 2 seconds');
+
+// ---------- Planetary scan ----------
+const WORLDS = OMS.WORLDS || [];
+check(screenIds.includes('scan'), 'screen "scan" listed in content');
+check(WORLDS.length > 0, `worlds loaded (${WORLDS.length})`);
+check(new Set(WORLDS.map((w) => w.fields.slug)).size === WORLDS.length, 'world slugs are unique');
+for (const w of WORLDS) check(w.name && w.fields.slug && w.deep && w.deep.cls, `world ${w.name} has a name, slug, and scan class`);
+check(!/\u2014/.test(read('js/worlds.js')), 'no em dashes in js/worlds.js');
+const SC = CFG.scan || {};
+check(SC.textMinPx > 0 && SC.textMaxPx >= SC.textMinPx, 'scan text sizes are sane');
+for (const k of ['strip', 'data', 'text']) check((C.scan && C.scan[k] || []).length > 0, `scan ${k} fields listed`);
 
 // ---------- Chatter ----------
 const speakers = C.speakers || {};

@@ -2,6 +2,14 @@
 
 Newest at the top.
 
+## v0.6.0 (2026-12-02)
+
+- New Planetary Scan screen on the TV.  Pick a world from the dropdown on the Screen card and press PLANETARY SCAN.  Pressing it again replays the scan.
+- All 32 OMNISLATE worlds (the 31 shared worlds plus Halas), copied into `js/worlds.js` by `tools/import-worlds.py`.  OMNISLATE itself is only read.
+- One screen, no scrolling: name, type, tagline, the rotating wireframe reconstruction with moons and rings, atmosphere, life, settlement, habitability, six planetary data cells, hazard flags, and seven survey panels.  The survey text shrinks to fit the longest worlds.
+- Left out on purpose: scan depth, distance gating, drone video feeds, the thermal and surface survey captions, and the cradle comparison bars.
+- Smoke test checks the worlds list.
+
 ## v0.5.0 (2026-12-01)
 
 - HOLD button at the top of the control page.  The TV goes black with a small R.O.C.K. in the corner while you set things up, and the preview shows the staged result marked STAGED.  RELEASE plays the wipe.

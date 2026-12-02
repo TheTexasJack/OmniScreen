@@ -319,3 +319,55 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
   animation:flicker 3s infinite}
 .tk-drift{position:absolute;left:50%;top:50%;width:200px;margin:-100px 0 0 -100px;opacity:.9;animation:drift 14s ease-in forwards}
 @keyframes drift{0%{transform:translate(0,0) rotate(0) scale(1);opacity:.9}100%{transform:translate(520px,-340px) rotate(220deg) scale(.04);opacity:0}}
+
+/* ---------- Planetary scan ---------- */
+.ps{position:absolute;left:0;right:0;top:96px;bottom:0;padding:26px 40px 30px;display:grid;grid-template-columns:700px 1fr;gap:34px}
+.ps-left,.ps-right{display:flex;flex-direction:column;gap:20px;min-height:0;min-width:0}
+.ps-head{border-left:8px solid var(--accent);padding-left:26px}
+.ps-kicker{font-size:22px;letter-spacing:.24em;color:var(--accent);white-space:nowrap}
+.ps-status{color:var(--text);animation:flicker 1.1s infinite}
+.ps-status.done{color:var(--line-hi);animation:none}
+.ps-name{margin:6px 0 6px;font-size:84px;font-weight:700;letter-spacing:.06em;line-height:1;color:var(--white);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-type{font-size:25px;letter-spacing:.1em;color:var(--line-hi);text-transform:uppercase}
+.ps-tag{margin-top:8px;font-size:24px;line-height:1.3;color:var(--dim);font-style:italic}
+.ps-globe{position:relative;flex:1;min-height:0;border:2px solid var(--line);background:#000;overflow:hidden;
+  background-image:radial-gradient(rgba(102,224,122,.06) 1px,transparent 1px);background-size:24px 24px}
+.ps-label{font-size:19px;letter-spacing:.24em;color:var(--dim);text-transform:uppercase}
+.ps-globe>.ps-label{position:absolute;left:18px;top:14px;z-index:2}
+.ps-canvas{position:absolute;inset:44px 10px 46px}
+.ps-canvas canvas{display:block;width:100%;height:100%}
+.ps-cap{position:absolute;left:12px;right:12px;bottom:12px;font-size:18px;letter-spacing:.08em;white-space:nowrap;color:var(--dim);text-align:center}
+/* The scan line: one bright pass on reveal, then a slow quiet loop */
+.ps-sweep{position:absolute;left:0;right:0;top:0;height:120px;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,transparent,rgba(102,224,122,.10) 70%,rgba(102,224,122,.55) 98%,transparent)}
+.ps.go .ps-sweep{animation:psSweep var(--sweep,1800ms) linear forwards,psSweepIdle 7s linear calc(var(--sweep,1800ms) + 1.5s) infinite}
+@keyframes psSweep{0%{opacity:1;transform:translateY(-120px)}100%{opacity:1;transform:translateY(860px)}}
+@keyframes psSweepIdle{0%{opacity:.35;transform:translateY(-120px)}60%,100%{opacity:.35;transform:translateY(860px)}}
+
+.ps-strip{display:grid;grid-template-columns:1fr 1fr 1.25fr .8fr;border:2px solid var(--line);background:var(--panel)}
+.ps-cell{padding:14px 20px;border-right:2px solid var(--line);min-width:0}
+.ps-cell:last-child{border-right:0}
+.ps-k{font-size:18px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;margin-bottom:6px}
+.ps-v{font-size:26px;line-height:1.2;letter-spacing:.03em;color:var(--text);text-transform:uppercase;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ps-hab .ps-v{color:var(--accent);font-size:40px;line-height:1}
+.ps-mid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
+.ps-data{display:grid;grid-template-columns:1fr 1fr 1fr;border:2px solid var(--line);background:var(--panel)}
+.ps-dc{padding:12px 18px;border-right:2px solid var(--line);border-bottom:2px solid var(--line);min-width:0}
+.ps-dc:nth-child(3n){border-right:0}
+.ps-dc:nth-last-child(-n+3){border-bottom:0}
+.ps-dv{font-size:25px;line-height:1.2;color:var(--white);font-variant-numeric:tabular-nums}
+.ps-hz{border:2px solid var(--accent);background:var(--panel);padding:12px 18px}
+.ps-hz>.ps-label{color:var(--accent);margin-bottom:10px}
+.ps-hz-list{display:flex;flex-wrap:wrap;gap:8px}
+.ps-flag{font-size:17px;letter-spacing:.1em;padding:4px 10px;border:2px solid var(--alert);color:#ffc9c4}
+.ps-flag.ok{border-color:var(--line-hi);color:var(--line-hi)}
+.ps-text{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:14px 20px;--ps-fs:27px}
+.ps-p{border-top:2px solid var(--line);padding-top:8px;min-width:0}
+.ps-p.full{grid-column:1/-1}
+.ps-p .ps-k{font-size:calc(var(--ps-fs) * .62);margin-bottom:4px}
+.ps-pt{font-size:var(--ps-fs);line-height:1.3;color:var(--text)}
+.ps-p.full .ps-pt{color:var(--white)}
+.ps-lead{color:var(--line-hi);font-weight:700}
+.ps-pt.gv{color:var(--accent);letter-spacing:.14em}
+.ps .r{opacity:0;transform:translateY(12px)}
+.ps.go .r{animation:rise .5s ease forwards;animation-delay:calc(var(--i,0) * var(--step,160ms))}

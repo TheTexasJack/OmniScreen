@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.5.0';
+  OMS.VERSION = '0.6.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -48,6 +48,19 @@
 
     // Mission brief: each block fades in this long after the one before it
     brief: { revealStepMs: 350 },
+
+    // Planetary scan screen
+    scan: {
+      revealStepMs: 160,      // each panel comes up this long after the one before it
+      sweepMs: 1800,          // the scan line's first pass over the globe
+      completeMs: 2200,       // SCANNING... turns to SCAN COMPLETE after this
+      spinRadPerSec: 0.16,    // globe rotation speed (OMNISLATE's speed)
+      moonRadPerSec: 0.35,    // innermost moon's orbit speed; outer moons go slower
+      frameMs: 40,            // redraw the globe at most this often (25 fps)
+      maxMoons: 5,            // moons drawn around the globe
+      textMaxPx: 27,          // text panels start at this size and shrink until everything fits
+      textMinPx: 17
+    },
 
     // Combat HUD
     combat: {
