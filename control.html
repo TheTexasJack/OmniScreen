@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="omniscreen-version" content="0.8.1">
+<meta name="omniscreen-version" content="0.8.2">
 <title>OMNISCREEN // GM control</title>
-<link rel="stylesheet" href="css/control.css?v=0.8.1">
+<link rel="stylesheet" href="css/control.css?v=0.8.2">
 </head>
 <body>
 <header class="top">
@@ -18,34 +18,6 @@
 
 <div class="layout">
 <main>
-  <section class="card">
-    <h2>Screen on the TV</h2>
-    <div class="row wrap" id="screens"></div>
-    <div class="row wrap scan-row">
-      <select id="scanWorld" title="The world to scan.  Pick it, then press PLANETARY SCAN."></select>
-      <button type="button" id="scanGo" class="screen-btn scan-btn" data-screen="scan">PLANETARY SCAN</button>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Mission brief</h2>
-    <div class="row wrap" id="briefs"></div>
-    <p class="hint">Picks the brief and puts it on the TV.</p>
-  </section>
-
-  <section class="card">
-    <h2>Idle screen</h2>
-    <label class="field">Location
-      <select id="location"></select>
-    </label>
-    <div class="field">EP-7 locks done
-      <div class="stepper"><button type="button" data-step="locksDone" data-by="-1">-</button><output id="locksDone"></output><button type="button" data-step="locksDone" data-by="1">+</button></div>
-    </div>
-    <div class="field">Work orders open
-      <div class="stepper"><button type="button" data-step="workOrders" data-by="-1">-</button><output id="workOrders"></output><button type="button" data-step="workOrders" data-by="1">+</button></div>
-    </div>
-  </section>
-
   <section class="card wide">
     <h2>Takeover</h2>
     <div class="row wrap" id="tkTypes"></div>
@@ -120,26 +92,55 @@
     <button type="button" id="reset" class="danger">RESET SESSION</button>
   </section>
 </main>
-  <aside class="card preview-card">
-    <details id="previewBox" open>
-      <summary>ON THE TV (preview)</summary>
-      <div class="preview-frame"><iframe id="preview" title="TV preview" tabindex="-1"></iframe></div>
-      <p class="hint">A silent copy of what the TV is showing right now.</p>
-    </details>
+  <aside class="side">
+    <div class="card preview-card">
+      <details id="previewBox" open>
+        <summary>ON THE TV (preview)</summary>
+        <div class="preview-frame"><iframe id="preview" title="TV preview" tabindex="-1"></iframe></div>
+        <p class="hint">A silent copy of what the TV is showing right now.</p>
+      </details>
+    </div>
+    <section class="card">
+      <h2>Screen on the TV</h2>
+      <div class="row wrap" id="screens"></div>
+      <div class="row wrap scan-row">
+        <select id="scanWorld" title="The world to scan.  Pick it, then press PLANETARY SCAN."></select>
+        <button type="button" id="scanGo" class="screen-btn scan-btn" data-screen="scan">PLANETARY SCAN</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Mission brief</h2>
+      <div class="row wrap" id="briefs"></div>
+      <p class="hint">Picks the brief and puts it on the TV.</p>
+    </section>
+
+    <section class="card">
+      <h2>Idle screen</h2>
+      <label class="field">Location
+        <select id="location"></select>
+      </label>
+      <div class="field">EP-7 locks done
+        <div class="stepper"><button type="button" data-step="locksDone" data-by="-1">-</button><output id="locksDone"></output><button type="button" data-step="locksDone" data-by="1">+</button></div>
+      </div>
+      <div class="field">Work orders open
+        <div class="stepper"><button type="button" data-step="workOrders" data-by="-1">-</button><output id="workOrders"></output><button type="button" data-step="workOrders" data-by="1">+</button></div>
+      </div>
+    </section>
   </aside>
 </div>
 
 <footer class="foot">v<span id="ver"></span>.  Put the TV window on the TV, then press F or double-click it for full screen.</footer>
 
-<script src="js/config.js?v=0.8.1"></script>
-<script src="js/content.js?v=0.8.1"></script>
-<script src="js/roster.js?v=0.8.1"></script>
-<script src="js/combat.js?v=0.8.1"></script>
-<script src="js/worlds.js?v=0.8.1"></script>
-<script src="js/sync.js?v=0.8.1"></script>
-<script src="js/foundry-feed.js?v=0.8.1"></script>
-<script src="js/combat-control.js?v=0.8.1"></script>
-<script src="js/takeover-control.js?v=0.8.1"></script>
-<script src="js/control.js?v=0.8.1"></script>
+<script src="js/config.js?v=0.8.2"></script>
+<script src="js/content.js?v=0.8.2"></script>
+<script src="js/roster.js?v=0.8.2"></script>
+<script src="js/combat.js?v=0.8.2"></script>
+<script src="js/worlds.js?v=0.8.2"></script>
+<script src="js/sync.js?v=0.8.2"></script>
+<script src="js/foundry-feed.js?v=0.8.2"></script>
+<script src="js/combat-control.js?v=0.8.2"></script>
+<script src="js/takeover-control.js?v=0.8.2"></script>
+<script src="js/control.js?v=0.8.2"></script>
 </body>
 </html>

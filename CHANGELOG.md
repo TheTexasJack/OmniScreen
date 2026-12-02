@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.8.2 (2026-12-02)
+
+- Control page layout: Screen on the TV, Mission brief, and Idle screen moved into the right column under the TV preview.  Takeover and Combat HUD get the full left width.  The right column stays in view while you scroll, and scrolls on its own if it's taller than the window.
+
 ## v0.8.1 (2026-12-02)
 
 - The TV fits every enemy on the Combat HUD.  With many enemies the cards shrink a step at a time, and gain columns, until they all fit.  Nine enemies with two scanned cards fit at 80% size.  Limits are in `combat` in `js/config.js` (`fitMaxColumns`, `fitMinScale`, `fitStep`).
