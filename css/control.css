@@ -41,6 +41,18 @@ summary{cursor:pointer;padding:10px 0;font-size:15px;letter-spacing:.12em;color:
 .line-btn b{display:inline-block;min-width:78px;letter-spacing:.08em}
 .line-btn.rem b{color:#c79bff} .line-btn.rhant b{color:var(--line-hi)} .line-btn.remnant b{color:var(--accent)} .line-btn.sys b{color:var(--dim)} .line-btn.pirate b{color:#ff6ad5} .line-btn.kraven b{color:var(--alert)}
 .line-btn.used{opacity:.5}
+.line-btn.horror b,.ac-item.horror b{color:#9fd3c7} .line-btn.tac b,.ac-item.tac b{color:var(--line-hi)} .line-btn.ai b,.ac-item.ai b{color:#7fc8ff}
+.ac-item.pirate b{color:#ff6ad5} .ac-item.kraven b{color:var(--alert)} .ac-item.remnant b{color:var(--accent)}
+.ac-row{margin-top:10px;align-items:center}
+.ac-row .hint{margin:0}
+.ac-queue{list-style:none;margin:8px 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+.ac-item{display:flex;gap:8px;align-items:center;border:1px solid var(--line);padding:6px 8px}
+.ac-text{flex:1;font-size:14px;line-height:1.35}
+.ac-text b{margin-right:6px;letter-spacing:.08em}
+.ac-empty{border:0;padding:0}
+.ap-ai{align-items:center;margin-top:6px}
+.ap-ai .ai-name{min-width:220px}
+.ap-ai .hint{margin:0}
 .hint.ok{color:var(--line-hi)} .hint.bad{color:var(--alert)}
 .layout{display:flex;align-items:flex-start;gap:0}
 .layout main{flex:1;min-width:0}

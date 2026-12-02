@@ -71,7 +71,11 @@
       MACHISMO: { tag: 'MACHISMO PRIMA \u2620', icon: null, mark: '\u2620', cls: 'pirate' },
       D33ZNU75: { tag: 'D33ZNu75 \u2620', icon: null, mark: '\u2620', cls: 'pirate' },
       PIRATE: { tag: 'PIRATE \u2620', icon: null, mark: '\u2620', cls: 'pirate' },
-      KRAVEN: { tag: 'HELL\'S KRAVEN', icon: null, mark: 'HK', cls: 'kraven' }
+      KRAVEN: { tag: 'HELL\'S KRAVEN', icon: null, mark: 'HK', cls: 'kraven' },
+      // Auto chatter voices (js/barks.js).  A line can carry its own name tag, like P2 or SON GOKU.
+      HORROR: { tag: 'UNKNOWN SIGNAL', icon: null, mark: '?', cls: 'horror' },
+      TAC: { tag: 'TACNET', icon: null, mark: '+', cls: 'tac' },
+      AI: { tag: 'COMP/CON', icon: null, mark: '\u25C8', cls: 'ai' }
     },
 
     // Bark banks from docs/remnant/sessions/2026-12-05/05-barks.md, keyed by trigger.

@@ -22,6 +22,8 @@ One static site, two browser windows on the GM laptop.  The laptop screen shows 
 | `js/worlds.js` | The worlds for the Planetary Scan screen.  Generated from OMNISLATE by `tools/import-worlds.py`, so don't edit it by hand |
 | `js/scan-display.js` | The Planetary Scan screen on the TV: OMNISLATE's wireframe globe (same geometry, so a world looks the same in both), the data panels, and the survey text, which shrinks until it fits |
 | `js/stage-fx.js` | TV effects: the screen fade, the HOLD screen, and the R.O.C.K. wipe |
+| `js/barks.js` | Auto chatter lines, by voice and trigger.  Words only |
+| `js/chatter-auto.js` | Control page only.  Turns Foundry snapshot changes into chatter lines (ASK queue, AUTO, OFF).  See [FOUNDRY.md](FOUNDRY.md) |
 | `js/foundry-feed.js` | Control page only.  Merges a snapshot from the Foundry bridge into the Combat HUD state.  See [FOUNDRY.md](FOUNDRY.md) |
 | `module.json`, `foundry/bridge.js` | The repo is also a Foundry module (id `omniscreen`).  The bridge runs in the GM's Foundry tab and posts the combat tracker on the same BroadcastChannel |
 | `js/sync.js` | Sends state from control to display.  BroadcastChannel for live changes, localStorage so a reloaded window gets the latest |
@@ -67,6 +69,7 @@ Foundry serves this whole folder as the module `omniscreen`, so the pages open a
 ## Chatter and sound
 
 - The chatter log lives in the state, capped at `chatter.maxLines`.  The control page adds lines.  The quiet ship-log trickle runs on the control page, so it stops when that page is closed.  Trickle lines carry `amb: true`.  On the Combat HUD those and SYS lines are hidden until the GM presses SYS + SHIP LOG ON HUD.
+- Auto chatter lines carry `as`, the name tag shown instead of the speaker's (P2, HK // MITOSIS, SON GOKU).  `state.chatter.mode` holds ASK, AUTO, or OFF, and `state.ai` holds the GM's AI settings per Foundry unit key.
 - Sound plays from the TV window.  Browsers block sound until someone clicks or presses a key in that window.  Pressing F for full screen does it.  The TV tells the control page whether sound is unlocked, and the control page shows it under the chatter buttons.
 
 ## Rules of thumb

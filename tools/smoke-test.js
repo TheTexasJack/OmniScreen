@@ -134,6 +134,97 @@ const CH = CFG.chatter || {};
 check(CH.maxLines > 0 && CH.typeCharsPerSecond > 0, 'chatter limits set');
 check(CH.ambientMinSeconds > 0 && CH.ambientMaxSeconds >= CH.ambientMinSeconds, 'ship-log trickle gap is sane');
 
+// ---------- Auto chatter (js/barks.js, js/chatter-auto.js) ----------
+try {
+  vm.runInContext(read('js/barks.js'), ctx, { filename: 'js/barks.js' });
+  const B = OMS.BARKS || {};
+  const TRIG = ['contact', 'newContact', 'hit', 'taunt', 'bigHit', 'lowHp', 'structure', 'heat', 'stress', 'meltdown', 'burn', 'cond', 'kill', 'allyDown', 'turn', 'round'];
+  const FILL = ['me', 'them', 'frame', 'count', 'one', 'cond', 'wo'];
+  for (const v of ['pirate', 'merc', 'horror', 'tac', 'ai', 'd33z', 'remnant']) check(!!B[v], `barks: voice ${v} exists`);
+  let nLines = 0;
+  for (const [v, banks] of Object.entries(B)) for (const [t, list] of Object.entries(banks)) {
+    check(TRIG.includes(t), `barks: ${v}.${t} is a known trigger`);
+    for (const ln of list) {
+      nLines++;
+      check(typeof ln === 'string' && ln.length > 0, `barks: ${v}.${t} line is text`);
+      for (const m of ln.match(/\{(\w+)\}/g) || []) check(FILL.includes(m.slice(1, -1)), `barks: ${v}.${t} fill-in ${m} is known`);
+      check(!/[^.]\. [^ ]/.test(ln), `barks: two spaces after a period: ${ln.slice(0, 50)}`);
+    }
+  }
+  check(nLines > 300, `barks: plenty of lines (${nLines})`);
+  check(!/—/.test(read('js/barks.js')), 'no em dashes in js/barks.js');
+  for (const k of ['PIRATE', 'KRAVEN', 'HORROR', 'TAC', 'AI', 'D33ZNU75', 'REMNANT']) check(!!(C.speakers || {})[k], `auto chatter speaker ${k} exists`);
+  const AC = CFG.autoChatter || {};
+  check(['ask', 'auto', 'off'].includes(AC.defaultMode), 'auto chatter default mode is ask, auto, or off');
+  check(AC.cooldownSeconds >= 1 && AC.queueMax > 0, 'auto chatter cooldown and queue set');
+
+  vm.runInContext(read('js/foundry-feed.js'), ctx, { filename: 'js/foundry-feed.js' });
+  vm.runInContext(read('js/chatter-auto.js'), ctx, { filename: 'js/chatter-auto.js' });
+  const T = OMS.autoChatter._test;
+  const st = { foundry: { on: true }, chatter: { mode: 'auto' }, ai: {}, combat: { units: [
+    { uid: 'g', side: 'party', ref: 'goat', label: 'THE GOAT', fkey: 'a:deez' },
+    { uid: 'p', side: 'enemy', ref: 'scourer', label: 'P1', fkey: 't:sc' }] } };
+  const sent = [];
+  T.use({ state: () => st, commit: () => {}, pushLine: (who, text, amb, as) => sent.push({ who, text, as }) });
+  const hp = (v, m) => ({ value: v, max: m });
+  const unitC = (o) => Object.assign({ type: 'npc', hp: hp(13, 13), heat: hp(0, 8), structure: hp(1, 1), stress: hp(1, 1), statuses: [], active: false, defeated: false, inTracker: true, ai: '', folder: '' }, o);
+  const goat = () => unitC({ key: 'a:deez', name: 'Deez', actor: 'Deez', type: 'mech', side: 'party', frame: 'Goblin', hp: hp(7, 7), structure: hp(4, 4), stress: hp(4, 4), ai: 'COMP/CON-Class Assistant Unit' });
+  const sc = () => unitC({ key: 't:sc', name: 'P1', actor: 'Scourer', side: 'hostile', folder: 'Pirates' });
+  const seeder = () => unitC({ key: 't:sd', name: 'Seeder T2', actor: 'Seeder', side: 'hostile', folder: 'Pirates', statuses: ['invisible'] });
+  const snapOf = (cs, o) => Object.assign({ v: 3, scene: 's1', inCombat: true, round: 1, combatants: cs }, o || {});
+  const ix = (cs, o) => T.index(snapOf(cs, o));
+  // A hit on the Scourer, with nobody active: the Scourer itself complains as a pirate.
+  let a = [goat(), sc(), seeder()], b = [goat(), sc(), seeder()];
+  b[1].hp = hp(9, 13);
+  let ev = T.detect(ix(a), ix(b));
+  check(ev.length === 1 && ev[0].t === 'bigHit', 'auto chatter: 4 of 13 HP is a big hit');
+  let sp = T.speak(ev[0], ix(b));
+  check(sp && (sp.who === 'PIRATE' && sp.as === 'P1 ☠' || sp.who === 'REMNANT'), 'auto chatter: a pirate speaks under its board name');
+  // Burn on The Goat: The Goat's COMP/CON (SON GOKU, from the roster) speaks.
+  b = [goat(), sc(), seeder()]; b[0].statuses = ['burn'];
+  ev = T.detect(ix(a), ix(b));
+  sp = T.speak(ev[0], ix(b));
+  check(ev[0].t === 'burn' && sp.who === 'AI' && sp.as === 'SON GOKU', 'auto chatter: The Goat\'s AI speaks as SON GOKU');
+  st.ai['a:deez'] = { mode: 'off' };
+  sp = T.speak(ev[0], ix(b));
+  check(sp.who === 'TAC', 'auto chatter: NO AI falls back to TACNET');
+  st.ai = {};
+  // The invisible Seeder never speaks, is never spoken about, and is left out of counts.
+  b = [goat(), sc(), seeder()]; b[2].hp = hp(1, 14); b[2].statuses = ['invisible', 'burn'];
+  check(T.detect(ix(a), ix(b)).length === 0, 'auto chatter: an invisible unit makes no events');
+  let ok = true;
+  for (let i = 0; i < 40; i++) {
+    const s2 = T.speak({ t: 'contact', key: '', prio: 7 }, ix([goat(), sc(), seeder()]));
+    if (s2 && s2.vars.count !== 1) ok = false;
+    if (s2 && /SEEDER/.test(s2.text)) ok = false;
+  }
+  check(ok, 'auto chatter: first contact counts only visible units');
+  // Destroyed with the Goat active: a kill line, or a pirate friend, or REMNANT.
+  b = [goat(), sc(), seeder()]; b[1].defeated = true; b[0].active = true; a[0].active = true;
+  ev = T.detect(ix(a), ix(b));
+  check(ev.some((e) => e.t === 'destroyed'), 'auto chatter: a defeated unit is destroyed');
+  // feed(): AUTO sends one line, the cooldown holds the next.
+  T.use({ state: () => st, commit: () => {}, pushLine: (who, text, amb, as) => sent.push({ who, text, as }) });
+  sent.length = 0;
+  T.feed(snapOf([goat(), sc()]));
+  const s3 = [goat(), sc()]; s3[0].hp = hp(1, 7);
+  T.feed(snapOf(s3));
+  const s4 = [goat(), sc()]; s4[0].hp = hp(1, 7); s4[1].hp = hp(1, 13);
+  T.feed(snapOf(s4));
+  check(sent.length === 1, `auto chatter: AUTO sends one line, then waits out the cooldown (${sent.length})`);
+  check(sent.every((x) => !/\{\w+\}/.test(x.text)), 'auto chatter: every fill-in is filled');
+  st.chatter.mode = 'off'; sent.length = 0;
+  T.use({ state: () => st, commit: () => {}, pushLine: (who, text) => sent.push(text) });
+  T.feed(snapOf([goat(), sc()])); T.feed(snapOf(s4));
+  check(sent.length === 0 && T.queue().length === 0, 'auto chatter: OFF says nothing');
+  st.chatter.mode = 'ask';
+  T.use({ state: () => st, commit: () => {}, pushLine: (who, text) => sent.push(text) });
+  T.feed(snapOf([goat(), sc()])); T.feed(snapOf(s4, { round: 1 }));
+  check(sent.length === 0 && T.queue().length === 1, 'auto chatter: ASK queues the line instead of sending it');
+  T.feed(snapOf(s4, { scene: 's2' }));
+  check(T.queue().length === 1, 'auto chatter: a scene change makes no lines');
+} catch (e) { check(false, `auto chatter failed: ${e.stack}`); }
+
 // ---------- Sync defaults ----------
 ctx.localStorage = { getItem: () => null, setItem: () => {} };
 ctx.addEventListener = () => {};

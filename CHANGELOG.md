@@ -2,6 +2,15 @@
 
 Newest at the top.
 
+## v0.11.0 (2026-12-02)
+
+- Auto chatter from Foundry.  When Foundry shows a hit, a big hit (a quarter of max HP or more), low HP, lost structure, reactor stress, a meltdown, the danger zone, Burn or another condition, a kill, a new turn, a new round, the fight starting, or a new contact, OMNISCREEN picks a line in the right voice for the SHIPNET column.
+- New switch on the NPC chatter card: AUTO CHATTER **ASK** (default: the line waits on the control page with SEND, SWAP, and X), **AUTO** (straight to the TV), **OFF**.  One line per Foundry update, at most one every 10 seconds in AUTO (`autoChatter` in `js/config.js`).  A destroyed unit always gets its line.
+- Voices by Foundry actor folder: Pirates swagger, Hell's Kraven stay clipped and professional, Hitchhikers only growl and click, the party gets TACNET callouts (never a player character's own words), D33ZNu75 gets his L33T lines, and REMNANT now and then files a work order for the damage.
+- AI voice: a mech with an AI item (Lancer's AI tag: COMP/CON unit, any NHP, Technophile, an NPC's NHP Co-pilot) speaks through its AI.  New AI row in the action panel: AUTO / HAS AI / NO AI and a name.  The Goat's COMP/CON is SON GOKU from the roster.
+- Invisible or Hidden units never speak, are never talked about, and are left out of the "I see 4 mechs" counts.
+- Bridge snapshot v3 adds each unit's AI item name and actor folder.  Lines live in the new `js/barks.js` (about 370).
+
 ## v0.10.0 (2026-12-02)
 
 - Two-way Foundry sync (D-009).  New WRITE TO FOUNDRY button (ON by default).  On a linked unit, the +/- steppers, conditions (including LOCK ON), and ACTED now change Foundry too, so Foundry no longer undoes them.

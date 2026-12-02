@@ -8,10 +8,11 @@
   OMS.ROSTER = {
     // foundry: names the Foundry bridge looks for in a token or actor name to link a card automatically.
     // The GM can always pick the link by hand on the control page.
+    // ai: the name of the mech's COMP/CON or NHP, for auto chatter.  The control page can change it.
     // Max values for the party cards.  Orange and Blue are frame-base placeholders; Alpha is the LL2 stand-in.
     party: [
       { id: 'alpha', foundry: ['DRAKE', 'ALPHA'], callsign: 'ALPHA', frame: 'DRAKE // KIDD', hp: 7, heatcap: 5, structure: 4, stress: 4 },
-      { id: 'goat', foundry: ['DEEZ', 'THE GOAT'], callsign: 'THE GOAT', frame: 'DEEZ // GOBLIN', hp: 7, heatcap: 4, structure: 4, stress: 4 },
+      { id: 'goat', foundry: ['DEEZ', 'THE GOAT'], ai: 'SON GOKU', callsign: 'THE GOAT', frame: 'DEEZ // GOBLIN', hp: 7, heatcap: 4, structure: 4, stress: 4 },
       { id: 'orange', foundry: ['ORANGE'], callsign: 'ORANGE', frame: 'ORANGE // EVEREST', hp: 10, heatcap: 6, structure: 4, stress: 4 },
       { id: 'blue', foundry: ['BLUE'], callsign: 'BLUE', frame: 'BLUE // NELSON', hp: 8, heatcap: 6, structure: 4, stress: 4 }
     ],

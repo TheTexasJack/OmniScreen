@@ -209,6 +209,27 @@
     });
     box.appendChild(r2);
 
+    // AI: for auto chatter.  AUTO trusts Foundry (any item with the AI tag) and the roster's name.
+    var rAi = el('div', 'row wrap ap-ai');
+    rAi.appendChild(el('span', 'mini-k', 'AI'));
+    P.aiMode = el('select');
+    [['auto', 'AUTO'], ['on', 'HAS AI'], ['off', 'NO AI']].forEach(function (d) { var o = el('option', null, d[1]); o.value = d[0]; P.aiMode.appendChild(o); });
+    P.aiName = el('input', 'ai-name');
+    P.aiName.type = 'text';
+    P.aiName.placeholder = 'AI name, like SON GOKU';
+    function aiSet(u) {
+      var all = S().ai = S().ai || {};
+      var v = { mode: P.aiMode.value, name: P.aiName.value.trim() };
+      if (v.mode === 'auto' && !v.name) delete all[u.fkey]; else all[u.fkey] = v;
+    }
+    P.aiMode.addEventListener('change', act(function (u) { if (u.fkey) aiSet(u); }));
+    P.aiName.addEventListener('change', act(function (u) { if (u.fkey) aiSet(u); }));
+    rAi.appendChild(P.aiMode);
+    rAi.appendChild(P.aiName);
+    P.aiSeen = el('span', 'hint ap-ai-seen');
+    rAi.appendChild(P.aiSeen);
+    box.appendChild(rAi);
+
     // Enemy only
     P.enemy = el('div', 'ap-enemy');
     var r3 = el('div', 'row wrap');
@@ -286,6 +307,7 @@
       P.conds[c].classList.toggle('on', hasCond(u, c));
       P.conds[c].classList.toggle('from-foundry', fc.indexOf(c) !== -1);
     });
+    drawAi(u);
     P.enemy.hidden = !isE;
     if (!isE) return;
     var locked = hasCond(u, 'LOCK ON');
@@ -303,6 +325,22 @@
       P.ov[f.k].classList.toggle('on', o === 'show');
       P.ov[f.k].classList.toggle('off', o === 'hide');
     });
+  }
+
+  // The AI row: the GM's setting for this Foundry unit, and what Foundry found on the sheet.
+  function drawAi(u) {
+    var on = !!u.fkey, set = (on && (S().ai || {})[u.fkey]) || {};
+    P.aiMode.disabled = P.aiName.disabled = !on;
+    P.aiMode.value = set.mode || 'auto';
+    var rp = null;
+    if (u.side === 'party') R.party.forEach(function (x) { if (x.id === u.ref) rp = x; });
+    if (document.activeElement !== P.aiName) P.aiName.value = set.name || '';
+    P.aiName.placeholder = rp && rp.ai ? rp.ai + ' (from the roster)' : 'AI name, like SON GOKU';
+    var c = null;
+    ((feed && feed.combatants) || []).forEach(function (x) { if (x.key === u.fkey) c = x; });
+    P.aiSeen.textContent = !on ? 'Link to Foundry for auto chatter.'
+      : !c || !('ai' in c) ? 'Foundry: not heard yet (update the module with git pull, then F5 Foundry).'
+      : c.ai ? 'Foundry found: ' + c.ai : 'Foundry found no AI.';
   }
 
   // Up and down arrows move the selection when you're not typing.

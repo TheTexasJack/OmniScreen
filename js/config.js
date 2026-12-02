@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.10.0';
+  OMS.VERSION = '0.11.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -35,6 +35,30 @@
       ambientMinSeconds: 50,   // quiet ship-log trickle: random gap between lines
       ambientMaxSeconds: 90,
       staticGlyphMs: 90        // how often REMNANT static scrambles
+    },
+
+    // Auto chatter from Foundry (js/chatter-auto.js, lines in js/barks.js)
+    autoChatter: {
+      defaultMode: 'ask',        // ask, auto, or off
+      cooldownSeconds: 10,       // AUTO: at most one line this often
+      askCooldownSeconds: 4,     // ASK: at most one new waiting line this often
+      bypassPrio: 9,             // a destroyed unit always gets a line, cooldown or not (9 = destroyed only)
+      queueMax: 5,               // ASK: waiting lines kept; the oldest drops off
+      queueExpireSeconds: 60,    // ASK: a waiting line goes stale and leaves after this
+      noRepeat: 4,               // the same line isn't picked again until this many others from its list
+      bigHitShare: 0.25,         // a big hit: this share of max HP or more in one go
+      lowHpShare: 0.25,          // low HP: under this share of max HP
+      tauntChance: 0.4,          // on a hit, the attacker gloats instead of the target complaining
+      killChance: 0.6,           // on a kill, the killer gloats; otherwise a friend of the fallen speaks
+      contactHostileShare: 0.6,  // fight starts: the enemy talks about the party; otherwise the party's net talks
+      remnantChance: 0.12,       // big hits, structure, meltdowns, kills: REMNANT files a work order instead
+      aiShare: 0.5,              // an enemy with an AI: how often the AI speaks instead of the pilot
+      workOrderFrom: 2292,       // REMNANT work order numbers are picked from this range
+      workOrderSpread: 100,
+      // Chance a trigger makes a line at all.  Unlisted triggers always do.
+      chance: { hit: 0.7, cond: 0.8, turn: 0.35, round: 0.5 },
+      // Fill-in used when a line needs one that the event doesn't have
+      blank: { them: 'TARGET', frame: 'MECH', count: 'SEVERAL', one: 'MECH', cond: 'A PROBLEM', me: '' }
     },
 
     // Blinkspace pulse audio bed, played from the TV window

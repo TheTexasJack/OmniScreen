@@ -87,9 +87,10 @@
 
   // ---------- NPC chatter ----------
   var CH = OMS.CONFIG.chatter;
-  function pushLine(who, text, ambient) {
+  function pushLine(who, text, ambient, as) {
     var c = state.chatter, line = { id: c.nextId++, who: who, text: text, t: Date.now() };
     if (ambient) line.amb = true;   // ship-log trickle: hidden on the Combat HUD
+    if (as) line.as = as;           // auto chatter: the unit's own name tag, like P2 or SON GOKU
     c.lines.push(line);
     while (c.lines.length > CH.maxLines) c.lines.shift();
     commit();
@@ -252,6 +253,7 @@
     if (iso) $('sayWho').value = iso;
     OMS.combatControl.draw();
     OMS.takeoverControl.draw();
+    OMS.autoChatter.draw();
   }
 
   // ---------- TV preview ----------
@@ -270,7 +272,12 @@
 
   // ---------- Foundry feed ----------
   // The bridge (foundry/bridge.js) runs in the GM's Foundry tab and answers on the same channel.
-  OMS.sync.on('foundry', function (snap) { if (snap && snap.v >= 1 && snap.combatants) OMS.combatControl.feed(snap); });
+  OMS.autoChatter.init({ state: function () { return state; }, commit: commit, pushLine: pushLine });
+  OMS.sync.on('foundry', function (snap) {
+    if (!snap || !(snap.v >= 1) || !snap.combatants) return;
+    OMS.combatControl.feed(snap);
+    OMS.autoChatter.feed(snap);   // after the feed, so lines use the board's names
+  });
   setInterval(function () { OMS.sync.send('foundry?'); }, OMS.CONFIG.foundry.pingMs);
   OMS.sync.send('foundry?');
 

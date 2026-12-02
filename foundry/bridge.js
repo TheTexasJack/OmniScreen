@@ -64,6 +64,29 @@ function isProp(token) {
   return false;
 }
 
+// The unit's AI, for OMNISCREEN's AI chatter voice.  Any item with Lancer's AI tag counts
+// (a COMP/CON-Class Assistant Unit, any -Class NHP, Technophile's NHP, an NPC's NHP Co-pilot).
+// Sends the item's name, or '' for no AI.
+function aiName(actor) {
+  const it = actor.items.find((i) => {
+    try { if (typeof i.isAI === 'function' && i.isAI()) return true; } catch (e) { /* older item types */ }
+    return /\bNHP CO-?PILOT\b/i.test(i.name || '');
+  });
+  if (it) return it.name;
+  // Technophile gives the pilot a custom NHP even when its system isn't on the mech sheet.
+  let pilot = null;
+  try { pilot = actor.system && actor.system.pilot && actor.system.pilot.value; } catch (e) { pilot = null; }
+  if (pilot && pilot.items && pilot.items.some((i) => i.type === 'talent' && /TECHNOPHILE/i.test(i.name || ''))) return 'Technophile NHP';
+  return '';
+}
+
+// The actor's folder path, top folder first, like "Pirates" or "Hell's Kraven".  Picks the chatter voice.
+function folderPath(token) {
+  const base = token.baseActor || token.actor, out = [];
+  for (let f = base && base.folder; f; f = f.folder) out.unshift(String(f.name || ''));
+  return out.join(' / ');
+}
+
 function unitInfo(token, combat, combatant) {
   const actor = token.actor;
   const sys = actor.system || {};
@@ -85,6 +108,8 @@ function unitInfo(token, combat, combatant) {
     active: !!(combatant && combat.combatant && combat.combatant.id === combatant.id),
     defeated: !!(combatant && combatant.isDefeated),
     statuses: Array.from(actor.statuses || []),
+    ai: aiName(actor),
+    folder: folderPath(token),
     data: actor.type === 'npc' ? npcData(actor) : null
   };
 }
@@ -92,7 +117,7 @@ function unitInfo(token, combat, combatant) {
 function snapshot() {
   const scene = canvas && canvas.scene;
   const combat = game.combat;
-  const snap = { v: 2, module: game.modules.get('omniscreen')?.version || '', at: Date.now(),
+  const snap = { v: 3, module: game.modules.get('omniscreen')?.version || '', at: Date.now(),
     scene: scene ? scene.id : '', inCombat: false, round: 0, combatants: [] };
   if (!scene) return snap;
   const byToken = {};

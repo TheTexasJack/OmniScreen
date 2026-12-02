@@ -104,6 +104,18 @@ The bridge only changes a token it would send anyway: on the scene you have open
 
 CONNECT TO FOUNDRY gives party mechs their callsign when the name matches (Deez becomes THE GOAT).  A mech or NPC the roster doesn't know still gets a card, named after its token, with the numbers and stat block Foundry sends.
 
+## Auto chatter
+
+The bridge also lets OMNISCREEN react to what happens in Foundry.  The switch is on the NPC chatter card: **AUTO CHATTER: ASK / AUTO / OFF**.
+
+- **ASK** (the default): each line waits in a short list under the switch.  **SEND** puts it on the TV, **SWAP** picks another line for the same moment, **X** drops it.  Waiting lines leave on their own after a minute.
+- **AUTO**: lines go straight to the TV, at most one every 10 seconds.
+- **OFF**: nothing.
+
+Who talks depends on the Foundry actor folder: Pirates, Hell's Kraven, Hitchhikers.  Party mechs get TACNET callouts, or their AI's voice when they have one.  Deployables and Props never talk.  A unit with the Invisible or Hidden status never talks and is never mentioned.
+
+**AI names.**  Pick a unit in the grid.  The AI row in the action panel shows what Foundry found on the sheet.  AUTO trusts that; HAS AI and NO AI override it.  Type a name to have the AI's lines signed with it.  The Goat's COMP/CON is SON GOKU unless you type another.
+
 ## Switching it off
 
 - **One card:** set its picker to NONE.
@@ -128,6 +140,7 @@ The module lives in Foundry's Data folder, so copying the Data folder to the lap
 ## For developers
 
 - `module.json` at the repo root makes the whole repo a Foundry module with the id `omniscreen`.  `tools/stamp.js` keeps its version equal to `OMS.VERSION`.
-- `foundry/bridge.js` runs in the GM's Foundry tab only.  It posts `{ type: 'foundry', data: snapshot }` (v2: every visible mech and NPC token on `canvas.scene`, with tracker details) on the `omniscreen` BroadcastChannel after any combat, actor, token, or effect change, and whenever the control page asks with `foundry?` (every `foundry.pingMs`).  It shows a Foundry pop-up on load, on the first `foundry?`, and on `foundry-linked` (sent by CONNECT).
+- `foundry/bridge.js` runs in the GM's Foundry tab only.  It posts `{ type: 'foundry', data: snapshot }` (v3: every visible mech and NPC token on `canvas.scene`, with tracker details, the name of any item with the AI tag, and the actor's folder path) on the `omniscreen` BroadcastChannel after any combat, actor, token, or effect change, and whenever the control page asks with `foundry?` (every `foundry.pingMs`).  It shows a Foundry pop-up on load, on the first `foundry?`, and on `foundry-linked` (sent by CONNECT).
 - `js/foundry-feed.js` merges a snapshot into `state.combat` on the control page.  The TV still hears only the control page.
+- `js/chatter-auto.js` compares each snapshot with the one before it, turns the differences into events, and picks a line from `js/barks.js`.  A scene change or the first snapshot never makes a line.
 - Lancer data paths (system 3.1.3): `actor.system.hp`, `heat`, `structure`, `stress` as `{ value, max }`; `combatant.system.activations`; status ids in `actor.statuses`.  The id to chip map is `foundryConditions` in `js/content.js`.

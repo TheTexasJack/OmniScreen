@@ -19,7 +19,8 @@
       round: S.startRound,
       counters: counters,
       clocks: clocks,
-      chatter: { lines: [], nextId: 1, ambient: true, isolate: null },
+      chatter: { lines: [], nextId: 1, ambient: true, isolate: null, mode: OMS.CONFIG.autoChatter.defaultMode },
+      ai: {},               // auto chatter: per Foundry unit key, { mode: auto|on|off, name }
       combat: OMS.combat.defaultCombat(),
       foundry: { on: true, write: true },   // take live numbers from the Foundry bridge when it is talking
       scan: { slug: (OMS.WORLDS && OMS.WORLDS[0] && OMS.WORLDS[0].fields.slug) || '', id: 0 },   // planetary scan: which world, and a counter that replays the scan

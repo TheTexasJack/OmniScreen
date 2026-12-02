@@ -132,7 +132,7 @@
     else li.appendChild(el('div', 'cl-ico none', sp.mark || (sp.static ? '▒' : '>')));
     var body = el('div', 'cl-body');
     var head = el('div', 'cl-head');
-    head.appendChild(el('b', null, sp.tag));
+    head.appendChild(el('b', null, L.as || sp.tag));
     head.appendChild(document.createTextNode(hhmm(L.t)));
     body.appendChild(head);
     var txt = el('div', 'cl-text');
