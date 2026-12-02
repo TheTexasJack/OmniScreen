@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.11.3 (2026-12-02)
+
+- Auto chatter: the Burning icon by itself only makes a burn line when the Burn number is 0.  The icon now follows the number, so one burn used to speak twice.
+
 ## v0.11.2 (2026-12-02)
 
 - Burning: the bridge adds a Burning status (Foundry's fire icon) to the token status menu, since Lancer's default icons have none.  It follows the Burn number on the sheet: above 0 puts the icon on, 0 takes it off.  BURN on the control page sets the number (at least 1, or 0).  Steps in `docs/FOUNDRY.md`.
