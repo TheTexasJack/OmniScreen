@@ -6,12 +6,14 @@
   var OMS = root.OMS = root.OMS || {};
 
   OMS.ROSTER = {
+    // foundry: names the Foundry bridge looks for in a token or actor name to link a card automatically.
+    // The GM can always pick the link by hand on the control page.
     // Max values for the party cards.  Orange and Blue are frame-base placeholders; Alpha is the LL2 stand-in.
     party: [
-      { id: 'alpha', callsign: 'ALPHA', frame: 'DRAKE // KIDD', hp: 7, heatcap: 5, structure: 4, stress: 4 },
-      { id: 'goat', callsign: 'THE GOAT', frame: 'DEEZ // GOBLIN', hp: 7, heatcap: 4, structure: 4, stress: 4 },
-      { id: 'orange', callsign: 'ORANGE', frame: 'ORANGE // EVEREST', hp: 10, heatcap: 6, structure: 4, stress: 4 },
-      { id: 'blue', callsign: 'BLUE', frame: 'BLUE // NELSON', hp: 8, heatcap: 6, structure: 4, stress: 4 }
+      { id: 'alpha', foundry: ['DRAKE', 'ALPHA'], callsign: 'ALPHA', frame: 'DRAKE // KIDD', hp: 7, heatcap: 5, structure: 4, stress: 4 },
+      { id: 'goat', foundry: ['DEEZ', 'THE GOAT'], callsign: 'THE GOAT', frame: 'DEEZ // GOBLIN', hp: 7, heatcap: 4, structure: 4, stress: 4 },
+      { id: 'orange', foundry: ['ORANGE'], callsign: 'ORANGE', frame: 'ORANGE // EVEREST', hp: 10, heatcap: 6, structure: 4, stress: 4 },
+      { id: 'blue', foundry: ['BLUE'], callsign: 'BLUE', frame: 'BLUE // NELSON', hp: 8, heatcap: 6, structure: 4, stress: 4 }
     ],
 
     // Enemy pool.  skills = hull, agility, systems, engineering.  faction picks the card color.
@@ -22,10 +24,10 @@
       mirage: { cls: 'MIRAGE', template: 'PIRATE', tier: 2, size: 0.5, faction: 'pirate',
         stats: { hp: 12, armor: 0, structure: 1, stress: 1, evasion: 12, edef: 15, speed: 6, sensors: 15, save: 14, heatcap: 6 }, skills: [-2, 2, 3, 2],
         weapons: [], systems: ['Warp Sensors', 'Reality Flicker', 'Dataveil', 'Glitch Scanners', 'Illusory Subroutines', 'Manifest False Idols', 'Deadly'] },
-      seeder1: { cls: 'SEEDER', template: 'PIRATE', tier: 2, size: 1, faction: 'pirate',
+      seeder1: { cls: 'SEEDER', foundry: ['SEEDER T1', 'SEEDER TYPE 1'], template: 'PIRATE', tier: 2, size: 1, faction: 'pirate',
         stats: { hp: 14, armor: 2, structure: 1, stress: 1, evasion: 8, edef: 10, speed: 4, sensors: 15, save: 15, heatcap: 10 }, skills: [1, 0, 3, 0],
         weapons: ['Grav Grenade Launcher'], systems: ['Lay Mines', 'Speed Deployer', 'Det Spike', 'Deadly'] },
-      seeder2: { cls: 'SEEDER', template: 'PIRATE', tier: 2, size: 1, faction: 'pirate',
+      seeder2: { cls: 'SEEDER', foundry: ['SEEDER T2', 'SEEDER TYPE 2'], template: 'PIRATE', tier: 2, size: 1, faction: 'pirate',
         stats: { hp: 14, armor: 2, structure: 1, stress: 1, evasion: 8, edef: 10, speed: 4, sensors: 15, save: 15, heatcap: 10 }, skills: [1, 0, 3, 0],
         weapons: ['Grav Grenade Launcher'], systems: ['Lay Mines', 'Speed Deployer', 'Tripwires', 'Deadly'] },
       scourer: { cls: 'SCOURER', template: 'PIRATE', tier: 2, size: 1, faction: 'pirate',
@@ -37,7 +39,7 @@
       rainmaker: { cls: 'RAINMAKER', template: 'PIRATE', tier: 2, size: 1, faction: 'pirate',
         stats: { hp: 12, armor: 1, structure: 1, stress: 1, evasion: 10, edef: 10, speed: 3, sensors: 15, save: 12, heatcap: 8 }, skills: [0, 1, 3, 0],
         weapons: ['Missile Pods', 'Javelin Rockets', 'Hound Missiles', 'Atlas Missiles'], systems: ['Huntsman', 'Deadly'] },
-      mitosis: { cls: 'LEECH', template: 'ELITE', tier: 2, size: 0.5, faction: 'kraven',
+      mitosis: { cls: 'LEECH', foundry: ['MITOSIS', 'CAVANAUGH'], template: 'ELITE', tier: 2, size: 0.5, faction: 'kraven',
         stats: { hp: 8, armor: 0, structure: 2, stress: 2, evasion: 15, edef: 8, speed: 8, sensors: 5, save: 14, heatcap: 6 }, skills: [4, 3, 2, 0],
         weapons: [], systems: ['Reinforced', 'Ready And Waiting'] }
     },

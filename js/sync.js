@@ -21,6 +21,7 @@
       clocks: clocks,
       chatter: { lines: [], nextId: 1, ambient: true, isolate: null },
       combat: OMS.combat.defaultCombat(),
+      foundry: { on: true },   // take live numbers from the Foundry bridge when it is talking
       scan: { slug: (OMS.WORLDS && OMS.WORLDS[0] && OMS.WORLDS[0].fields.slug) || '', id: 0 },   // planetary scan: which world, and a counter that replays the scan
       pulse: false,
       hold: false,          // TV shows R.O.C.K. on black and draws nothing new until RELEASE

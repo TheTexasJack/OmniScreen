@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Stamp OMS.VERSION from js/config.js into every top-level HTML page:
+/* Stamp OMS.VERSION from js/config.js into module.json and every top-level HTML page:
    the omniscreen-version meta tag and the ?v= cache-buster on local css and js links.
    Usage: node tools/stamp.js */
 'use strict';
@@ -33,4 +33,12 @@ for (const page of pages) {
   }
 }
 
-console.log(`stamp: v${version} on ${pages.length} pages (${changed} changed)`);
+// The Foundry module's manifest carries the same version.
+const manifest = path.join(ROOT, 'module.json');
+if (fs.existsSync(manifest)) {
+  const before = fs.readFileSync(manifest, 'utf8');
+  const after = before.replace(/("version":\s*")[^"]*(")/, `$1${version}$2`);
+  if (after !== before) { fs.writeFileSync(manifest, after); changed++; }
+}
+
+console.log(`stamp: v${version} on ${pages.length} pages and module.json (${changed} changed)`);

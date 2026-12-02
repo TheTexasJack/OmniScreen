@@ -22,6 +22,8 @@ One static site, two browser windows on the GM laptop.  The laptop screen shows 
 | `js/worlds.js` | The worlds for the Planetary Scan screen.  Generated from OMNISLATE by `tools/import-worlds.py`, so don't edit it by hand |
 | `js/scan-display.js` | The Planetary Scan screen on the TV: OMNISLATE's wireframe globe (same geometry, so a world looks the same in both), the data panels, and the survey text, which shrinks until it fits |
 | `js/stage-fx.js` | TV effects: the screen fade, the HOLD screen, and the R.O.C.K. wipe |
+| `js/foundry-feed.js` | Control page only.  Merges a snapshot from the Foundry bridge into the Combat HUD state.  See [FOUNDRY.md](FOUNDRY.md) |
+| `module.json`, `foundry/bridge.js` | The repo is also a Foundry module (id `omniscreen`).  The bridge runs in the GM's Foundry tab and posts the combat tracker on the same BroadcastChannel |
 | `js/sync.js` | Sends state from control to display.  BroadcastChannel for live changes, localStorage so a reloaded window gets the latest |
 | `assets/icons/` | Art the screens use.  REM and RHANT heads are copies of `reference/remnant/icons/` |
 | `tools/stamp.js` | Writes `OMS.VERSION` into every page's version tag and `?v=` cache-busters |
@@ -53,6 +55,10 @@ The control page can be the stale one too, and then the TV matches it and nothin
 - **Takeovers** are `state.takeover` plus `screen: 'takeover'`.  `returnTo` remembers the screen it interrupted, and RETURN goes back there.  Auto-return sets `until`, and the control page checks it four times a second, so it survives a reload.  Under HOLD, the auto-return clock starts on RELEASE.
 - Intrusion and Reveal stamp are overlays: they draw in `#tkOver` on top of the screen they interrupted.  The other types are full screen.
 - **To add a type** (the Scene idea, for example): add it to `content.takeoverTypes` with the fields its form needs, add presets if you like, and register a builder in `OMS.takeovers` in `js/takeover-display.js`.  A builder takes the takeover and returns a DOM node.  The pipeline (FIRE, wipe or cut, auto-return, RETURN, HOLD) needs no change.
+
+## Foundry bridge
+
+Foundry serves this whole folder as the module `omniscreen`, so the pages open at `http://localhost:30000/modules/omniscreen/` and share an address with the GM's Foundry tab.  The bridge in that tab posts a snapshot of the combat tracker (hidden combatants and hidden tokens left out) on the `omniscreen` channel.  The control page merges it into `state.combat` for every card linked to a Foundry combatant (`u.fkey`), then publishes as usual.  The TV never hears Foundry directly.  `state.foundry.on` is the FOUNDRY FEED switch.  Install, test, and linking rules: [FOUNDRY.md](FOUNDRY.md).
 
 ## Planetary scan
 

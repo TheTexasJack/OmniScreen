@@ -64,6 +64,9 @@ button.sm{min-height:40px;padding:0 10px;font-size:13px}
 .urow{border:1px solid var(--line);border-left:6px solid var(--line-hi);padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
 .urow.enemy{border-left-color:#ff6ad5}
 .urow.is-acted{opacity:.6}
+.urow.is-active{box-shadow:inset 0 0 0 2px var(--text)}
+.flink select{max-width:260px}
+.flink.on .mini-k{color:var(--line-hi)}
 .urow.is-dead{opacity:.4}
 .urow-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .uname-b{font-size:18px;letter-spacing:.1em;min-width:120px;color:var(--text)}

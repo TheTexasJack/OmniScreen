@@ -145,6 +145,49 @@ try {
   for (const k of Object.keys(S.counters)) check(st.counters[k] === S.counters[k].start, `default counter ${k}`);
 } catch (e) { check(false, `js/sync.js failed: ${e.message}`); }
 
+// ---------- Foundry bridge ----------
+try {
+  const mf = JSON.parse(read('module.json'));
+  check(mf.id === 'omniscreen', 'module.json id is omniscreen (the folder in Data/modules must have this name)');
+  check(mf.version === OMS.VERSION, `module.json stamped v${OMS.VERSION} (run node tools/stamp.js)`);
+  for (const f of mf.esmodules || []) check(fs.existsSync(path.join(ROOT, f)), `module script ${f} exists`);
+  const bridge = read('foundry/bridge.js');
+  check(bridge.includes(`const CHANNEL = '${CFG.sync.channel}'`), 'bridge talks on the same channel as the pages');
+  check(/c\.hidden \|\| !token \|\| token\.hidden/.test(bridge), 'bridge leaves out hidden combatants and hidden tokens');
+  check(!/—/.test(bridge), 'no em dashes in foundry/bridge.js');
+} catch (e) { check(false, `module.json or bridge failed: ${e.message}`); }
+try {
+  vm.runInContext(read('js/foundry-feed.js'), ctx, { filename: 'js/foundry-feed.js' });
+  const st = { round: 1, foundry: { on: true }, combat: OMS.combat.defaultCombat() };
+  OMS.combat.loadEncounter(st.combat, 'safe01');
+  const hp = (v, m) => ({ value: v, max: m });
+  const snap = { v: 1, inCombat: true, round: 3, combatants: [
+    { key: 'a:deez', name: 'Deez', actor: 'Deez', type: 'mech', side: 'friendly', hp: hp(5, 9), heat: hp(2, 6), structure: hp(4, 4), stress: hp(4, 4), act: { value: 0, max: 1 }, active: false, defeated: false, statuses: ['lockon', 'slow', 'npc_tier_2'] },
+    { key: 't:p2', name: 'Seeder T2', actor: 'Seeder T2', type: 'npc', side: 'hostile', hp: hp(9, 14), heat: hp(0, 10), structure: hp(1, 1), stress: hp(1, 1), act: { value: 1, max: 1 }, active: true, defeated: false, statuses: ['invisible'] },
+    { key: 't:p4', name: 'Assault', actor: 'Assault', type: 'npc', side: 'hostile', hp: hp(18, 18), heat: hp(0, 8), structure: hp(1, 1), stress: hp(1, 1), act: { value: 1, max: 1 }, active: false, defeated: false, statuses: [] }
+  ] };
+  check(OMS.foundry.apply(st, snap) === true, 'feed: a snapshot changes the board');
+  const U = (id) => st.combat.units.find((u) => u.uid === id || u.label === id);
+  const goat = U('goat');
+  check(goat.fkey === 'a:deez' && goat.hp === 5 && OMS.combat.maxes(goat).hp === 9, 'feed: THE GOAT links to Deez and takes HP and max');
+  check(goat.acted === true && goat.fcond.join() === 'LOCK ON,SLOWED', 'feed: ACTED and conditions come over, unknown statuses dropped');
+  check(U('P2').fkey === 't:p2' && U('P2').active && !U('P2').hidden, 'feed: Seeder T2 links to P2 and is the active turn');
+  check(U('P4').fkey === 't:p4', 'feed: Assault links by class');
+  check(!('fkey' in U('alpha')), 'feed: a card with no match stays on AUTO');
+  check(st.round === 3, 'feed: round follows Foundry');
+  check(OMS.foundry.apply(st, snap) === false, 'feed: the same snapshot again changes nothing');
+  snap.combatants = snap.combatants.filter((c) => c.key !== 't:p4');
+  OMS.foundry.apply(st, snap);
+  check(U('P4').hidden === true, 'feed: a linked enemy that vanishes from the tracker leaves the TV');
+  U('P2').fkey = '';
+  snap.combatants[1].hp = hp(1, 14);
+  OMS.foundry.apply(st, snap);
+  check(U('P2').hp !== 1, 'feed: a card set to NONE is never touched');
+  st.foundry.on = false;
+  snap.combatants[0].hp = hp(1, 9);
+  check(OMS.foundry.apply(st, snap) === false && goat.hp === 5, 'feed: OFF means hand-driven');
+} catch (e) { check(false, `js/foundry-feed.js failed: ${e.message}`); }
+
 // ---------- Pages: version stamp and local links ----------
 const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
 check(pages.includes('display.html') && pages.includes('control.html'), 'display.html and control.html exist');

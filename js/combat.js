@@ -43,6 +43,22 @@
     },
 
     enemyData: function (u) { return R.enemies[u.ref]; },
+
+    // Max values for a card.  Foundry's numbers win when the unit is linked (js/foundry-feed.js), then the roster.
+    maxes: function (u) {
+      var m = u.max || {}, b;
+      if (u.side === 'party') { var P = byId(R.party, u.ref); b = { hp: P.hp, heat: P.heatcap, structure: P.structure, stress: P.stress }; }
+      else { var D = R.enemies[u.ref]; b = { hp: D.stats.hp, heat: D.stats.heatcap, structure: D.stats.structure, stress: D.stats.stress }; }
+      ['hp', 'heat', 'structure', 'stress'].forEach(function (k) { if (m[k] > 0) b[k] = m[k]; });
+      return b;
+    },
+
+    // Conditions to draw: the GM's, plus any the Foundry feed reports.
+    conditions: function (u) {
+      var out = u.cond.slice();
+      (u.fcond || []).forEach(function (c) { if (out.indexOf(c) === -1) out.push(c); });
+      return out;
+    },
     partyData: function (u) { return byId(R.party, u.ref); },
     encounter: function (id) { return byId(R.encounters, id); },
 
@@ -79,7 +95,7 @@
       var d = R.enemies[u.ref];
       if (f.dyn) {
         var src = (!u.live && u.snap) ? u.snap : u;
-        var max = f.k === 'hp' ? d.stats.hp : f.k === 'structure' ? d.stats.structure : d.stats.heatcap;
+        var mx = this.maxes(u), max = mx[f.k];
         return { text: src[f.k] + '/' + max, stamp: (!u.live && u.snap) ? u.snap.round : null };
       }
       if (f.k === 'skills') return { text: d.skills.map(function (n) { return (n > 0 ? '+' : '') + n; }).join(' '), stamp: null };

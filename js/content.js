@@ -228,6 +228,7 @@
       hostiles: 'HOSTILES',
       acted: 'ACTED',
       ready: 'READY',
+      active: 'ACTIVE',
       destroyed: 'DESTROYED',
       asOf: 'AS OF R',
       live: 'LIVE',
@@ -258,6 +259,14 @@
       { k: 'weapons', label: 'WEAPONS', lvl: 2 },
       { k: 'systems', label: 'SYSTEMS', lvl: 2 }
     ],
+
+    // Lancer status ids from the Foundry bridge, and the chip each one shows on the HUD.  Ids not listed here are not shown.
+    foundryConditions: {
+      lockon: 'LOCK ON', shredded: 'SHREDDED', jammed: 'JAMMED', impaired: 'IMPAIRED', slow: 'SLOWED',
+      immobilized: 'IMMOBILIZED', stunned: 'STUNNED', prone: 'PRONE', invisible: 'INVISIBLE', hidden: 'HIDDEN',
+      exposed: 'EXPOSED', engaged: 'ENGAGED', dangerzone: 'DANGER ZONE', shutdown: 'SHUT DOWN', burn: 'BURN',
+      downandout: 'DOWN AND OUT'
+    },
 
     conditions: ['LOCK ON', 'SHREDDED', 'JAMMED', 'IMPAIRED', 'SLOWED', 'IMMOBILIZED', 'STUNNED', 'PRONE', 'INVISIBLE', 'HIDDEN', 'EXPOSED', 'ENGAGED', 'DANGER ZONE'],
 

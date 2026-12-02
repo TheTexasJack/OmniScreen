@@ -33,9 +33,45 @@
     return { node: w, update: function (u) { out.textContent = u[key] + '/' + maxOf(u); } };
   }
 
-  function maxes(u) {
-    if (u.side === 'party') { var P = K.partyData(u); return { hp: P.hp, heat: P.heatcap, structure: P.structure, stress: P.stress }; }
-    var D = K.enemyData(u); return { hp: D.stats.hp, heat: D.stats.heatcap, structure: D.stats.structure, stress: D.stats.stress };
+  function maxes(u) { return K.maxes(u); }
+
+  // Foundry feed: the newest snapshot from the bridge, and when it came.  Never part of the published state.
+  var feed = null, feedAt = 0, feedSig = '';
+
+  // Link picker: AUTO, NONE, or one Foundry combatant.
+  function linkBox(uid) {
+    var w = el('span', 'mini flink');
+    w.appendChild(el('span', 'mini-k', 'FOUNDRY'));
+    var sel = el('select');
+    sel.addEventListener('change', function () {
+      var u = unit(uid), v = sel.value;
+      if (v === '*auto') delete u.fkey;
+      else u.fkey = v === '*none' ? '' : v;
+      if (!u.fkey) { u.fcond = []; u.active = false; delete u.max; }
+      if (feed) OMS.foundry.apply(S(), feed);
+      api.commit();
+    });
+    w.appendChild(sel);
+    var sig = null;
+    return { node: w, update: function (u) {
+      var list = (feed && feed.combatants) || [];
+      var cur = !('fkey' in u) ? '*auto' : u.fkey === '' ? '*none' : u.fkey;
+      var s = feedSig + '|' + cur;
+      if (s !== sig) {
+        sig = s;
+        sel.textContent = '';
+        var o = el('option', null, 'AUTO'); o.value = '*auto'; sel.appendChild(o);
+        o = el('option', null, 'NONE (by hand)'); o.value = '*none'; sel.appendChild(o);
+        var found = false;
+        list.forEach(function (c) {
+          var x = el('option', null, OMS.foundry.label(c)); x.value = c.key; sel.appendChild(x);
+          if (c.key === cur) found = true;
+        });
+        if (cur.charAt(0) !== '*' && !found) { o = el('option', null, 'LINKED, NOT IN THE TRACKER NOW'); o.value = cur; sel.appendChild(o); }
+        sel.value = cur;
+      }
+      w.classList.toggle('on', !!u.fkey);
+    } };
   }
 
   function condBox(uid) {
@@ -103,6 +139,9 @@
     head.appendChild(acted);
     var mito = btn(L.mitosis, 'sm', function () { var x = unit(uid); x.mitosis = !x.mitosis; api.commit(); });
     head.appendChild(mito);
+    var lk = linkBox(uid);
+    parts.push(lk);
+    head.appendChild(lk.node);
     row.appendChild(head);
 
     var nums = el('div', 'row wrap');
@@ -162,6 +201,7 @@
     return { node: row, update: function (x) {
       parts.forEach(function (p) { p.update(x); });
       acted.classList.toggle('on', x.acted);
+      row.classList.toggle('is-active', !!x.active);
       mito.classList.toggle('on', x.mitosis);
       row.classList.toggle('is-acted', x.acted);
       if (x.side === 'enemy') {
@@ -180,7 +220,28 @@
     } };
   }
 
+  function drawFeed() {
+    var on = S().foundry.on, st = $('cbFoundryStatus');
+    $('cbFoundry').textContent = 'FOUNDRY FEED: ' + (on ? 'ON' : 'OFF (all by hand)');
+    $('cbFoundry').classList.toggle('on', on);
+    var age = feed ? Math.round((Date.now() - feedAt) / 1000) : null;
+    if (!feed) { st.textContent = 'FOUNDRY: not heard yet.  Open Foundry as the GM in this same browser, at the same address as this page.'; st.className = 'hint'; return; }
+    if (age > CFG.foundry.staleSeconds) { st.textContent = 'FOUNDRY: LOST (last heard ' + age + 's ago).  Is the Foundry GM tab still open?'; st.className = 'hint bad'; return; }
+    var linked = S().combat.units.filter(function (u) { return u.fkey; }).length;
+    st.textContent = 'FOUNDRY: LINKED.  ' + (feed.inCombat ? 'Round ' + feed.round + ', ' : 'No combat started, ') +
+      feed.combatants.length + ' in the tracker, ' + linked + ' cards linked' + (on ? '.' : ', but the feed is OFF.');
+    st.className = 'hint ' + (on ? 'ok' : '');
+  }
+
   OMS.combatControl = {
+    // A snapshot from the Foundry bridge.  Merge it, and publish only if the TV would change.
+    feed: function (snap) {
+      feed = snap;
+      feedAt = Date.now();
+      feedSig = snap.combatants.map(function (c) { return c.key + '=' + c.name; }).join(',');
+      if (OMS.foundry.apply(S(), snap)) api.commit(); else { this.draw(); }
+    },
+
     init: function (a) {
       api = a;
       R.encounters.forEach(function (enc) {
@@ -200,6 +261,14 @@
         api.commit();
       });
       $('cbRoundDown').addEventListener('click', function () { var s = S(); s.round = Math.max(1, s.round - 1); api.commit(); });
+      $('cbFoundry').addEventListener('click', function () {
+        var s = S();
+        s.foundry.on = !s.foundry.on;
+        if (!s.foundry.on) s.combat.units.forEach(function (u) { u.active = false; u.fcond = []; });
+        else if (feed) OMS.foundry.apply(s, feed);
+        api.commit();
+      });
+      setInterval(drawFeed, 1000);
       $('cbSys').addEventListener('click', function () { var cb = S().combat; cb.showSys = !cb.showSys; api.commit(); });
       $('cbPano').addEventListener('change', function () { S().combat.panoOnLock = $('cbPano').checked; api.commit(); });
 
@@ -239,6 +308,7 @@
 
     draw: function () {
       var s = S(), cb = s.combat;
+      drawFeed();
       $('cbRoundOut').textContent = s.round;
       $('cbSys').textContent = 'SYS + SHIP LOG ON HUD: ' + (cb.showSys ? 'SHOWN' : 'HIDDEN');
       $('cbSys').classList.toggle('on', cb.showSys);

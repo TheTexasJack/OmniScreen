@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.6.0';
+  OMS.VERSION = '0.7.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -68,6 +68,10 @@
       enemyColumns: 3,         // enemy cards per row when there are more than enemyColumnsMax
       enemyColumnsMax: 4       // up to this many enemies sit in one row
     },
+
+    // Foundry feed (foundry/bridge.js).  The control page asks Foundry for a fresh snapshot this often,
+    // and calls the link lost after staleSeconds with no answer.
+    foundry: { pingMs: 3000, staleSeconds: 10 },
 
     // Screen changes.  Ordinary switches fade to black and back, with a tiny R.O.C.K. in the corner.
     fade: { screenMs: 300, rockSize: 90 },

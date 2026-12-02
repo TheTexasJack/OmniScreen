@@ -2,6 +2,15 @@
 
 Newest at the top.
 
+## v0.7.0 (2026-12-02)
+
+- Foundry bridge.  The repo is now also a Foundry module (`module.json`, `foundry/bridge.js`).  Foundry serves the control and TV pages, so the GM's Foundry tab can talk to them.  Install and test steps: `docs/FOUNDRY.md`.
+- The bridge sends the combat tracker from the GM's tab: HP, heat, structure, stress and their maximums, activations, the active turn, defeated, the round, and Lancer conditions.  Hidden combatants and hidden tokens are never sent.  Read-only.
+- Control page: a FOUNDRY FEED switch and a LINKED or LOST line on the Combat HUD card, and a FOUNDRY picker on each card (AUTO, NONE, or a token).  Cards link themselves by name.
+- TV: the active unit's card lights up and says ACTIVE.  Conditions from Foundry show as chips next to the GM's.  Party bars use Foundry's maximums when linked.
+- A linked enemy whose token gets hidden leaves the TV until it's unhidden.
+- Smoke test checks the module manifest, the channel name, the hidden-token filter, and the merge rules.
+
 ## v0.6.0 (2026-12-02)
 
 - New Planetary Scan screen on the TV.  Pick a world from the dropdown on the Screen card and press PLANETARY SCAN.  Pressing it again replays the scan.

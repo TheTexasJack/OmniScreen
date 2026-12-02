@@ -32,23 +32,24 @@
   function conds(u) {
     var w = el('div', 'conds');
     if (u.mitosis) w.appendChild(el('span', 'chip mitosis', L.mitosis));
-    u.cond.forEach(function (c) { w.appendChild(el('span', 'chip' + (c === 'LOCK ON' ? ' lock' : ''), c)); });
+    K.conditions(u).forEach(function (c) { w.appendChild(el('span', 'chip' + (c === 'LOCK ON' ? ' lock' : ''), c)); });
     return w;
   }
 
   function partyCard(u) {
     var P = K.partyData(u);
-    var c = el('div', 'pc' + (u.acted ? ' acted' : ''));
+    var M = K.maxes(u);
+    var c = el('div', 'pc' + (u.acted ? ' acted' : '') + (u.active ? ' active' : ''));
     var top = el('div', 'pc-top');
     top.appendChild(el('b', null, u.label));
-    top.appendChild(el('span', 'turn', u.acted ? L.acted : L.ready));
+    top.appendChild(el('span', 'turn', u.active ? L.active : u.acted ? L.acted : L.ready));
     c.appendChild(top);
     c.appendChild(el('div', 'pc-frame', P.frame));
-    c.appendChild(bar('HP', u.hp, P.hp, 'hp'));
-    c.appendChild(bar('HEAT', u.heat, P.heatcap, 'heat'));
+    c.appendChild(bar('HP', u.hp, M.hp, 'hp'));
+    c.appendChild(bar('HEAT', u.heat, M.heat, 'heat'));
     var pr = el('div', 'pc-pips');
-    pr.appendChild(pips('STRUCT', u.structure, P.structure, 'st'));
-    pr.appendChild(pips('STRESS', u.stress, P.stress, 'ss'));
+    pr.appendChild(pips('STRUCT', u.structure, M.structure, 'st'));
+    pr.appendChild(pips('STRESS', u.stress, M.stress, 'ss'));
     c.appendChild(pr);
     c.appendChild(conds(u));
     return c;
@@ -56,10 +57,11 @@
 
   function enemyCard(u) {
     var D = K.enemyData(u);
-    var c = el('div', 'ec ' + D.faction + (u.acted ? ' acted' : '') + (u.destroyed ? ' destroyed' : ''));
+    var c = el('div', 'ec ' + D.faction + (u.acted ? ' acted' : '') + (u.destroyed ? ' destroyed' : '') + (u.active && !u.destroyed ? ' active' : ''));
     var top = el('div', 'ec-top');
     top.appendChild(el('b', null, u.label + (D.faction === 'pirate' ? ' ☠' : '')));
     top.appendChild(el('span', 'lvl lvl' + u.reveal, u.destroyed ? L.destroyed : C.combat.levels[u.reveal]));
+    if (u.active && !u.destroyed) top.appendChild(el('span', 'turn', L.active));
     c.appendChild(top);
     c.appendChild(el('div', 'ec-cls', D.cls + ' // ' + D.template + ' // T' + D.tier));
     if (!u.destroyed) {
