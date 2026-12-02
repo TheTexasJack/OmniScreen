@@ -121,6 +121,21 @@
     return box;
   }
 
+  // Every enemy has to fit on the TV: there is no scrolling.  Try the biggest text first, and for each size
+  // try more columns before shrinking further.  Stops at the smallest size in config, even if it still spills.
+  function fitEnemies(box, n) {
+    var F = CFG.combat, first = n && n <= F.enemyColumnsMax ? n : F.enemyColumns, last = Math.max(first, Math.min(n, F.fitMaxColumns));
+    function tryIt(cols, scale) {
+      box.style.gridTemplateColumns = 'repeat(' + Math.max(1, cols) + ', minmax(0, 1fr))';
+      box.style.setProperty('--ecs', scale);
+      return box.scrollHeight <= box.clientHeight + 1;
+    }
+    if (!n || !box.clientHeight) { tryIt(first, 1); return; }
+    for (var scale = 1; scale >= F.fitMinScale - 0.001; scale -= F.fitStep) {
+      for (var cols = first; cols <= last; cols++) if (tryIt(cols, Math.round(scale * 100) / 100)) return;
+    }
+  }
+
   OMS.drawCombat = function (s) {
     var cb = s.combat;
     if (!cb) return;
@@ -150,9 +165,10 @@
 
     var eBox = $('cbEnemies');
     eBox.textContent = '';
-    var cols = foes.length && foes.length <= CFG.combat.enemyColumnsMax ? foes.length : CFG.combat.enemyColumns;
-    eBox.style.gridTemplateColumns = 'repeat(' + Math.max(1, cols) + ', minmax(0, 1fr))';
     foes.forEach(function (u) { eBox.appendChild(enemyCard(u)); });
+    fitEnemies(eBox, foes.length);
+    // The screen may only now be getting its final width (show() runs after this), so fit again next frame.
+    if (window.requestAnimationFrame) window.requestAnimationFrame(function () { fitEnemies(eBox, foes.length); });
 
     var kBox = $('cbClocks');
     kBox.textContent = '';

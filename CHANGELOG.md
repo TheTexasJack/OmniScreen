@@ -2,6 +2,12 @@
 
 Newest at the top.
 
+## v0.8.1 (2026-12-02)
+
+- The TV fits every enemy on the Combat HUD.  With many enemies the cards shrink a step at a time, and gain columns, until they all fit.  Nine enemies with two scanned cards fit at 80% size.  Limits are in `combat` in `js/config.js` (`fitMaxColumns`, `fitMinScale`, `fitStep`).
+- Enemy cards are now sized in em so they can scale.  Full size looks the same as before.
+- FOUNDRY.md: log out and back in if the bridge pop-up doesn't show after enabling the module.
+
 ## v0.8.0 (2026-12-02)
 
 - CONNECT TO FOUNDRY button on the Combat HUD card.  It warns first, then rebuilds every card from the scene open in Foundry, each one linked.  Party mechs keep their callsign when the name matches.  Mechs and NPCs the roster doesn't know get a card from Foundry's numbers and stat block.

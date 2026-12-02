@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.8.0';
+  OMS.VERSION = '0.8.1';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -66,7 +66,11 @@
     combat: {
       hideOnHud: ['SYS'],      // chatter speakers hidden on the HUD unless the GM turns them back on
       enemyColumns: 3,         // enemy cards per row when there are more than enemyColumnsMax
-      enemyColumnsMax: 4       // up to this many enemies sit in one row
+      enemyColumnsMax: 4,      // up to this many enemies sit in one row
+      // No scrolling on the TV: with many enemies the cards shrink (and gain columns) until all fit.
+      fitMaxColumns: 6,        // most enemy cards in one row
+      fitMinScale: 0.55,       // smallest card size, as a share of full size
+      fitStep: 0.05            // how much smaller each try is
     },
 
     // Foundry feed (foundry/bridge.js).  The control page asks Foundry for a fresh snapshot this often,

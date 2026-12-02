@@ -171,26 +171,35 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 
 .cb-enemies{flex:1;min-height:0;display:grid;gap:14px;align-content:start;align-items:start;overflow:hidden}
 .ec.destroyed .conds{display:none}
-.ec{border:2px solid #ff6ad5;background:#0b0309;padding:10px 14px;display:flex;flex-direction:column;gap:6px;transition:opacity .4s}
+/* Enemy cards are sized in em, so the HUD can shrink them (--ecs) until every enemy fits.  See fitEnemies in combat-display.js. */
+.ec .ec-k{font-size:1.0625em}
+.ec .ec-cell .ec-k{font-size:.8125em}
+.ec .ec-list .ec-k{font-size:.9333em}
+.ec .ec-intel .ec-k{font-size:.944em}
+.ec .lvl{font-size:1em;padding:.125em .5em}
+.ec .turn{font-size:1.0625em;padding:.125em .625em}
+.ec .chip{font-size:1em;padding:.125em .5em}
+.ec .conds{min-height:1.75em;gap:.375em}
+.ec{font-size:calc(16px * var(--ecs, 1));border:0.125em solid #ff6ad5;background:#0b0309;padding:0.625em 0.875em;display:flex;flex-direction:column;gap:0.375em;transition:opacity .4s}
 .ec.kraven{border-color:var(--alert);background:#0d0302}
 .ec-top{display:flex;justify-content:space-between;align-items:baseline}
-.ec-top b{font-size:30px;letter-spacing:.06em;color:#ffd6f3}
+.ec-top b{font-size:1.875em;letter-spacing:.06em;color:#ffd6f3}
 .ec.kraven .ec-top b{color:#ffc9c4}
 .lvl{font-size:16px;letter-spacing:.18em;padding:2px 8px;border:2px solid var(--dim);color:var(--dim)}
 .lvl.lvl1{border-color:var(--accent);color:var(--accent)}
 .lvl.lvl2{border-color:var(--line-hi);color:#000;background:var(--line-hi)}
-.ec-cls{font-size:17px;letter-spacing:.1em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ec-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 8px}
+.ec-cls{font-size:1.0625em;letter-spacing:.1em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ec-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.125em 0.5em}
 .ec-cell.skills{grid-column:span 2}
 .ec-cell{display:flex;flex-direction:column}
-.ec-cell .ec-k{font-size:13px;letter-spacing:.08em;white-space:nowrap}
-.ec-v{font-size:21px;line-height:1.15;color:var(--white)}
+.ec-cell .ec-k{font-size:0.8125em;letter-spacing:.08em;white-space:nowrap}
+.ec-v{font-size:1.3125em;line-height:1.15;color:var(--white)}
 .ec-cell.dyn .ec-v{color:var(--accent)}
-.ec-list{font-size:15px;line-height:1.25;color:var(--text)}
-.ec-list .ec-k{font-size:14px;margin-right:8px}
-.ec-stamp{align-self:flex-start;font-size:15px;letter-spacing:.16em;color:var(--accent);border:1px dashed var(--accent);padding:1px 8px}
-.ec-stamp.live{color:var(--line-hi);border:1px solid var(--line-hi);animation:flicker 2.5s infinite}
-.ec-intel{font-size:18px;color:#ffe3a3}
+.ec-list{font-size:0.9375em;line-height:1.25;color:var(--text)}
+.ec-list .ec-k{font-size:0.9333em;margin-right:0.5em}
+.ec-stamp{align-self:flex-start;font-size:0.9375em;letter-spacing:.16em;color:var(--accent);border:0.0625em dashed var(--accent);padding:0.0625em 0.5em}
+.ec-stamp.live{color:var(--line-hi);border:0.0625em solid var(--line-hi);animation:flicker 2.5s infinite}
+.ec-intel{font-size:1.125em;color:#ffe3a3}
 .ec.acted{opacity:.55}
 .ec.destroyed{opacity:.35;border-style:dashed}
 .ec.destroyed .ec-top b{text-decoration:line-through}

@@ -36,7 +36,7 @@ Foundry can be open or closed for this part.  You will type a few lines in the T
    **No Terminal?**  Download https://github.com/TheTexasJack/OmniScreen/archive/refs/heads/main.zip, extract it, rename the folder `OmniScreen-main` to `omniscreen`, and move it into `~/.local/share/FoundryVTT/Data/modules`.  The `.local` folder is hidden in the file manager: press Ctrl+H to see it.
 
 4. Start Foundry if it isn't running, and launch the **remnant** world.
-5. In Foundry, open **Game Settings** (the gear tab on the right), then **Manage Modules**.  Tick **OMNISCREEN Bridge** and press **Save Module Settings**.  Foundry reloads.
+5. In Foundry, open **Game Settings** (the gear tab on the right), then **Manage Modules**.  Tick **OMNISCREEN Bridge** and press **Save Module Settings**.  Foundry reloads.  If you don't get the **OMNISCREEN bridge is on** pop-up, log out and log back in as Gamemaster (Nathan needed this on the first install, 2026-12-02).
 
 ## Every session: open things in this order
 
