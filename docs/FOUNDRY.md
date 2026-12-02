@@ -11,7 +11,7 @@ OMNISCREEN's pages talk to each other inside one browser, and a browser only let
 ## What the TV gets, and what it never gets
 
 - **Never sent:** a combatant that is hidden in the combat tracker, or whose token is hidden (the eye toggle).  Its name and numbers never leave Foundry.  The mines on SAFE-01 are safe.
-- **Sent:** every other mech and NPC token on the scene you are looking at in Foundry, in combat or not.  Pilots and deployables are left out.  Enemy numbers go to the control page, and the TV still shows only what the reveal level allows (CONTACT, LOCKED, SCANNED).  A scan snapshot stays a snapshot until you press LIVE or RE-STAMP.
+- **Sent:** every other mech and NPC token on the scene you are looking at in Foundry, in combat or not.  Pilots and deployables are left out, and so is any actor in the **Props** actor folder (or a folder inside it).  Enemy numbers go to the control page, and the TV still shows only what the reveal level allows (CONTACT, LOCKED, SCANNED).  A scan snapshot stays a snapshot until you press LIVE or RE-STAMP.
 - If you hide a linked enemy's token in the middle of a fight, its card leaves the TV.  Unhide it and the card comes back.
 
 ## Install (once, on Beast)

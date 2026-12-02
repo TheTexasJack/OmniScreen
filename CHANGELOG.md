@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.9.1 (2026-12-02)
+
+- Bridge: tokens whose actor sits in a Foundry actor folder named Props (or a folder inside it) are skipped, so props never get a card on the grid or the TV.
+
 ## v0.9.0 (2026-12-02)
 
 - Control page Combat HUD is now a grid, one row per unit: NAME, TYPE, HP, HEAT, STRUCT, STRESS, STATUS, TURN, REVEAL, FOUNDRY.  Lancers on top in green, enemies below in red.

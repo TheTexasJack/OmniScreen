@@ -4,7 +4,7 @@
    open from the same address (http://localhost:30000).  Read-only: it never changes Foundry.
 
    What it sends: every mech and NPC token on the GM's current scene, with combat tracker
-   details for the ones in the fight.  Player-facing rule: a hidden token, or a combatant
+   details for the ones in the fight.  Actors in the Props folder are skipped.  Player-facing rule: a hidden token, or a combatant
    hidden in the tracker, is left out completely.  Its name and numbers never leave Foundry.
 
    The channel name must match OMS.CONFIG.sync.channel in js/config.js (the smoke test checks). */
@@ -53,6 +53,16 @@ function npcData(actor) {
   };
 }
 
+// Actors filed under a folder named Props (or any folder inside it) are scenery, never cards.
+const PROPS = 'props';
+function isProp(token) {
+  const base = token.baseActor || token.actor;
+  for (let f = base && base.folder; f; f = f.folder) {
+    if (String(f.name || '').trim().toLowerCase() === PROPS) return true;
+  }
+  return false;
+}
+
 function unitInfo(token, combat, combatant) {
   const actor = token.actor;
   const sys = actor.system || {};
@@ -93,6 +103,7 @@ function snapshot() {
   for (const token of scene.tokens) {
     const actor = token.actor;
     if (!actor || token.hidden || TYPES.indexOf(actor.type) === -1) continue;
+    if (isProp(token)) continue;
     const c = byToken[token.id];
     if (c && c.hidden) continue;
     snap.combatants.push(unitInfo(token, combat, c));
