@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.8.3 (2026-12-02)
+
+- Control page: the Takeover card moved down, under NPC chatter.  Combat HUD is now first on the left.
+
 ## v0.8.2 (2026-12-02)
 
 - Control page layout: Screen on the TV, Mission brief, and Idle screen moved into the right column under the TV preview.  Takeover and Combat HUD get the full left width.  The right column stays in view while you scroll, and scrolls on its own if it's taller than the window.
