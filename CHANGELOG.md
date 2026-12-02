@@ -2,6 +2,14 @@
 
 Newest at the top.
 
+## v0.9.0 (2026-12-02)
+
+- Control page Combat HUD is now a grid, one row per unit: NAME, TYPE, HP, HEAT, STRUCT, STRESS, STATUS, TURN, REVEAL, FOUNDRY.  Lancers on top in green, enemies below in red.
+- Click a row (or use the up and down arrows) to select a unit.  One action panel under the grid works on the selected unit: ACTED, MITOSIS, the four steppers, conditions, and for enemies LOCK ON, PANOPTICON, reveal level, LIVE, RE-STAMP, DESTROYED, HIDE FROM TV, REMOVE, rename, intel, and field overrides.  The per-card buttons are gone.
+- TURN shows ACTIVE, READY, or ACTED with the order this round (ACTED #1, #2...).  NEW ROUND clears it, and the Foundry feed fills it in too.
+- Combat card order: Foundry, round, the grid and its panel, clocks, then the hand setup (LOAD encounter, ADD ENEMY).
+- Conditions Foundry reports show with a dashed border in the panel.  The TV is unchanged.
+
 ## v0.8.3 (2026-12-02)
 
 - Control page: the Takeover card moved down, under NPC chatter.  Combat HUD is now first on the left.

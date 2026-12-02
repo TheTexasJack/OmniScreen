@@ -22,17 +22,6 @@
   function S() { return api.state(); }
   function unit(uid) { var us = S().combat.units; for (var i = 0; i < us.length; i++) if (us[i].uid === uid) return us[i]; return null; }
 
-  // A -/+ stepper bound to one number on a unit.
-  function stepper(uid, key, label, maxOf) {
-    var w = el('span', 'mini');
-    w.appendChild(el('span', 'mini-k', label));
-    var out = el('output');
-    w.appendChild(btn('-', 'sm', function () { var u = unit(uid); u[key] = clamp(u[key] - 1, 0, maxOf(u)); api.commit(); }));
-    w.appendChild(out);
-    w.appendChild(btn('+', 'sm', function () { var u = unit(uid); u[key] = clamp(u[key] + 1, 0, maxOf(u)); api.commit(); }));
-    return { node: w, update: function (u) { out.textContent = u[key] + '/' + maxOf(u); } };
-  }
-
   function maxes(u) { return K.maxes(u); }
 
   // Foundry feed: the newest snapshot from the bridge, and when it came.  Never part of the published state.
@@ -74,150 +63,219 @@
     } };
   }
 
-  function condBox(uid) {
-    var d = el('details', 'conds-pick');
-    var sm = el('summary', null, 'CONDITIONS');
-    d.appendChild(sm);
-    var box = el('div', 'row wrap');
-    var bs = {};
-    C.conditions.forEach(function (c) {
-      bs[c] = btn(c, 'sm cond', function () {
-        var u = unit(uid), i = u.cond.indexOf(c);
-        if (i === -1) u.cond.push(c); else u.cond.splice(i, 1);
-        api.commit();
-      });
-      box.appendChild(bs[c]);
+  // ---------- Unit grid: one row per unit, party on top, enemies below ----------
+  // Click a row to select it, then the one action panel under the grid works on that unit.
+  var sel = null;   // selected uid.  Control page only, never published.
+
+  function selected() { return sel ? unit(sel) : null; }
+  function ordered() {
+    var us = S().combat.units;
+    return us.filter(function (u) { return u.side === 'party'; }).concat(us.filter(function (u) { return u.side === 'enemy'; }));
+  }
+  function typeText(u) {
+    if (u.side === 'party') return u.frame || K.partyData(u).frame;
+    var D = K.enemyData(u);
+    return D.cls + ' // ' + D.template + ' // T' + D.tier;
+  }
+  function statusText(u) {
+    var c = K.conditions(u).slice();
+    if (u.mitosis) c.unshift(L.mitosis);
+    if (u.side === 'enemy' && u.hidden) c.unshift('OFF TV');
+    return c.join(', ') || '-';
+  }
+  function turnText(u) {
+    if (u.side === 'enemy' && u.destroyed) return L.destroyed;
+    if (u.active) return L.active;
+    if (u.acted) return L.acted + (u.actOrder ? ' #' + u.actOrder : '');
+    return L.ready;
+  }
+  function revealText(u) {
+    if (u.side !== 'enemy') return '';
+    return C.combat.levels[u.reveal] + (u.live ? ' + LIVE' : u.snap ? ' (R' + u.snap.round + ')' : '');
+  }
+
+  var COLS = ['NAME', 'TYPE', 'HP', 'HEAT', 'STRUCT', 'STRESS', 'STATUS', 'TURN', 'REVEAL', 'FOUNDRY'];
+  function buildGridRow(u) {
+    var uid = u.uid, tr = el('tr', 'g-' + u.side), cells = {};
+    ['name', 'type', 'hp', 'heat', 'structure', 'stress', 'status', 'turn', 'reveal'].forEach(function (k) {
+      cells[k] = el('td', 'c-' + k);
+      tr.appendChild(cells[k]);
     });
-    d.appendChild(box);
-    return { node: d, update: function (u) {
-      C.conditions.forEach(function (c) { bs[c].classList.toggle('on', u.cond.indexOf(c) !== -1); });
-      sm.textContent = 'CONDITIONS' + (u.cond.length ? ': ' + u.cond.join(', ') : '');
+    var lk = linkBox(uid), ftd = el('td', 'c-foundry');
+    ftd.appendChild(lk.node);
+    ftd.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    tr.appendChild(ftd);
+    tr.addEventListener('click', function () { sel = uid; OMS.combatControl.draw(); });
+    return { node: tr, update: function (x) {
+      var m = maxes(x);
+      cells.name.textContent = x.label;
+      cells.type.textContent = typeText(x);
+      ['hp', 'heat', 'structure', 'stress'].forEach(function (k) { cells[k].textContent = x[k] + '/' + m[k]; });
+      cells.status.textContent = statusText(x);
+      cells.turn.textContent = turnText(x);
+      cells.reveal.textContent = revealText(x);
+      lk.update(x);
+      tr.classList.toggle('sel', x.uid === sel);
+      tr.classList.toggle('is-acted', !!x.acted && !x.active);
+      tr.classList.toggle('is-active', !!x.active);
+      tr.classList.toggle('is-dead', x.side === 'enemy' && !!x.destroyed);
+      tr.classList.toggle('is-off', x.side === 'enemy' && !!x.hidden);
     } };
   }
 
-  function overrideBox(uid) {
-    var d = el('details', 'conds-pick');
-    d.appendChild(el('summary', null, 'FIELD OVERRIDES'));
-    var box = el('div', 'row wrap');
-    var bs = {};
+  // ---------- The one action panel ----------
+  var P = {};   // panel parts, built once in buildPanel
+
+  function act(fn) { return function () { var u = selected(); if (!u) return; fn(u); api.commit(); }; }
+
+  function buildPanel() {
+    var box = $('cbPanel');
+    var head = el('div', 'row wrap ap-head');
+    P.who = el('b', 'ap-who');
+    head.appendChild(P.who);
+    P.name = el('input', 'uname');
+    P.name.type = 'text';
+    P.name.title = 'Name on the TV';
+    P.name.addEventListener('change', act(function (u) { u.label = P.name.value.trim() || u.label; }));
+    head.appendChild(P.name);
+    P.linked = el('span', 'hint ap-linked', 'FOLLOWS FOUNDRY: number changes here are replaced by Foundry within a few seconds.');
+    head.appendChild(P.linked);
+    box.appendChild(head);
+
+    var r1 = el('div', 'row wrap');
+    P.acted = btn(L.acted, 'sm', act(function (u) { K.markActed(S().combat, u, !u.acted); }));
+    P.mito = btn(L.mitosis, 'sm', act(function (u) { u.mitosis = !u.mitosis; }));
+    r1.appendChild(P.acted);
+    r1.appendChild(P.mito);
+    P.steps = {};
+    [['hp', 'HP'], ['heat', 'HEAT'], ['structure', 'STR'], ['stress', 'STRESS']].forEach(function (d) {
+      var k = d[0], w = el('span', 'mini'), out = el('output');
+      w.appendChild(el('span', 'mini-k', d[1]));
+      w.appendChild(btn('-', 'sm', act(function (u) { u[k] = clamp(u[k] - 1, 0, maxes(u)[k]); })));
+      w.appendChild(out);
+      w.appendChild(btn('+', 'sm', act(function (u) { u[k] = clamp(u[k] + 1, 0, maxes(u)[k]); })));
+      P.steps[k] = out;
+      r1.appendChild(w);
+    });
+    box.appendChild(r1);
+
+    var r2 = el('div', 'row wrap ap-conds');
+    P.conds = {};
+    C.conditions.forEach(function (c) {
+      P.conds[c] = btn(c, 'sm cond', act(function (u) {
+        var i = u.cond.indexOf(c);
+        if (i === -1) u.cond.push(c); else u.cond.splice(i, 1);
+      }));
+      r2.appendChild(P.conds[c]);
+    });
+    box.appendChild(r2);
+
+    // Enemy only
+    P.enemy = el('div', 'ap-enemy');
+    var r3 = el('div', 'row wrap');
+    P.lock = btn('LOCK ON', 'sm primary', act(function (u) {
+      if (u.cond.indexOf('LOCK ON') !== -1) K.clearLock(u);
+      else { K.lockOn(u); if (S().combat.panoOnLock) K.panopticon(u, S().round); }
+    }));
+    r3.appendChild(P.lock);
+    r3.appendChild(btn('PANOPTICON', 'sm', act(function (u) { K.panopticon(u, S().round); })));
+    P.levels = C.combat.levels.map(function (name, i) {
+      var b = btn(name, 'sm', act(function (u) {
+        if (i > u.reveal) K.stamp(u, S().round);   // a fresh scan stamps the numbers
+        u.reveal = i;
+      }));
+      r3.appendChild(b);
+      return b;
+    });
+    P.live = btn(L.live, 'sm', act(function (u) { u.live = !u.live; if (!u.live) K.stamp(u, S().round); }));
+    r3.appendChild(P.live);
+    r3.appendChild(btn('RE-STAMP', 'sm', act(function (u) { K.stamp(u, S().round); })));
+    P.dead = btn(L.destroyed, 'sm danger', act(function (u) { u.destroyed = !u.destroyed; }));
+    r3.appendChild(P.dead);
+    P.hide = btn('HIDE FROM TV', 'sm', act(function (u) { u.hidden = !u.hidden; }));
+    r3.appendChild(P.hide);
+    r3.appendChild(btn('REMOVE', 'sm danger', function () {
+      var u = selected();
+      if (!u || !window.confirm('Remove ' + u.label + ' from the fight?')) return;
+      var cb = S().combat;
+      cb.units = cb.units.filter(function (x) { return x.uid !== u.uid; });
+      sel = null;
+      api.commit();
+    }));
+    P.enemy.appendChild(r3);
+    P.intel = el('input', 'intel');
+    P.intel.type = 'text';
+    P.intel.placeholder = 'INTEL: one revealed secret (pilot, mission, cargo).  Enter to send.';
+    P.intel.addEventListener('change', act(function (u) { u.intel = P.intel.value.trim(); }));
+    P.enemy.appendChild(P.intel);
+    var ov = el('details', 'conds-pick');
+    ov.appendChild(el('summary', null, 'FIELD OVERRIDES'));
+    var ovRow = el('div', 'row wrap');
+    P.ov = {};
     K.fields().forEach(function (f) {
-      bs[f.k] = btn(f.label, 'sm ov', function () {
-        var u = unit(uid), cur = u.ov[f.k];
+      P.ov[f.k] = btn(f.label, 'sm ov', act(function (u) {
+        var cur = u.ov[f.k];
         u.ov[f.k] = cur === 'show' ? 'hide' : cur === 'hide' ? undefined : 'show';
         if (!u.ov[f.k]) delete u.ov[f.k];
-        api.commit();
-      });
-      box.appendChild(bs[f.k]);
+      }));
+      ovRow.appendChild(P.ov[f.k]);
     });
-    d.appendChild(box);
-    d.appendChild(el('p', 'hint', 'Tap to cycle: AUTO (by level), SHOW, HIDE.'));
-    return { node: d, update: function (u) {
-      K.fields().forEach(function (f) {
-        var o = u.ov[f.k];
-        bs[f.k].textContent = f.label + (o === 'show' ? ': SHOW' : o === 'hide' ? ': HIDE' : '');
-        bs[f.k].classList.toggle('on', o === 'show');
-        bs[f.k].classList.toggle('off', o === 'hide');
-      });
-    } };
+    ov.appendChild(ovRow);
+    ov.appendChild(el('p', 'hint', 'Tap to cycle: AUTO (by level), SHOW, HIDE.'));
+    P.enemy.appendChild(ov);
+    box.appendChild(P.enemy);
   }
 
-  function buildRow(u) {
-    var uid = u.uid, parts = [];
-    var row = el('div', 'urow ' + u.side);
-    var head = el('div', 'urow-head');
-    var name;
-    if (u.side === 'enemy') {
-      name = el('input', 'uname');
-      name.type = 'text';
-      name.addEventListener('change', function () { unit(uid).label = name.value.trim() || unit(uid).label; api.commit(); });
-      head.appendChild(name);
-      head.appendChild(el('span', 'ucls', K.enemyData(u).cls + ' // ' + K.enemyData(u).template));
-    } else {
-      head.appendChild(el('b', 'uname-b', u.label));
-    }
-    var acted = btn(L.acted, 'sm', function () { var x = unit(uid); x.acted = !x.acted; api.commit(); });
-    head.appendChild(acted);
-    var mito = btn(L.mitosis, 'sm', function () { var x = unit(uid); x.mitosis = !x.mitosis; api.commit(); });
-    head.appendChild(mito);
-    var lk = linkBox(uid);
-    parts.push(lk);
-    head.appendChild(lk.node);
-    row.appendChild(head);
-
-    var nums = el('div', 'row wrap');
-    ['hp', 'heat', 'structure', 'stress'].forEach(function (k) {
-      var lbl = { hp: 'HP', heat: 'HEAT', structure: 'STR', stress: 'STRESS' }[k];
-      var s = stepper(uid, k, lbl, function (x) { return maxes(x)[k]; });
-      nums.appendChild(s.node);
-      parts.push(s);
+  function drawPanel() {
+    var u = selected();
+    $('cbPanel').classList.toggle('none', !u);
+    if (!u) { P.who.textContent = 'Click a row in the grid to pick a unit.'; return; }
+    var isE = u.side === 'enemy';
+    P.who.textContent = (isE ? 'ENEMY: ' : 'LANCER: ') + u.label;
+    P.who.className = 'ap-who ' + u.side;
+    P.name.hidden = !isE;
+    if (isE && document.activeElement !== P.name) P.name.value = u.label;
+    P.linked.hidden = !(u.fkey && S().foundry.on);
+    P.acted.classList.toggle('on', !!u.acted);
+    P.mito.classList.toggle('on', !!u.mitosis);
+    var m = maxes(u);
+    Object.keys(P.steps).forEach(function (k) { P.steps[k].textContent = u[k] + '/' + m[k]; });
+    var fc = u.fcond || [];
+    C.conditions.forEach(function (c) {
+      P.conds[c].classList.toggle('on', u.cond.indexOf(c) !== -1);
+      P.conds[c].classList.toggle('from-foundry', fc.indexOf(c) !== -1);
     });
-    row.appendChild(nums);
+    P.enemy.hidden = !isE;
+    if (!isE) return;
+    var locked = u.cond.indexOf('LOCK ON') !== -1;
+    P.lock.textContent = locked ? 'CONSUME LOCK ON' : 'LOCK ON';
+    P.lock.classList.toggle('on', locked);
+    P.levels.forEach(function (b, i) { b.classList.toggle('on', u.reveal === i); });
+    P.live.classList.toggle('on', !!u.live);
+    P.live.textContent = L.live + (u.live ? ': ON' : ': OFF' + (u.snap ? ' (' + L.asOf + u.snap.round + ')' : ''));
+    P.dead.classList.toggle('on', !!u.destroyed);
+    P.hide.classList.toggle('on', !!u.hidden);
+    if (document.activeElement !== P.intel) P.intel.value = u.intel || '';
+    K.fields().forEach(function (f) {
+      var o = u.ov[f.k];
+      P.ov[f.k].textContent = f.label + (o === 'show' ? ': SHOW' : o === 'hide' ? ': HIDE' : '');
+      P.ov[f.k].classList.toggle('on', o === 'show');
+      P.ov[f.k].classList.toggle('off', o === 'hide');
+    });
+  }
 
-    var lvBtns = [], lock, live, dead, hide, intel, stamp;
-    if (u.side === 'enemy') {
-      var rv = el('div', 'row wrap');
-      lock = btn('LOCK ON', 'sm primary', function () {
-        var x = unit(uid);
-        if (x.cond.indexOf('LOCK ON') !== -1) K.clearLock(x);
-        else { K.lockOn(x); if (S().combat.panoOnLock) K.panopticon(x, S().round); }
-        api.commit();
-      });
-      rv.appendChild(lock);
-      rv.appendChild(btn('PANOPTICON', 'sm', function () { K.panopticon(unit(uid), S().round); api.commit(); }));
-      C.combat.levels.forEach(function (name, i) {
-        var b = btn(name, 'sm', function () {
-          var x = unit(uid);
-          if (i > x.reveal) K.stamp(x, S().round);   // a fresh scan stamps the numbers
-          x.reveal = i;
-          api.commit();
-        });
-        lvBtns.push(b);
-        rv.appendChild(b);
-      });
-      live = btn(L.live, 'sm', function () { var x = unit(uid); x.live = !x.live; if (!x.live) K.stamp(x, S().round); api.commit(); });
-      rv.appendChild(live);
-      stamp = btn('RE-STAMP', 'sm', function () { K.stamp(unit(uid), S().round); api.commit(); });
-      rv.appendChild(stamp);
-      dead = btn(L.destroyed, 'sm danger', function () { var x = unit(uid); x.destroyed = !x.destroyed; api.commit(); });
-      rv.appendChild(dead);
-      hide = btn('HIDE FROM TV', 'sm', function () { var x = unit(uid); x.hidden = !x.hidden; api.commit(); });
-      rv.appendChild(hide);
-      rv.appendChild(btn('REMOVE', 'sm danger', function () {
-        if (!window.confirm('Remove ' + unit(uid).label + ' from the fight?')) return;
-        var cb = S().combat; cb.units = cb.units.filter(function (x) { return x.uid !== uid; }); api.commit();
-      }));
-      row.appendChild(rv);
-      intel = el('input', 'intel');
-      intel.type = 'text';
-      intel.placeholder = 'INTEL: one revealed secret (pilot, mission, cargo).  Enter to send.';
-      intel.addEventListener('change', function () { unit(uid).intel = intel.value.trim(); api.commit(); });
-      row.appendChild(intel);
-    }
-    var cbx = condBox(uid);
-    parts.push(cbx);
-    row.appendChild(cbx.node);
-    if (u.side === 'enemy') { var ovx = overrideBox(uid); parts.push(ovx); row.appendChild(ovx.node); }
-
-    return { node: row, update: function (x) {
-      parts.forEach(function (p) { p.update(x); });
-      acted.classList.toggle('on', x.acted);
-      row.classList.toggle('is-active', !!x.active);
-      mito.classList.toggle('on', x.mitosis);
-      row.classList.toggle('is-acted', x.acted);
-      if (x.side === 'enemy') {
-        if (document.activeElement !== name) name.value = x.label;
-        lvBtns.forEach(function (b, i) { b.classList.toggle('on', x.reveal === i); });
-        var locked = x.cond.indexOf('LOCK ON') !== -1;
-        lock.textContent = locked ? 'CONSUME LOCK ON' : 'LOCK ON';
-        lock.classList.toggle('on', locked);
-        live.classList.toggle('on', x.live);
-        live.textContent = L.live + (x.live ? ': ON' : ': OFF' + (x.snap ? ' (' + L.asOf + x.snap.round + ')' : ''));
-        dead.classList.toggle('on', x.destroyed);
-        hide.classList.toggle('on', x.hidden);
-        row.classList.toggle('is-dead', x.destroyed);
-        if (document.activeElement !== intel) intel.value = x.intel || '';
-      }
-    } };
+  // Up and down arrows move the selection when you're not typing.
+  function onKey(ev) {
+    if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return;
+    var t = document.activeElement && document.activeElement.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+    var list = ordered(), i = -1;
+    list.forEach(function (u, n) { if (u.uid === sel) i = n; });
+    if (!list.length) return;
+    i = ev.key === 'ArrowDown' ? Math.min(list.length - 1, i + 1) : Math.max(0, i - 1);
+    sel = list[i].uid;
+    ev.preventDefault();
+    OMS.combatControl.draw();
   }
 
   // The pages can only hear Foundry when Foundry serves them (same address as the GM's Foundry tab).
@@ -305,10 +363,14 @@
       $('cbNewRound').addEventListener('click', function () {
         var s = S();
         s.round += 1;
-        s.combat.units.forEach(function (u) { u.acted = false; });
+        K.newRound(s.combat);
         api.commit();
       });
       $('cbRoundDown').addEventListener('click', function () { var s = S(); s.round = Math.max(1, s.round - 1); api.commit(); });
+      var hr = $('cbGridHead');
+      COLS.forEach(function (c) { hr.appendChild(el('th', null, c)); });
+      buildPanel();
+      document.addEventListener('keydown', onKey);
       $('cbConnect').addEventListener('click', connect);
       $('cbFoundry').addEventListener('click', function () {
         var s = S();
@@ -369,16 +431,19 @@
           : def.kind === 'counter' ? String(s.counters[def.counter])
           : (s.clocks[def.id] || 0) + '/' + CFG.session.clocks[def.id].segments;
       });
-      // Rebuild the unit rows only when the set of units changes, so typing in a box isn't interrupted.
-      var sig = cb.units.map(function (u) { return u.uid; }).join(',');
+      // Rebuild the grid rows only when the set of units changes, so an open FOUNDRY picker isn't interrupted.
+      var list = ordered();
+      if (!selected() && list.length) sel = list[0].uid;
+      var sig = list.map(function (u) { return u.uid; }).join(',');
       if (sig !== rowSig) {
         rowSig = sig;
         rows = {};
-        var box = $('cbUnits');
-        box.textContent = '';
-        cb.units.forEach(function (u) { rows[u.uid] = buildRow(u); box.appendChild(rows[u.uid].node); });
+        var body = $('cbGrid');
+        body.textContent = '';
+        list.forEach(function (u) { rows[u.uid] = buildGridRow(u); body.appendChild(rows[u.uid].node); });
       }
-      cb.units.forEach(function (u) { rows[u.uid].update(u); });
+      list.forEach(function (u) { rows[u.uid].update(u); });
+      drawPanel();
     }
   };
 })();

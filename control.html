@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="omniscreen-version" content="0.8.3">
+<meta name="omniscreen-version" content="0.9.0">
 <title>OMNISCREEN // GM control</title>
-<link rel="stylesheet" href="css/control.css?v=0.8.3">
+<link rel="stylesheet" href="css/control.css?v=0.9.0">
 </head>
 <body>
 <header class="top">
@@ -28,7 +28,6 @@
       <p class="hint" id="cbFoundryStatus"></p>
       <div class="fd-links" id="cbFoundryLinks"></div>
     </div>
-    <div class="row wrap" id="cbEncs"></div>
     <div class="row wrap cb-roundrow">
       <span class="field-l">ROUND <output id="cbRoundOut" class="big-out"></output></span>
       <button type="button" id="cbRoundDown" class="sm">-</button>
@@ -36,10 +35,16 @@
       <button type="button" id="cbSys">SYS + SHIP LOG ON HUD</button>
       <label class="leet plain" title="Spotter rank 2: LOCK ON also raises the enemy to LOCKED and stamps HP"><input type="checkbox" id="cbPano"> PANOPTICON ON LOCK ON</label>
     </div>
+    <h3>Units</h3>
+    <div class="ugrid-wrap"><table class="ugrid">
+      <thead><tr id="cbGridHead"></tr></thead>
+      <tbody id="cbGrid"></tbody>
+    </table></div>
+    <div class="apanel" id="cbPanel"></div>
     <h3>Clocks on the HUD</h3>
     <div class="row wrap" id="cbClockCtl"></div>
-    <h3>Units</h3>
-    <div id="cbUnits"></div>
+    <h3>Set up by hand</h3>
+    <div class="row wrap" id="cbEncs"></div>
     <div class="row wrap cb-add">
       <select id="cbAddRef"></select>
       <button type="button" id="cbAdd">ADD ENEMY</button>
@@ -132,15 +137,15 @@
 
 <footer class="foot">v<span id="ver"></span>.  Put the TV window on the TV, then press F or double-click it for full screen.</footer>
 
-<script src="js/config.js?v=0.8.3"></script>
-<script src="js/content.js?v=0.8.3"></script>
-<script src="js/roster.js?v=0.8.3"></script>
-<script src="js/combat.js?v=0.8.3"></script>
-<script src="js/worlds.js?v=0.8.3"></script>
-<script src="js/sync.js?v=0.8.3"></script>
-<script src="js/foundry-feed.js?v=0.8.3"></script>
-<script src="js/combat-control.js?v=0.8.3"></script>
-<script src="js/takeover-control.js?v=0.8.3"></script>
-<script src="js/control.js?v=0.8.3"></script>
+<script src="js/config.js?v=0.9.0"></script>
+<script src="js/content.js?v=0.9.0"></script>
+<script src="js/roster.js?v=0.9.0"></script>
+<script src="js/combat.js?v=0.9.0"></script>
+<script src="js/worlds.js?v=0.9.0"></script>
+<script src="js/sync.js?v=0.9.0"></script>
+<script src="js/foundry-feed.js?v=0.9.0"></script>
+<script src="js/combat-control.js?v=0.9.0"></script>
+<script src="js/takeover-control.js?v=0.9.0"></script>
+<script src="js/control.js?v=0.9.0"></script>
 </body>
 </html>

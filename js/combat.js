@@ -37,6 +37,7 @@
       if (!enc) return;
       cb.encounterId = id;
       cb.fromFoundry = false;
+      cb.actSeq = 0;
       cb.units = cb.units.filter(function (u) { return u.side === 'party'; });
       cb.units.forEach(function (u) { u.acted = false; });
       enc.enemies.forEach(function (e) { cb.units.push(enemyUnit(e, cb.nextId++)); });
@@ -70,6 +71,18 @@
       return P || { id: '', callsign: u.label, frame: u.frame || '', hp: m.hp || 0, heatcap: m.heat || 0, structure: m.structure || 0, stress: m.stress || 0 };
     },
     encounter: function (id) { return byId(R.encounters, id); },
+
+    // ACTED, with the order units acted in this round (ACTED #1, #2...).
+    markActed: function (cb, u, v) {
+      if (v && !u.acted) { cb.actSeq = (cb.actSeq || 0) + 1; u.actOrder = cb.actSeq; }
+      if (!v) delete u.actOrder;
+      u.acted = !!v;
+      if (!cb.units.some(function (x) { return x.acted; })) cb.actSeq = 0;
+    },
+    newRound: function (cb) {
+      cb.units.forEach(function (u) { u.acted = false; delete u.actOrder; });
+      cb.actSeq = 0;
+    },
 
     // Take a snapshot of the numbers that change in play, stamped with the round.
     stamp: function (u, round) { u.snap = { hp: u.hp, heat: u.heat, structure: u.structure, round: round }; },

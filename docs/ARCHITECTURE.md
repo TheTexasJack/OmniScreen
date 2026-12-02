@@ -17,7 +17,7 @@ One static site, two browser windows on the GM laptop.  The laptop screen shows 
 | `js/content.js` | Player-facing words for the session: screens, locks, locations, ship strip, R.O.C.K. lines |
 | `js/roster.js` | Game data: party max values, the enemy pool (stat blocks from `docs/remnant/rosters/`), and the encounters.  Stat blocks are game data, so they live here and not in config |
 | `js/combat.js` | Combat helpers both windows share: load an encounter, LOCK ON, which enemy fields are visible, snapshot values |
-| `js/combat-display.js`, `js/combat-control.js` | The Combat HUD on the TV, and its card on the control page |
+| `js/combat-display.js`, `js/combat-control.js` | The Combat HUD on the TV, and its card on the control page: a grid with one row per unit, and one action panel that works on the selected row (the selection is never published) |
 | `js/takeover-display.js`, `js/takeover-control.js` | Takeovers on the TV (one builder per type in `OMS.takeovers`), and the Takeover card and HOLD button on the control page |
 | `js/worlds.js` | The worlds for the Planetary Scan screen.  Generated from OMNISLATE by `tools/import-worlds.py`, so don't edit it by hand |
 | `js/scan-display.js` | The Planetary Scan screen on the TV: OMNISLATE's wireframe globe (same geometry, so a world looks the same in both), the data panels, and the survey text, which shrinks until it fits |

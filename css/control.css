@@ -109,3 +109,35 @@ body.held .top{border-bottom-color:var(--accent)}
 .scan-row{margin-top:10px}
 .scan-row select{flex:1 1 100%}
 .scan-btn{flex:1 1 180px}
+
+/* Combat unit grid: one row per unit, like a spreadsheet.  Click a row, then use the action panel under it. */
+.ugrid-wrap{overflow-x:auto;margin-bottom:10px}
+.ugrid{width:100%;border-collapse:collapse;font-size:15px}
+.ugrid th{font-size:12px;letter-spacing:.12em;color:var(--dim);text-align:left;font-weight:400;padding:4px 8px;border-bottom:1px solid var(--line)}
+.ugrid td{padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer}
+.ugrid td.c-status{white-space:normal;min-width:120px;color:var(--accent)}
+.ugrid td.c-hp,.ugrid td.c-heat,.ugrid td.c-structure,.ugrid td.c-stress{text-align:right;font-variant-numeric:tabular-nums}
+.ugrid td.c-type{color:var(--dim);font-size:13px}
+.ugrid td.c-foundry{cursor:default}
+.ugrid tr.g-party td.c-name{color:var(--line-hi);font-weight:700}
+.ugrid tr.g-enemy td.c-name{color:#ff6a5f;font-weight:700}
+.ugrid tr.g-enemy:first-child td,.ugrid tr.g-party + tr.g-enemy td{border-top:2px solid var(--line-hi)}
+.ugrid tr:hover td{background:rgba(255,255,255,.04)}
+.ugrid tr.sel td{background:rgba(110,255,150,.14)}
+.ugrid tr.sel td.c-name{box-shadow:inset 4px 0 0 var(--accent)}
+.ugrid tr.is-acted td{opacity:.6}
+.ugrid tr.is-active td.c-turn{color:#000;background:var(--text);font-weight:700}
+.ugrid tr.is-dead td{opacity:.35;text-decoration:line-through}
+.ugrid tr.is-off td.c-name{font-style:italic}
+.ugrid .flink{border:0;padding:0}
+.ugrid .flink .mini-k{display:none}
+.ugrid .flink select{min-height:32px;font-size:13px;padding:0 6px;max-width:220px}
+.apanel{border:1px solid var(--accent);padding:10px 12px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.apanel.none .row,.apanel.none .ap-enemy{display:none}
+.ap-who{font-size:18px;letter-spacing:.06em}
+.ap-who.party{color:var(--line-hi)} .ap-who.enemy{color:#ff6a5f}
+.ap-linked{margin:0;font-size:13px}
+.ap-enemy{display:flex;flex-direction:column;gap:8px}
+.ap-enemy[hidden]{display:none}
+.apanel button.cond.from-foundry{border-style:dashed}
+.ap-head .uname{width:280px;min-height:36px}

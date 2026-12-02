@@ -107,7 +107,7 @@
         u.max = m;
         var tracked = c.inTracker !== false && snap.inCombat;
         u.active = !!c.active && tracked;
-        if (c.act && tracked) u.acted = c.act.value <= 0 && !u.active;
+        if (c.act && tracked) OMS.combat.markActed(cb, u, c.act.value <= 0 && !u.active);
         u.fcond = conditions(c.statuses);
         if (u.side === 'party' && c.frame) u.frame = norm(c.actor) + ' // ' + norm(c.frame);
         if (u.side === 'enemy') {
@@ -157,6 +157,7 @@
       cb.units = units.filter(function (u) { return u.side === 'party'; }).concat(units.filter(function (u) { return u.side === 'enemy'; }));
       cb.encounterId = null;
       cb.fromFoundry = true;
+      cb.actSeq = 0;
       state.foundry.on = true;
       state.round = snap.inCombat && snap.round > 0 ? snap.round : OMS.CONFIG.session.startRound;
       this.apply(state, snap);
