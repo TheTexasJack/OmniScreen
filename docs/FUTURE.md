@@ -59,7 +59,7 @@ Run the same steps, in order, for every campaign:
 
 **Needed before any release.**
 
-- The "powered by lancer" third party mark, used the way the license allows.  The full license text and what it means for us are in [LICENSE-LANCER-TPL.md](LICENSE-LANCER-TPL.md).  The logo files are not in the repo yet.
+- The "powered by lancer" third party mark, used the way the license allows.  The full license text and what it means for us are in [LICENSE-LANCER-TPL.md](LICENSE-LANCER-TPL.md).  The two logo files are in `assets/` (`powered-by-lancer_1.svg` black, `_2.svg` white).
 - A full check against the Lancer Third Party License.
 - Campaign packs, so the engine ships without REMNANT baked in.
 - Other items still to be worked out.

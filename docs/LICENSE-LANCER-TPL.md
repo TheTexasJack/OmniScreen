@@ -10,9 +10,14 @@ OMNISCREEN follows the Lancer Third Party License from Massif Press.  The licens
 - Never claim to be affiliated with Massif Press or to be an official Lancer product.
 - The acknowledgement and copyright lines are in `README.md` and must stay there.
 
-## The "powered by lancer" assets (still to add)
+## The "powered by lancer" assets
 
-The license offers two versions of the "powered by lancer" mark.  Neither file is in the repo yet: they would not attach when Nathan tried on 2026-12-03.  They go in when Nathan supplies them, and only from Massif Press's own third party asset page.  Use one of them in the front or back matter of anything that is released (see [FUTURE.md](FUTURE.md#public-release-not-yet-no-date)).
+Nathan added the two official third party marks on 2026-12-03.  They are SVG files:
+
+- [`assets/powered-by-lancer_1.svg`](../assets/powered-by-lancer_1.svg): black, for light backgrounds.
+- [`assets/powered-by-lancer_2.svg`](../assets/powered-by-lancer_2.svg): white, for dark backgrounds (the TV and control page).
+
+Use one of them in the front or back matter of anything that is released (see [FUTURE.md](FUTURE.md#public-release-not-yet-no-date)).  Do not recolor, crop, or redraw them.
 
 Nathan supplied the text again on 2026-12-03 and it matches the copy below.
 
