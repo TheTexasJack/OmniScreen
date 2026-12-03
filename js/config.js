@@ -4,11 +4,50 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.16.1';
+  OMS.VERSION = '0.17.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
     stage: { width: 1920, height: 1080 },
+
+    // Galaxy Map (galaxy.html): the store TV guide.  Map units are the 1932 px atlas frame.
+    galaxy: {
+      overviewBox: [180, 300, 1640, 1600],  // x, y, w, h of the whole-galaxy view (fit to the screen)
+      focusWidth: 1120,          // map units across when the camera is on one place
+      focusAnchor: [0.32, 0.42], // where the place sits on screen (share of width, height); the card takes the bottom right
+      routeZoomOut: 1.5,         // camera widens this much mid-route
+      titleSeconds: 11,          // opening title card while the galaxy spins
+      spinTurns: 0.55,           // how far the galaxy turns before it stops
+      spinTilt: 0.42,            // how flat the galaxy looks while it spins (1 = face on)
+      spinRadiusPx: 620,         // galaxy size on screen while it spins
+      spinBloom: 0.9,            // extra glow on the galaxy while it spins
+      spinSettleAt: 0.6,         // share of the title when it starts to settle into the map
+      fadeSeconds: 1.2,          // fade through black where the loop wraps (match --fade in css/galaxy.css)
+      mapRevealSeconds: 3,       // the full map sits on screen this long before the story starts
+      startSeconds: 9,           // on the shared start (Halas)
+      backSeconds: 2.2,          // camera back to the start before the next route
+      routeSeconds: 5,           // flying a route out to a table
+      tableSeconds: 14,          // on each table's card
+      finaleSeconds: 9,          // closing overview with every route lit
+      flySeconds: 2.8,           // other camera moves
+      driftZoom: 0.06,           // slow push-in while holding still (share of view width)
+      parallax: 0.22,            // far stars move this much slower than the map
+      stars: 90000,              // particles in the spiral arms
+      farStars: 26000,           // dim background stars on the parallax layer
+      bulgeStars: 16000,         // particles in the core
+      arms: 4,
+      armPitchDeg: 20,           // how tightly the arms wind
+      armSpread: 0.16,           // arm thickness, as a share of radius
+      galaxyRadius: 880,
+      glow: 0.85,                // strength of the soft bloom on the spiral arms
+      glowBlur: 5,               // bloom softness, in quarter-size pixels
+      starScale: 1.6,            // star field is drawn at this multiple of map units, for sharp zooms
+      twinkles: 160,             // bright stars that twinkle
+      shipsPerLane: 2,
+      shipSpeed: 42,             // map units per second, before each ship's own jitter
+      seed: 7,                   // same sky every load
+      pulseSeconds: 2.2          // mission marker pulse
+    },
 
     // Local sync between the control window and the TV window.  Bump the key's suffix if the state shape changes.
     sync: {

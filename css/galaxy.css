@@ -1,0 +1,130 @@
+/* OMNISCREEN Galaxy Map: store TV guide.  Same fixed-stage approach as the table display. */
+:root{
+  --bg:#05070d; --panel:rgba(8,12,22,.86); --line:#22304a; --text:#e6ecf7; --dim:#8b97ad;
+  --settled:#4fc3f7; --station:#f5c24a; --grave:#9aa3b5; --quar:#ff4d6d;
+  --ktb:#c9a7ff; --ha:#ffd166; --ipsn:#4fd6ff; --ssc:#7ef0b0; --union:#7fb4ff; --aun:#f3a6ff;
+  --dawn:#ff7a90;
+  --f-mono:"Roboto Mono","DejaVu Sans Mono","Droid Sans Mono","Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
+body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);overflow:hidden}
+
+/* Map */
+#map{position:absolute;left:0;top:0}
+#map text{font-family:var(--f-mono)}
+.l-regions,.l-lanes,.l-lines,.l-routes,.l-worlds,.l-ships,.l-missions{transition:opacity 1.6s}
+.titling .l-regions,.titling .l-lanes,.titling .l-lines,.titling .l-routes,.titling .l-worlds,.titling .l-ships,.titling .l-missions{opacity:0}
+.w-dot{stroke:rgba(0,0,0,.6);stroke-width:1.5}
+.w-halo{opacity:.18}
+.w-name{font-size:15px;font-weight:700;letter-spacing:.02em}
+.w-note{font-size:11.5px;fill:#a9b3c6}
+.settled{fill:var(--settled)} .station{fill:var(--station)} .grave{fill:var(--grave)} .quarantine{fill:var(--quar)}
+.c-ktb{fill:var(--ktb)} .c-ha{fill:var(--ha)} .c-ipsn{fill:var(--ipsn)} .c-ssc{fill:var(--ssc)} .c-union{fill:var(--union)} .c-aun{fill:var(--aun)}
+.canon-ring{fill:none;stroke-width:1.5}
+.region{opacity:.07}
+.border{fill:none;stroke-width:1.5;stroke-dasharray:3 7;transform-box:fill-box;transform-origin:center;animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.18;transform:scale(.985)}50%{opacity:.55;transform:scale(1.025)}}
+.deadreach{opacity:.07;animation:dread 9s ease-in-out infinite}
+@keyframes dread{50%{opacity:.13}}
+.region-name{font-size:17px;font-weight:700;letter-spacing:.08em;text-anchor:middle;opacity:.85}
+.cascade{fill:none;stroke:#f0a040;stroke-width:3;stroke-dasharray:18 12;opacity:.85}
+.cascade-name{font-size:22px;font-weight:700;letter-spacing:.12em;fill:#f0a040}
+.cascade-note{font-size:13px;fill:#d08a3a}
+.big-label{font-size:30px;font-weight:700;letter-spacing:.18em;fill:#6f7c95;opacity:.8}
+.longrim{font-size:20px;font-weight:700;letter-spacing:.14em;fill:var(--ssc);opacity:.9}
+.core-label{font-size:16px;letter-spacing:.14em;fill:#e8dcc0;opacity:.75;text-anchor:middle}
+.cradle-name{font-size:21px;font-weight:700;fill:#fff}
+.dawn-dot{fill:var(--dawn)}
+.dawn-name{font-size:20px;font-weight:700;letter-spacing:.1em;fill:var(--dawn);text-anchor:middle}
+.dawn-note{font-size:12px;fill:#d58b99;text-anchor:middle}
+
+/* Living map */
+.twinkle{fill:#eaf2ff;animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.08}50%{opacity:.95}}
+.lane{fill:none;stroke:#7fb4ff;stroke-width:1;stroke-dasharray:2 6;opacity:.28}
+.gate{fill:none;stroke:#8fe3ff;stroke-width:1.6;animation:gate 3.2s steps(1) infinite}
+@keyframes gate{0%{opacity:.9}8%{opacity:.25}12%{opacity:1}40%{opacity:.7}44%{opacity:.2}47%{opacity:.85}100%{opacity:.85}}
+.ship-dot{fill:#f4f8ff}
+.ship-tail{stroke:#bcd6ff;stroke-width:1.6;stroke-linecap:round;opacity:.55}
+.gate-flash{fill:none;stroke:#bff0ff;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:flash 1.2s ease-out forwards}
+@keyframes flash{0%{transform:scale(.4);opacity:1}100%{transform:scale(4);opacity:0}}
+
+/* Routes from the shared start */
+.route{fill:none;stroke-width:2.5;stroke-dasharray:10 9;opacity:.45;animation:rdash 1.6s linear infinite;transition:opacity .6s,stroke-width .6s}
+.route.on{opacity:.95;stroke-width:3.5}
+.dimmed .route:not(.on){opacity:.12}
+@keyframes rdash{to{stroke-dashoffset:-19}}
+
+.trail{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 1;filter:drop-shadow(0 0 6px currentColor)}
+.head{filter:drop-shadow(0 0 10px #fff);transition:opacity .4s}
+
+/* Mission markers */
+.m-ring{fill:none;stroke-width:3}
+.m-pulse{fill:none;stroke-width:2.5;transform-box:fill-box;transform-origin:center;animation:mpulse var(--pulse,2.2s) ease-out infinite}
+@keyframes mpulse{0%{transform:scale(.6);opacity:.95}100%{transform:scale(2.6);opacity:0}}
+.m-diamond{stroke:#000;stroke-width:1.5}
+.m-tag rect{fill:rgba(6,9,16,.88);stroke-width:2}
+.m-tag .m-kicker{font-size:11px;letter-spacing:.22em;fill:#b8c2d6}
+.m-tag .m-game{font-size:17px;font-weight:700}
+.mission{transition:opacity .6s}
+.dimmed .mission:not(.on){opacity:.35}
+.dimmed .m-tag{opacity:0}
+.m-tag{transition:opacity .6s}
+.mission.on .m-pulse{animation-duration:1.4s}
+
+/* Title spin */
+#hero{position:absolute;left:0;top:0;display:none}
+.spinning #hero{display:block}
+.spinning .l-far,.spinning .l-near,.spinning .l-twinkle{opacity:0}
+
+/* Loop wrap: fade through black */
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity var(--fade,1.2s) ease-in-out;z-index:20}
+#fade.on{opacity:1}
+
+/* HUD */
+#topfade{position:absolute;left:0;right:0;top:0;height:170px;pointer-events:none;background:linear-gradient(180deg,rgba(3,5,10,.85),rgba(3,5,10,0))}
+#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 45% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+#brandbox{position:absolute;left:48px;top:40px;transition:opacity 1s}
+#brand{font-size:26px;font-weight:700;letter-spacing:.14em}
+#brand-sub{margin-top:8px;font-size:15px;letter-spacing:.3em;color:#ffb35c;text-transform:uppercase}
+#chips{position:absolute;right:48px;top:40px;margin:0;padding:0;list-style:none;display:flex;gap:12px;transition:opacity 1s}
+#chips li{display:flex;align-items:center;gap:10px;padding:10px 16px;border:1px solid rgba(255,255,255,.12);border-radius:6px;background:rgba(6,9,16,.7);
+  font-size:17px;font-weight:700;color:#9aa6bd;transition:all .6s}
+#chips li i{width:12px;height:12px;background:var(--c);transform:rotate(45deg)}
+#chips li.on{color:#fff;border-color:var(--c);box-shadow:0 0 18px -4px var(--c)}
+.titling #brandbox,.titling #chips,.titling #tpl{opacity:0}
+
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 1.4s;pointer-events:none}
+#title.show{opacity:1}
+#title::before{content:'';position:absolute;left:50%;top:50%;width:900px;height:420px;transform:translate(-50%,-50%);
+  background:radial-gradient(ellipse at center,rgba(3,5,10,.72) 0%,rgba(3,5,10,.4) 45%,rgba(3,5,10,0) 72%)}
+#title-logo{position:relative;width:560px;filter:drop-shadow(0 0 30px rgba(120,160,255,.35))}
+#title.show #title-logo{animation:rise 2.4s cubic-bezier(.2,.7,.2,1) both}
+#title-legal{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);width:1100px;text-align:center;font-size:17px;line-height:1.5;color:#9aa6bd;
+  text-shadow:0 1px 6px #000}
+#title.show #title-legal{animation:rise 2.4s 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{0%{opacity:0;translate:0 24px}100%{opacity:1;translate:0 0}}
+
+#card{position:absolute;right:48px;bottom:56px;width:860px;padding:34px 40px 32px;border-radius:10px;
+  background:linear-gradient(180deg,rgba(10,14,26,.97),rgba(6,9,16,.98));backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.08);border-left:6px solid var(--c);
+  box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px -18px var(--c);opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s cubic-bezier(.2,.7,.2,1)}
+#card.show{opacity:1;transform:none}
+#card .k{font-size:18px;letter-spacing:.32em;color:#c9d2e3}
+#card .g{font-size:52px;font-weight:700;line-height:1.05;margin-top:12px;color:var(--c);text-shadow:0 0 28px color-mix(in srgb,var(--c) 45%,transparent)}
+#card .at{font-size:20px;letter-spacing:.28em;margin-top:12px;color:#8b97ad}
+#card .tag{font-size:31px;line-height:1.3;margin-top:22px;color:#fff;font-weight:700}
+#card .stakes{font-size:24px;line-height:1.4;margin-top:14px;color:#cdd6e6}
+#card .last{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);font-size:22px;line-height:1.4;color:#cdd6e6}
+#card .last b{display:block;font-size:15px;letter-spacing:.3em;color:var(--c);margin-bottom:6px}
+#card .pips{margin-top:20px;display:flex;align-items:center;gap:10px}
+#card .pips b{font-size:15px;letter-spacing:.28em;color:#c9d2e3;margin-right:10px}
+#card .pips i{width:34px;height:12px;border:2px solid var(--c);border-radius:2px;opacity:.7}
+#card .pips i.done{background:var(--c);opacity:1}
+#card.show .g,#card.show .tag{animation:cardin .9s cubic-bezier(.2,.7,.2,1) both}
+#card.show .tag{animation-delay:.25s}
+@keyframes cardin{0%{opacity:0;transform:translateX(-18px)}100%{opacity:1;transform:none}}
+
+#tpl{position:absolute;left:48px;bottom:30px;width:640px;display:flex;align-items:center;gap:14px;font-size:11px;line-height:1.4;color:#6f7a90;transition:opacity 1s}
+#tpl img{height:40px;flex:none;opacity:.9}

@@ -71,6 +71,12 @@ Foundry serves this whole folder as the module `omniscreen`, so the pages open a
 
 `state.scan` holds the world's slug and a counter.  PLANETARY SCAN on the control page sets both and switches to the `scan` screen, so pressing it again replays the reveal even for the same world.  Every world is read at full depth: the GM decides when the table sees it.  To refresh the worlds after editing OMNISLATE, run the import script, then bump the version as usual.
 
+## Galaxy map (store TV)
+
+`galaxy.html` is a standalone page for The Stoned Gnome's big TV, separate from the table tool.  `js/galaxy.js` draws the star field once into two canvases (a far parallax layer and the spiral arms with a soft glow), builds the map in one SVG, and moves a camera by changing the SVG viewBox.  The title spin draws the same arms canvas onto `#hero`, tilted and turning, and its last frame matches the map exactly, so the swap can't be seen.  Lane traffic and the camera run in one animation loop.  Map spots and colors: `js/galaxy-data.js`.  The words GMs update: `js/galaxy-tables.js`.  Numbers: `OMS.CONFIG.galaxy`.  `?hold=N` freezes a step.  `node tools/render-galaxy.js out.mp4` records one seamless loop to video (needs Playwright and ffmpeg).
+
+Extra worlds that only OMNISCREEN knows about (Verlassen so far) live in `worlds/worlds.md`, in OMNISLATE's format.  `tools/import-worlds.py` reads it after OMNISLATE's lists.
+
 ## Mission map
 
 A map-table hologram of the whole mission, for the question "where are we?"  It is a location and progress map, which is different from the tactical map that Foundry owns (D-010).

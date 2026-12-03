@@ -433,6 +433,22 @@ try {
   check(run.inv >= 5 && run.inv <= AC.invSlots && run.pets >= 1, `adventure sim: loot and companions arrive (${run.inv} kinds of loot, ${run.pets} companions)`);
 } catch (e) { check(false, `adventure checks failed: ${e.message}`); }
 
+// ---------- Galaxy Map (store TV page) ----------
+try {
+  const g = {}; g.globalThis = g; vm.createContext(g);
+  for (const f of ['js/config.js', 'js/galaxy-data.js', 'js/galaxy-tables.js']) vm.runInContext(read(f), g, { filename: f });
+  const GD = g.OMS.GALAXY, GT = g.OMS.GALAXY_TABLES, GC = g.OMS.CONFIG.galaxy;
+  check(GC && GC.focusWidth > 0 && GC.titleSeconds > 0, 'galaxy numbers live in config');
+  const names = new Set(['dawnline', 'Cradle'].concat(GD.worlds.map((w) => w.name), GD.canon.map((w) => w.name)));
+  for (const m of GD.missions) {
+    check(names.has(m.at), `galaxy mission ${m.id} sits at a known place (${m.at})`);
+    check(GT.tables.some((t) => t.id === m.id), `galaxy mission ${m.id} has words in js/galaxy-tables.js`);
+  }
+  check(GD.missions.filter((m) => m.start).length === 1, 'galaxy has exactly one shared start');
+  for (const l of GD.lanes) check(names.has(l[0]) && names.has(l[1]), `galaxy lane ${l[0]} to ${l[1]} joins known places`);
+  for (const f of ['js/galaxy-data.js', 'js/galaxy-tables.js', 'js/galaxy.js', 'worlds/worlds.md']) check(!/\u2014/.test(read(f)), `no em dashes in ${f}`);
+} catch (e) { check(false, `galaxy checks failed: ${e.message}`); }
+
 // ---------- Pages: version stamp and local links ----------
 const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
 check(pages.includes('display.html') && pages.includes('control.html'), 'display.html and control.html exist');

@@ -2,6 +2,16 @@
 
 Newest at the top.
 
+## v0.17.0 (2026-12-03)
+
+- New page: the Galaxy Map (`galaxy.html`), a store TV guide to every Lancer table.  It stands alone: open it, press F, and it loops forever.  It doesn't touch the table tool.
+- The loop tells a story.  The galaxy spins in behind the "powered by lancer" mark and the Third Party License acknowledgement for The Stoned Gnome Lancer Map, settles face on, and becomes the map.  The camera lands on Halas, where both tables began, then flies each table's route out to its mission with a trailer card: the game, its GM, a tagline, the stakes, and the last session.  It closes on the whole galaxy with every route lit.
+- The map is alive.  Stars drift on a parallax layer and twinkle, blink gates flicker, ships run the lanes and flash through the gates, and faction borders breathe.
+- The atlas is rebuilt from the old Diaspora PNG as live art, with core-book places added (Karrakis, Ras Shamra, Carina, Kibo, Hercynia, Aun'Ist, Boundary Garden, the Dawnline Shore).  Coreward means toward Cradle.
+- GMs edit `js/galaxy-tables.js` to update their card.  Map spots and colors live in `js/galaxy-data.js`, numbers in `js/config.js`.  `?hold=N` freezes one step for a screenshot.
+- The loop wraps through a short fade to black, so it plays forever without a jump.  `tools/render-galaxy.js` records exactly one loop to an MP4 (smooth on any machine, since it renders on a virtual clock), as a fallback for a TV without a browser.
+- New world: Verlassen (Kepler-64432p), on the map as a bare planet and in the Planetary Scan list.  OMNISCREEN now has its own `worlds/worlds.md` in OMNISLATE's format, which `tools/import-worlds.py` reads last.
+
 ## v0.16.1 (2026-12-03)
 
 - Control page: the Mission Map card picks a step from a dropdown instead of a list, so it stays small on bigger maps.
