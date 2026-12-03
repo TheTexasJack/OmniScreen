@@ -413,7 +413,7 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 .ag-left{left:0;width:var(--ag-left,440px)} .ag-right{right:0;width:var(--ag-right,440px)}
 .ag-intro{position:absolute;left:0;top:0;z-index:5;display:block}
 /* The player: R.O.C.K. with his tiny controller, VTuber style, over the bottom right corner of the journal */
-.ag-cam{position:absolute;right:0;bottom:0;z-index:3;display:block;pointer-events:none}
+.ag-cam{position:absolute;right:0;bottom:0;z-index:6;display:block;pointer-events:none}
 /* A parchment card in a brass frame, with a brass plaque for its name */
 .ag-card{background:linear-gradient(var(--parch),var(--parch2));border:3px solid var(--brass);box-shadow:0 0 0 3px var(--wood),0 0 0 5px var(--brass-lo),inset 0 0 24px rgba(122,90,34,.35);
   padding:10px 14px;position:relative}

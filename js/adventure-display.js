@@ -1464,13 +1464,6 @@
     ctx.beginPath(); ctx.moveTo(0, -18); ctx.quadraticCurveTo(10, -60, -30, -70); ctx.strokeStyle = '#15151c'; ctx.lineWidth = 3; ctx.stroke();
     ctx.restore();
   }
-  function player(t, press, clsId) {
-    var x = 1720, y = 1050, w = 230;
-    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(x, y, w * 0.45, w * 0.12, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.save(); ctx.translate(x, y - Math.abs(Math.sin(t * 2)) * 4); ctx.scale(-1, 1); drawRockFigure(w, clsId, t); ctx.restore();
-    controller(x - 40, y - 70, press);
-    itext(A.game.player, x, y - w * 1.25 - (clsId ? 60 : 0), 26, IC.hi);
-  }
   function stepHead(title, n) {
     frameBox(170, 120, 1360, 820, IC.parch);
     plaque(title, 850, 132, 760);
@@ -1506,7 +1499,6 @@
     var G = A.game, a, T = 0, press = 0;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     scenery(t);
-    var clsShown = null;
     if (t < (T += INTRO.title)) {
       a = t;
       var g = ctx.createLinearGradient(0, 180, 0, 330);
@@ -1552,10 +1544,8 @@
       itext(G.classDesc[A.classes[pickC].id], 850, 810, 42, IC.ink, 'center', 'normal', true);
       if (a > 3.5) stamp(G.chosen, 290 + chosen * 390 + 170, 350, a - 3.5);
       press = (a % 1 < 0.15 && a > 0.9 && a < 3.2) || (a > 3.5 && a < 3.65) ? 2 : 0;
-      clsShown = a > 3.5 ? S.cls.id : null;
     } else if (t < (T += INTRO.name)) {
       a = t - (T - INTRO.name);
-      clsShown = S.cls.id;
       stepHead(G.steps.name, 3);
       var nm = G.heroName, n = Math.max(0, Math.min(nm.length, Math.floor((a - 0.3) / 0.32) + 1));
       ctx.fillStyle = '#fffaf0'; ctx.fillRect(480, 300, 740, 110); ctx.strokeStyle = IC.lo; ctx.lineWidth = 4; ctx.strokeRect(480, 300, 740, 110);
@@ -1574,7 +1564,6 @@
       press = (a - 0.3) % 0.32 < 0.08 && n < nm.length ? 1 : done ? 2 : 0;
     } else if (t < (T += INTRO.abilities)) {
       a = t - (T - INTRO.abilities);
-      clsShown = S.cls.id;
       stepHead(G.steps.abilities, 4);
       A.stats.forEach(function (s, i) {
         var y = 330 + i * 92, lock = a > 0.5 + i * 0.5;
@@ -1593,7 +1582,6 @@
       press = acc && a < 3.45 ? 1 : 0;
     } else {
       a = t - T;
-      clsShown = S.cls.id;
       var dn = a > 0.35, pulse = 1 + Math.sin(t * 6) * 0.03;
       ctx.save(); ctx.translate(850, 520); ctx.scale(dn ? 0.96 : pulse, dn ? 0.96 : pulse);
       frameBox(-420, -70, 840, 140, dn ? '#fff3c8' : IC.parch);
@@ -1602,11 +1590,11 @@
       press = dn && a < 0.5 ? 2 : 0;
       if (a > 0.6) { ctx.fillStyle = 'rgba(255,246,220,' + Math.min(1, (a - 0.6) / 0.6) + ')'; ctx.fillRect(0, 0, 1920, 1080); }
     }
-    if (t < INTRO_END) player(t, press, clsShown);
+    introPress = t < INTRO_END ? press : -1;
   }
 
-  // The player during play: R.O.C.K. over the bottom right of the journal, VTuber style, with his tiny controller, reacting to his own game.
-  var ccv = null, cctx = null;
+  // The player, on every screen from the title on: R.O.C.K. over the bottom right corner, VTuber style, with his tiny controller, reacting to his own game.
+  var ccv = null, cctx = null, introPress = -1;   // during the title screen the menus drive his button presses
   function drawCam(t) {
     var C = CFG.cam, w = C.width, h = C.height;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
@@ -1615,7 +1603,7 @@
     var rest = S.phase === 'rest', lvl = S.levelFlash > 0 && S.t - S.levelFlash < 2.5;
     var hop = win || lvl ? Math.abs(Math.sin(t * 9)) * 16 : 0, tilt = lose ? -0.16 : 0, bob = rest ? 0 : Math.sin(t * 2) * 2;
     var rate = S.phase === 'try' ? 9 : S.phase === 'walk' ? 2.5 : rest ? 0 : 1.2;
-    var press = rate && (t * rate) % 1 < 0.18 ? (Math.floor(t * rate) % 2 ? 1 : 2) : 0;
+    var press = introPress >= 0 ? introPress : rate && (t * rate) % 1 < 0.18 ? (Math.floor(t * rate) % 2 ? 1 : 2) : 0;
     var x = w * 0.5, y = h - 12;
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(x, y, C.rockPx * 0.42, C.rockPx * 0.1, 0, 0, Math.PI * 2); ctx.fill();
     ctx.save(); ctx.translate(x, y - hop - bob); ctx.rotate(tilt); ctx.scale(-1, 1);
@@ -1658,7 +1646,8 @@
     S.catching = false;
     if (S.t > INTRO_END - 0.5) render(S.t);      // the town waits under the title screen
     updateIntro(S.t);
-    if (S.t > INTRO_END - 0.5) withCtx(cctx, function () { drawCam(S.t); });
+    if (S.t >= INTRO_END) introPress = -1;
+    withCtx(cctx, function () { drawCam(S.t); });
     if (now - lastHud > 100) { lastHud = now; updateSheet(); }
   }
   function start() { if (!raf) { lastFrame = 0; raf = requestAnimationFrame(frame); } }

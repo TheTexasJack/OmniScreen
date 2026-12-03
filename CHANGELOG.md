@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.15.3 (2026-12-03)
+
+- Adventure: the player R.O.C.K. is the same on every screen.  The title screen and character creation use the gameplay cutout in the bottom right corner, with no PLAYER 1 label and no class hat.  His button presses still follow the menus.
+
 ## v0.15.2 (2026-12-03)
 
 - Adventure: R.O.C.K. walks behind buildings and trees again, so the town keeps its depth.  Where something covers him, only a gold outline of the hidden part shows through.  At night he stays lit wherever nothing covers him.
