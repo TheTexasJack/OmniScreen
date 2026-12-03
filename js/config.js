@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.15.0';
+  OMS.VERSION = '0.15.1';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -101,7 +101,7 @@
       // The opening: title screen, then character creation, then the town.  Seconds for each part.
       intro: { title: 6, ancestry: 6, cls: 5, name: 4, abilities: 4, begin: 1.6 },
       introFade: 0.8,
-      cam: { width: 250, height: 250, rockPx: 128 },   // the player in the corner during play: box size and R.O.C.K.'s size           // seconds the title screen takes to fade into the town
+      cam: { width: 300, height: 290, rockPx: 240 },   // the player during play, over the journal: canvas size and R.O.C.K.'s size           // seconds the title screen takes to fade into the town
       tileW: 96, tileH: 48,     // one isometric tile in world pixels
       zoom: 1.5,                // world pixels to stage pixels (closer = R.O.C.K. easier to spot)
       ghostAlpha: 0.45,         // R.O.C.K. shows through buildings at this opacity

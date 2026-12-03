@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.15.1 (2026-12-03)
+
+- Adventure: the player R.O.C.K. is now a VTuber-style cutout over the bottom right corner of the screen, on top of the journal, with no box.  The town view is clear again.  He still mashes, hops, slumps, and dozes.
+
 ## v0.15.0 (2026-12-03)
 
 - Adventure: R.O.C.K. the player stays on screen during play.  He sits in a brass-framed PLAYER 1 box in the bottom right corner of the town, holding his tiny controller.  He mashes the buttons while his hero tries a quest, hops on a win or a level up, slumps and sweats on a fail, and dozes when his hero sleeps.  You're watching R.O.C.K. play R.O.C.K.
