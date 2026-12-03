@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.15.1';
+  OMS.VERSION = '0.15.2';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -104,7 +104,8 @@
       cam: { width: 300, height: 290, rockPx: 240 },   // the player during play, over the journal: canvas size and R.O.C.K.'s size           // seconds the title screen takes to fade into the town
       tileW: 96, tileH: 48,     // one isometric tile in world pixels
       zoom: 1.5,                // world pixels to stage pixels (closer = R.O.C.K. easier to spot)
-      ghostAlpha: 0.45,         // R.O.C.K. shows through buildings at this opacity
+      outlinePx: 3,             // px, R.O.C.K.'s outline where a building or tree covers him
+      outlineColor: '#ffd84a',
       nightRockAlpha: 0.85,     // at night he is drawn again on top of the dark, about this bright
       nightDark: [130, 120, 60],   // how much red, green, blue the night takes away (0 to 255)
       simHz: 60,                // simulation steps per second

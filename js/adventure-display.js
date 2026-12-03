@@ -823,7 +823,7 @@
     ctx.restore();
   }
 
-  function drawRock(t, ghost) {
+  function drawRock(t, ghost, mask) {
     var r = S.rock, p = iso(r.x, r.y), w = CFG.rockPx, h = w * (rockImg.naturalHeight || 694) / (rockImg.naturalWidth || 640);
     var bob = Math.sin(t * 2.4) * 5, tilt = 0, hop = 0;
     if (r.moving) tilt = Math.sin(t * 9) * 0.07;
@@ -831,14 +831,17 @@
     if (S.phase === 'result' && S.cap && S.cap.tone === 'win') hop = Math.abs(Math.sin(t * 7)) * 18;
     if (S.phase === 'rest') { bob = 0; }
     if (!ghost) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], w * 0.42, w * 0.16, 0, 0, Math.PI * 2); ctx.fill(); }
-    ctx.strokeStyle = 'rgba(255,216,74,' + (0.75 + Math.sin(t * 3) * 0.25) + ')'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.ellipse(p[0], p[1], w * 0.5, w * 0.2, 0, 0, Math.PI * 2); ctx.stroke();
+    if (!mask) {
+      ctx.strokeStyle = 'rgba(255,216,74,' + (0.75 + Math.sin(t * 3) * 0.25) + ')'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(p[0], p[1], w * 0.5, w * 0.2, 0, 0, Math.PI * 2); ctx.stroke();
+    }
     ctx.save();
     ctx.translate(p[0], p[1] - 2 - (bob + hop) * w / 128);
     ctx.rotate(tilt);
     ctx.scale(r.face, 1);
     drawRockFigure(w, S.cls.id, t);
     ctx.restore();
+    if (mask) return;
     if (S.vis && S.vis.kind === 'rain') drawVis('rain', t, p, w, h, ghost);   // weather stays in the town; critters go to the Companions panel
     var baseAlpha = ctx.globalAlpha;
     if (S.phase === 'rest') {
@@ -988,6 +991,57 @@
     return 1;
   }
 
+  // Screen boxes, in world pixels, for the things that can cover R.O.C.K.
+  function boxHits(d, rb) {
+    var x0, x1, y0, y1;
+    if (d.kind === 'b') {
+      var b = d.b;
+      x0 = iso(b.x, b.y + b.d)[0]; x1 = iso(b.x + b.w, b.y)[0];
+      y1 = iso(b.x + b.w, b.y + b.d)[1]; y0 = iso(b.x, b.y)[1] - b.h - 160;
+    } else {
+      var p = iso(d.p[0] + 0.5, d.p[1] + 0.5);
+      x0 = p[0] - 50; x1 = p[0] + 50; y0 = p[1] - 170; y1 = p[1] + 10;
+    }
+    return x0 < rb[2] && x1 > rb[0] && y0 < rb[3] && y1 > rb[1];
+  }
+  var olMask = null, olOcc = null, olOut = null;
+  function olCanvas() { var c = document.createElement('canvas'); c.width = Math.ceil((CFG.rockPx * 1.6 + 40) * Z); c.height = Math.ceil((CFG.rockPx * 2.4 + 40) * Z); return c; }
+  function rockOverlay(t, ox, oy, occ, night, isNight) {
+    if (!olMask) { olMask = olCanvas(); olOcc = olCanvas(); olOut = olCanvas(); }
+    var cw = olMask.width, chh = olMask.height;
+    var rx = rockBox[0] - 20, ry = rockBox[1] - CFG.rockPx * 0.5 - 20;     // the region's top left, world pixels
+    var tx = ox + rx * Z, ty = oy + ry * Z;                                   // and on the view
+    var m = olMask.getContext('2d'), o = olOcc.getContext('2d'), u = olOut.getContext('2d');
+    m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, cw, chh);
+    m.setTransform(Z, 0, 0, Z, -rx * Z, -ry * Z);
+    withCtx(m, function () { drawRock(t, true, true); });
+    o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, cw, chh);
+    if (occ.length) {
+      o.setTransform(Z, 0, 0, Z, -rx * Z, -ry * Z);
+      withCtx(o, function () { occ.forEach(function (d) { if (d.kind === 'b') drawBuilding(d.b, t, isNight); else drawTree(d.p[0], d.p[1], t); }); });
+      o.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (night > 0) {            // lit at night, except where something covers him
+      u.setTransform(1, 0, 0, 1, 0, 0); u.globalCompositeOperation = 'source-over'; u.clearRect(0, 0, cw, chh);
+      u.drawImage(olMask, 0, 0);
+      if (occ.length) { u.globalCompositeOperation = 'destination-out'; u.drawImage(olOcc, 0, 0); }
+      u.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = night * CFG.nightRockAlpha; ctx.drawImage(olOut, tx, ty); ctx.globalAlpha = 1;
+    }
+    if (occ.length) {           // his outline, only on the parts that are covered
+      var k = CFG.outlinePx;
+      u.setTransform(1, 0, 0, 1, 0, 0); u.globalCompositeOperation = 'source-over'; u.clearRect(0, 0, cw, chh);
+      for (var a = 0; a < 8; a++) u.drawImage(olMask, Math.round(Math.cos(a * Math.PI / 4) * k), Math.round(Math.sin(a * Math.PI / 4) * k));
+      u.globalCompositeOperation = 'source-in'; u.fillStyle = CFG.outlineColor; u.fillRect(0, 0, cw, chh);
+      u.globalCompositeOperation = 'destination-out'; u.drawImage(olMask, 0, 0);
+      u.globalCompositeOperation = 'destination-in'; u.drawImage(olOcc, 0, 0);
+      u.globalCompositeOperation = 'source-over';
+      ctx.drawImage(olOut, tx, ty);
+    }
+    ctx.restore();
+  }
+
   function render(t) {
     var r = S.rock, rp = iso(r.x, r.y);
     var target = { x: rp[0], y: rp[1] - 60 };
@@ -1016,7 +1070,8 @@
 
     var list = statics.slice();
     S.wander.forEach(function (v, i) { list.push({ x0: v.x - 0.25, y0: v.y - 0.25, x1: v.x + 0.25, y1: v.y + 0.25, kind: 'wander', v: v, idx: i }); });
-    list.push({ x0: r.x - 0.35, y0: r.y - 0.35, x1: r.x + 0.35, y1: r.y + 0.35, kind: 'rock' });
+    var rockItem = { x0: r.x - 0.35, y0: r.y - 0.35, x1: r.x + 0.35, y1: r.y + 0.35, kind: 'rock' };
+    list.push(rockItem);
     list.sort(depthCmp);
     for (var i = 0; i < list.length; i++) {
       var d = list[i];
@@ -1076,11 +1131,14 @@
       ctx.restore();
     }
 
-    // R.O.C.K. once more on top, see-through: he shows through buildings, and stays lit at night.
-    // Where nothing covers him this lands on his own pixels, so it changes nothing.
-    ctx.globalAlpha = Math.max(CFG.ghostAlpha, night * CFG.nightRockAlpha);
-    drawRock(t, true);
-    ctx.globalAlpha = 1;
+    // R.O.C.K. stays behind buildings.  Where one covers him, only his outline shows through it.
+    // At night he is drawn again, lit, everywhere nothing covers him.
+    var occ = [];
+    for (var oi = list.indexOf(rockItem) + 1; oi < list.length; oi++) {
+      var od = list[oi];
+      if ((od.kind === 'b' || od.kind === 'tree') && boxHits(od, rockBox)) occ.push(od);
+    }
+    if (occ.length || night > 0) rockOverlay(t, ox, oy, occ, night, isNight);
 
     // Place names: the current goal stands out
     var hotPlace = S.cur != null && (S.phase === 'walk' || S.phase === 'try' || S.phase === 'result' || S.phase === 'event') ? A.quests[S.cur].at : (S.goal && S.goal.kind === 'board') || S.phase === 'board' ? 'board' : null;

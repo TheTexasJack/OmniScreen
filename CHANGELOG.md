@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.15.2 (2026-12-03)
+
+- Adventure: R.O.C.K. walks behind buildings and trees again, so the town keeps its depth.  Where something covers him, only a gold outline of the hidden part shows through.  At night he stays lit wherever nothing covers him.
+
 ## v0.15.1 (2026-12-03)
 
 - Adventure: the player R.O.C.K. is now a VTuber-style cutout over the bottom right corner of the screen, on top of the journal, with no box.  The town view is clear again.  He still mashes, hops, slumps, and dozes.
