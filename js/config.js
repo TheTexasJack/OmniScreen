@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.17.3';
+  OMS.VERSION = '0.18.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -44,6 +44,7 @@
       farScale: 0.8,             // the far stars are single dots, so their canvas can be smaller
       starScale: 1.6,            // star field is drawn at this multiple of map units, for sharp zooms
       twinkles: 90,              // bright stars that twinkle
+      mapScale: 2,               // the still parts of the map are baked into a picture this many pixels per map unit
       maxFps: 60,                // frames a second the page draws; extra refreshes on a fast monitor are skipped
       shipsPerLane: 2,
       shipSpeed: 42,             // map units per second, before each ship's own jitter

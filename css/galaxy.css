@@ -78,8 +78,10 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 /* Star field: canvases moved by CSS transforms only (cheap: the graphics card does it) */
 #sky{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
 #sky canvas{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity}
+#sky .sky-map{transition:opacity 1.6s}
+.titling #sky .sky-map{opacity:0}
 #sky .sky-spin{visibility:hidden}
-#fps{position:absolute;left:12px;top:8px;z-index:30;display:none;font-size:20px;color:#7fff9a;background:rgba(0,0,0,.6);padding:4px 10px}
+#fps{position:absolute;left:12px;top:8px;z-index:30;display:none;white-space:pre-line;font-size:20px;color:#7fff9a;background:rgba(0,0,0,.6);padding:4px 10px}
 
 /* Loop wrap: fade through black */
 #fade{position:absolute;will-change:opacity;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity var(--fade,1.2s) ease-in-out;z-index:20}

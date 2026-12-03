@@ -247,6 +247,38 @@
     });
   }
 
+  // ---------- Baked map: the still parts of the map drawn once into a picture ----------
+  // Firefox redraws every word and shape of an SVG whenever the camera moves, which is what made the
+  // flights stutter.  So the parts that never move on their own (region fills, names, worlds, lanes,
+  // the Cascade Line) are copied into one big picture at start, and the camera only slides and scales
+  // it, like the stars.  Borders, gates, ships, routes and missions stay live in the SVG.
+  var LIVE = /\b(border|deadreach|gate)\b/, BAKE_PAD = 260;
+  var STYLE_PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap',
+    'opacity', 'font-family', 'font-size', 'font-weight', 'letter-spacing', 'text-anchor'];
+  function bakeMap() {
+    var MS = C.mapScale, size = Math.round((1932 + BAKE_PAD * 2) * MS), out = [];
+    ['regions', 'lanes', 'lines', 'worlds'].forEach(function (k) {
+      Array.prototype.slice.call(layer[k].children).forEach(function (n) {
+        if (LIVE.test(n.getAttribute('class') || '')) return;
+        var cs = getComputedStyle(n), c = n.cloneNode(true);
+        c.removeAttribute('class');
+        c.setAttribute('style', STYLE_PROPS.map(function (pr) { return pr + ':' + cs.getPropertyValue(pr); }).join(';'));
+        out.push(new XMLSerializer().serializeToString(c));
+        n.remove();
+      });
+    });
+    var src = '<svg xmlns="' + NS + '" width="' + size + '" height="' + size + '" viewBox="' + (-BAKE_PAD) + ' ' + (-BAKE_PAD) + ' ' +
+      (1932 + BAKE_PAD * 2) + ' ' + (1932 + BAKE_PAD * 2) + '">' + out.join('') + '</svg>';
+    var cv = document.createElement('canvas');
+    cv.width = cv.height = size; cv.className = 'sky-map';
+    sky.appendChild(cv);
+    skyEl.map = { cv: cv, pad: BAKE_PAD, scale: MS };
+    var img = new Image();
+    img.onload = function () { cv.getContext('2d').drawImage(img, 0, 0, size, size); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
+  }
+  bakeMap();
+
   // ---------- Tables: map markers, routes ----------
   var words = {};
   T.tables.forEach(function (t) { words[t.id] = t; });
@@ -350,6 +382,8 @@
     // Far stars trail the camera a little (parallax).
     var dx = (b[0] + b[2] / 2 - CX) * C.parallax, dy = (b[1] + b[3] / 2 - 1300) * C.parallax, fp = skyEl.far.pad;
     skyEl.far.cv.style.transform = 'translate(' + ((dx - fp - b[0]) * k).toFixed(2) + 'px,' + ((dy - fp - b[1]) * k).toFixed(2) + 'px) scale(' + (k / FS).toFixed(5) + ')';
+    var mp = skyEl.map.pad;
+    skyEl.map.cv.style.transform = 'translate(' + ((-mp - b[0]) * k).toFixed(2) + 'px,' + ((-mp - b[1]) * k).toFixed(2) + 'px) scale(' + (k / skyEl.map.scale).toFixed(5) + ')';
     if (!spinning) skyEl.near.cv.style.transform = 'translate(' + (-b[0] * k).toFixed(2) + 'px,' + (-b[1] * k).toFixed(2) + 'px) scale(' + (k / S).toFixed(5) + ')';
   }
 
@@ -378,7 +412,8 @@
   var last = performance.now();
   var lite = q0.has('lite');
   if (lite) document.body.classList.add('lite');
-  var meter = q0.has('fps') ? $('fps') : null, fpsN = 0, fpsT = performance.now(), fpsLow = 999;
+  // The meter also keeps the worst frame seen in each part of the loop, so a stutter can be pinned down.
+  var meter = q0.has('fps') ? $('fps') : null, fpsN = 0, fpsT = performance.now(), fpsLow = 999, stepTag = 'title', worstBy = {}, bootT = performance.now();
   if (meter) meter.style.display = 'block';
   // Cap the work at C.maxFps.  A 240 Hz monitor fires four frames for every one a TV needs, and each
   // camera move makes the browser repaint the whole map.  ?maxfps=N overrides it (0 = no cap).
@@ -395,8 +430,13 @@
     }
     if (!lite) moveShips(dt);
     if (meter) {
-      fpsN++; if (dt > 0) fpsLow = Math.min(fpsLow, 1 / dt);
-      if (now - fpsT > 1000) { meter.textContent = Math.round(fpsN * 1000 / (now - fpsT)) + ' fps  (worst frame ' + Math.round(fpsLow) + ')'; fpsN = 0; fpsT = now; fpsLow = 999; }
+      fpsN++;
+      if (dt > 0 && now - bootT > 2000) { fpsLow = Math.min(fpsLow, 1 / dt); worstBy[stepTag] = Math.min(worstBy[stepTag] || 999, 1 / dt); }
+      if (now - fpsT > 1000) {
+        meter.textContent = Math.round(fpsN * 1000 / (now - fpsT)) + ' fps  (worst frame ' + Math.round(fpsLow) + ')\nworst by part: ' +
+          Object.keys(worstBy).map(function (k) { return k + ' ' + Math.round(worstBy[k]); }).join(', ');
+        fpsN = 0; fpsT = now; fpsLow = 999;
+      }
     }
     requestAnimationFrame(frame);
   }
@@ -473,6 +513,7 @@
     (C.finaleSeconds + C.flySeconds);
   function go(i) {
     var s = steps[i], instant = hold != null;
+    stepTag = typeof s === 'number' ? others[s].m.id : s;
     if (instant) $('fade').classList.remove('on');
     $('title').classList.toggle('show', s === 'title');
     document.body.classList.toggle('titling', s === 'title');

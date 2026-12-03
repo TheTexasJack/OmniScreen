@@ -2,6 +2,11 @@
 
 Newest at the top.
 
+## v0.18.0 (2026-12-03)
+
+- Galaxy Map: the still parts of the map are now drawn once into a big picture at start.  That covers region fills, every name and note, worlds, lanes, and the Cascade Line.  The camera slides and scales that picture the same way it moves the stars.  Firefox used to redraw every word and shape on each frame of a camera move, and that is the likely cause of the stutter on Beast.  Borders, gates, ships, routes and mission markers stay live.  The look is unchanged.
+- `?fps=1` now also lists the worst frame in each part of the loop (title, start, each table, finale), so a stutter can be pinned to a spot.
+
 ## v0.17.3 (2026-12-03)
 
 - Galaxy Map draws at most 60 frames a second (`maxFps` in the galaxy section of `js/config.js`).  On a 240 Hz monitor the browser asked for four times the work a TV needs, and every camera move repaints the whole map, so the extra frames only made it stutter.  `?maxfps=N` tries another cap, and `?maxfps=0` turns it off.

@@ -52,7 +52,7 @@ It records exactly one loop at 1920 x 1080, 30 frames a second, and the video lo
 
 ## If it looks choppy
 
-Add `?fps=1` to the end of the address (https://thetexasjack.github.io/OmniScreen/galaxy.html?fps=1).  A small counter in the top left corner shows frames per second and the worst frame.  Around 60 is smooth, and under 30 looks choppy.
+Add `?fps=1` to the end of the address (https://thetexasjack.github.io/OmniScreen/galaxy.html?fps=1).  A small counter in the top left corner shows frames per second and the worst frame.  Around 60 is smooth, and under 30 looks choppy.  The second line lists the worst frame in each part of the loop (title, start, each table, finale), so let it run a full loop and read that line to see where it stutters.
 
 To find the cause, try `?fps=1&lite=1` too.  That stills the small motion on the map (ships, twinkles, gate blinks, breathing borders) and leaves the camera, spin and cards alone.  If the counter jumps a lot higher, that motion is the problem.
 
