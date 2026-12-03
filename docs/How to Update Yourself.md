@@ -66,6 +66,8 @@ To find the cause, try `?fps=1&lite=1` too.  That stills the small motion on the
 - Settings, System, "Use graphics acceleration when available".
 - Open `chrome://gpu`.  Most lines should say "Hardware accelerated".
 
+**Fast monitors and more than one screen:**  The page draws at most 60 frames a second, which is all a TV shows.  To try another cap, add `?maxfps=30` (or `?maxfps=0` for no cap).  On Linux, Firefox times every window to one monitor's refresh rate.  If one screen runs at 240 Hz and the page sits on a 60 Hz screen, it can stutter.  To test that, drag the page to the fast screen and compare.
+
 If the TV computer still can't keep up, play the MP4 instead.
 
 ## Where everything else lives

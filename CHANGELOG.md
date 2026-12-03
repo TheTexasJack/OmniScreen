@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.17.3 (2026-12-03)
+
+- Galaxy Map draws at most 60 frames a second (`maxFps` in the galaxy section of `js/config.js`).  On a 240 Hz monitor the browser asked for four times the work a TV needs, and every camera move repaints the whole map, so the extra frames only made it stutter.  `?maxfps=N` tries another cap, and `?maxfps=0` turns it off.
+
 ## v0.17.2 (2026-12-03)
 
 - Galaxy Map: `?lite=1` stills the small map motion (ships, twinkles, gate blinks, breathing borders, route dashes) while the camera, spin and cards run as usual.  Compare it against the normal page with `?fps=1` to see whether that motion is what makes a browser stutter.

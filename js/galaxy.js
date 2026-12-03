@@ -5,7 +5,7 @@
    the lanes, and faction borders breathe.
    Map data: js/galaxy-data.js.  Words: js/galaxy-tables.js.  Numbers: OMS.CONFIG.galaxy in js/config.js.
    URL options: ?hold=N freezes on step N (0 title, 1 start, then each table, then the finale).
-   ?fps=1 shows a frame counter.  ?lite=1 stills the small map motion (ships, twinkles, gates, borders)
+   ?fps=1 shows a frame counter.  ?maxfps=N changes the frame cap (0 = none).  ?lite=1 stills the small map motion (ships, twinkles, gates, borders)
    to test whether that motion is what makes a browser stutter.
    Press F for full screen. */
 (function () {
@@ -380,8 +380,13 @@
   if (lite) document.body.classList.add('lite');
   var meter = q0.has('fps') ? $('fps') : null, fpsN = 0, fpsT = performance.now(), fpsLow = 999;
   if (meter) meter.style.display = 'block';
+  // Cap the work at C.maxFps.  A 240 Hz monitor fires four frames for every one a TV needs, and each
+  // camera move makes the browser repaint the whole map.  ?maxfps=N overrides it (0 = no cap).
+  var maxFps = q0.has('maxfps') ? (parseFloat(q0.get('maxfps')) || 0) : C.maxFps, minGap = maxFps > 0 ? 1000 / maxFps - 1.5 : 0;
   function frame() {
-    var now = performance.now(), dt = Math.min(0.1, (now - last) / 1000);
+    var now = performance.now();
+    if (now - last < minGap) { requestAnimationFrame(frame); return; }
+    var dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (shot) {
       var t = (now - shot.t0) / 1000;
@@ -425,9 +430,12 @@
   }
   function spin(secs, done) {
     spinMode(true);
-    var t0 = performance.now();
+    var t0 = performance.now(), prev = -1e9;
     (function step() {
-      var p = Math.min(1, (performance.now() - t0) / 1000 / secs);
+      var now = performance.now();
+      if (now - prev < minGap) return requestAnimationFrame(step);
+      prev = now;
+      var p = Math.min(1, (now - t0) / 1000 / secs);
       drawHero(p);
       if (p < 1) return requestAnimationFrame(step);
       spinMode(false);
