@@ -1,4 +1,4 @@
-/* OMNISCREEN Mission Map card on the control page: BACK, ADVANCE, jump to any step, and SHOW ON TV.
+/* OMNISCREEN Mission Map card on the control page: BACK, ADVANCE, a dropdown to jump to any step, and SHOW ON TV.
    FLASH ON ADVANCE puts the map on the TV for a few seconds after a step change, then goes back.
    The map data is a campaign pack (OMS.MISSION_MAPS).  The TV side is js/missionmap-display.js. */
 (function () {
@@ -35,30 +35,13 @@
   }
 
   function buildList(M) {
-    var ol = $('mmCtlSteps');
-    ol.textContent = '';
+    var sel = $('mmCtlSteps');
+    sel.textContent = '';
     M.steps.forEach(function (st, i) {
-      var li = document.createElement('li');
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'mm-ctl-step';
-      var n = document.createElement('span');
-      n.className = 'mm-ctl-n';
-      n.textContent = String(i + 1);
-      var t = document.createElement('span');
-      t.className = 'mm-ctl-t';
-      t.textContent = st.label + ' // ' + st.place;
-      b.appendChild(n);
-      b.appendChild(t);
-      if (st.secret) {
-        var k = document.createElement('span');
-        k.className = 'mm-ctl-secret';
-        k.textContent = 'SECRET';
-        b.appendChild(k);
-      }
-      b.addEventListener('click', function () { go(i); });
-      li.appendChild(b);
-      ol.appendChild(li);
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = (i + 1) + '. ' + st.label + ' // ' + st.place + (st.secret ? '  (SECRET)' : '');
+      sel.appendChild(o);
     });
     built = M.id;
   }
@@ -91,6 +74,7 @@
         st.mmap.until = 0;
         api.commit();
       });
+      $('mmCtlSteps').addEventListener('change', function () { go(Number(this.value)); });
       $('mmFlash').addEventListener('change', function () { api.state().mmap.flash = this.checked; api.commit(); });
       // Hand the TV back when a flash runs out.  Checked here so it survives a reload of this page.
       setInterval(function () {
@@ -114,11 +98,7 @@
       $('mmFlash').checked = !!s.mmap.flash;
       var flashing = s.screen === 'map' && s.mmap.until;
       $('mmShow').textContent = flashing ? 'KEEP ON TV' : 'SHOW ON TV';
-      var btns = $('mmCtlSteps').querySelectorAll('.mm-ctl-step');
-      for (var i = 0; i < btns.length; i++) {
-        btns[i].classList.toggle('done', i < cur);
-        btns[i].classList.toggle('on', i === cur);
-      }
+      $('mmCtlSteps').value = String(cur);
     }
   };
 })();

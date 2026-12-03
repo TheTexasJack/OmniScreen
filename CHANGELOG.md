@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.16.1 (2026-12-03)
+
+- Control page: the Mission Map card picks a step from a dropdown instead of a list, so it stays small on bigger maps.
+
 ## v0.16.0 (2026-12-03)
 
 - New screen: the Mission Map.  A map-table hologram of the whole ship that answers "where are we?"  Nathan's own Proxima Prime line art glows on the TV, every place on the ship is boxed and labeled, the route the party has walked is drawn in, and a pulsing YOU ARE HERE marks the current step.  The next place blinks.  A progress strip along the bottom shows every step of the mission, with the current one lit.

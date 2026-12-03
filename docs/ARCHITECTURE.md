@@ -23,7 +23,7 @@ One static site, two browser windows on the GM laptop.  The laptop screen shows 
 | `js/scan-display.js` | The Planetary Scan screen on the TV: OMNISLATE's wireframe globe (same geometry, so a world looks the same in both), the data panels, and the survey text, which shrinks until it fits |
 | `js/adventure-content.js` | Words for the Adventure idler: classes, places, quests, events, quest giver lines |
 | `js/adventure-display.js` | The Adventure idler on the TV: the isometric town (drawn on a canvas, no image files beyond R.O.C.K.), the simulation, the side panels, and the title screen |
-| `js/missionmap-display.js`, `js/missionmap-control.js` | The Mission Map screen on the TV, and its card on the control page (stepper, jump list, SHOW ON TV, FLASH ON ADVANCE) |
+| `js/missionmap-display.js`, `js/missionmap-control.js` | The Mission Map screen on the TV, and its card on the control page (stepper, step dropdown, SHOW ON TV, FLASH ON ADVANCE) |
 | `campaigns/<name>/mission-map.js` | A campaign's mission map: art, places, and the planned steps.  REMNANT is `campaigns/remnant/` |
 | `tools/holo-art.py` | Turns black-on-white line art into the line and hull masks the Mission Map uses.  Needs Pillow.  Usage: `python3 tools/holo-art.py <art.png> campaigns/<name>/<prefix>` |
 | `js/stage-fx.js` | TV effects: the screen fade, the HOLD screen, and the R.O.C.K. wipe |
@@ -75,7 +75,7 @@ Foundry serves this whole folder as the module `omniscreen`, so the pages open a
 
 A map-table hologram of the whole mission, for the question "where are we?"  It is a location and progress map, which is different from the tactical map that Foundry owns (D-010).
 
-`state.mmap` holds the map id, the current step, the FLASH ON ADVANCE switch, and the flash timer (`until`, `returnTo`).  ADVANCE, BACK, and a click on any step set `step`.  With FLASH on, a step change switches the TV to `map` and sets `until`.  The control page checks four times a second and goes back to `returnTo` when it runs out, so a reload doesn't lose it.  SHOW ON TV clears `until`, so the map stays up.  Steps before the current one count as done, so a jump forward marks the skipped steps done too.
+`state.mmap` holds the map id, the current step, the FLASH ON ADVANCE switch, and the flash timer (`until`, `returnTo`).  ADVANCE, BACK, and the step dropdown set `step`.  With FLASH on, a step change switches the TV to `map` and sets `until`.  The control page checks four times a second and goes back to `returnTo` when it runs out, so a reload doesn't lose it.  SHOW ON TV clears `until`, so the map stays up.  Steps before the current one count as done, so a jump forward marks the skipped steps done too.
 
 **A map pack** is one script, `campaigns/<name>/mission-map.js`, that pushes an object onto `OMS.MISSION_MAPS`:
 

@@ -161,12 +161,4 @@ body.held .top{border-bottom-color:var(--accent)}
 .mm-ctl-go button{flex:1}
 .mm-ctl-tv{margin:10px 0}
 .mm-ctl-tv .screen-btn{flex:1 1 140px}
-.mm-ctl-steps{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:4px}
-.mm-ctl-step{width:100%;display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 10px;text-align:left;font-size:13px;letter-spacing:.04em}
-.mm-ctl-n{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px}
-.mm-ctl-t{flex:1;min-width:0}
-.mm-ctl-secret{font-size:11px;color:#ff6ad5;border:1px solid #ff6ad5;padding:1px 5px}
-.mm-ctl-step.done{color:var(--dim)}
-.mm-ctl-step.done .mm-ctl-n{background:var(--line);border-color:var(--line);color:var(--text)}
-.mm-ctl-step.on{background:#000;border-color:var(--accent);color:var(--accent);font-weight:700}
-.mm-ctl-step.on .mm-ctl-n{background:var(--accent);border-color:var(--accent);color:#000}
+.mm-ctl-pick{width:100%;margin-bottom:10px}

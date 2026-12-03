@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="omniscreen-version" content="0.16.0">
+<meta name="omniscreen-version" content="0.16.1">
 <title>OMNISCREEN // GM control</title>
-<link rel="stylesheet" href="css/control.css?v=0.16.0">
+<link rel="stylesheet" href="css/control.css?v=0.16.1">
 </head>
 <body>
 <header class="top">
@@ -138,8 +138,8 @@
         <button type="button" id="mmShow" class="screen-btn" data-screen="map" title="Put the mission map on the TV and keep it there">SHOW ON TV</button>
         <label class="leet plain" title="ADVANCE or a jump puts the map on the TV for a few seconds, then goes back to what was up"><input type="checkbox" id="mmFlash"> FLASH ON ADVANCE</label>
       </div>
-      <ol class="mm-ctl-steps" id="mmCtlSteps"></ol>
-      <p class="hint">Click a step to jump there.  Players skip around, so any step works.  Places always show on the TV.  A step marked SECRET shows ??? there until the party reaches it.</p>
+      <select id="mmCtlSteps" class="mm-ctl-pick" title="Jump to any step.  Players skip around, so any step works."></select>
+      <p class="hint">Pick a step to jump there.  Players skip around, so any step works.  Places always show on the TV.  A step marked SECRET shows ??? there until the party reaches it.</p>
     </section>
 
     <section class="card">
@@ -165,19 +165,19 @@
 
 <footer class="foot">v<span id="ver"></span>.  Put the TV window on the TV, then press F or double-click it for full screen.</footer>
 
-<script src="js/config.js?v=0.16.0"></script>
-<script src="js/content.js?v=0.16.0"></script>
-<script src="js/roster.js?v=0.16.0"></script>
-<script src="js/combat.js?v=0.16.0"></script>
-<script src="js/worlds.js?v=0.16.0"></script>
-<script src="campaigns/remnant/mission-map.js?v=0.16.0"></script>
-<script src="js/sync.js?v=0.16.0"></script>
-<script src="js/foundry-feed.js?v=0.16.0"></script>
-<script src="js/barks.js?v=0.16.0"></script>
-<script src="js/chatter-auto.js?v=0.16.0"></script>
-<script src="js/combat-control.js?v=0.16.0"></script>
-<script src="js/takeover-control.js?v=0.16.0"></script>
-<script src="js/missionmap-control.js?v=0.16.0"></script>
-<script src="js/control.js?v=0.16.0"></script>
+<script src="js/config.js?v=0.16.1"></script>
+<script src="js/content.js?v=0.16.1"></script>
+<script src="js/roster.js?v=0.16.1"></script>
+<script src="js/combat.js?v=0.16.1"></script>
+<script src="js/worlds.js?v=0.16.1"></script>
+<script src="campaigns/remnant/mission-map.js?v=0.16.1"></script>
+<script src="js/sync.js?v=0.16.1"></script>
+<script src="js/foundry-feed.js?v=0.16.1"></script>
+<script src="js/barks.js?v=0.16.1"></script>
+<script src="js/chatter-auto.js?v=0.16.1"></script>
+<script src="js/combat-control.js?v=0.16.1"></script>
+<script src="js/takeover-control.js?v=0.16.1"></script>
+<script src="js/missionmap-control.js?v=0.16.1"></script>
+<script src="js/control.js?v=0.16.1"></script>
 </body>
 </html>
