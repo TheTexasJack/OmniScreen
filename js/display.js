@@ -49,7 +49,7 @@
   fillAll('.js-title', C.title);
   fillAll('.js-campaign', C.campaign);
   $('scanTag').textContent = C.scan.tag;
-  $('advKicker').textContent = OMS.ADVENTURE.tag;
+  $('advGame').textContent = OMS.ADVENTURE.game.title;
 
   function tickClock() {
     var d = new Date();

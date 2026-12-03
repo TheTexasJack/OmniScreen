@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="omniscreen-version" content="0.13.0">
+<meta name="omniscreen-version" content="0.14.0">
 <title>OMNISCREEN // TV</title>
-<link rel="stylesheet" href="css/display.css?v=0.13.0">
+<link rel="stylesheet" href="css/display.css?v=0.14.0">
 </head>
 <body>
 <div id="stage" class="stage">
@@ -91,15 +91,17 @@
 
   <!-- ADVENTURE: R.O.C.K.'s idle RPG in the town of Mossbottom -->
   <section class="screen" data-screen="adventure" id="advScreen">
-    <header class="bar">
-      <div class="bar-l"><b class="js-title"></b><span id="advKicker"></span></div>
-      <div class="bar-c" id="advTag"></div>
-      <div class="bar-r js-clock">--:--</div>
-    </header>
-    <div class="adv">
-      <canvas id="advCanvas" class="adv-map"></canvas>
-      <div class="adv-cap" id="advCap"><div class="adv-cap-h" id="advCapH"></div><div class="adv-cap-t" id="advCapT"></div></div>
-      <aside class="adv-sheet" id="advSheet"></aside>
+    <div class="ag">
+      <header class="ag-top">
+        <div class="ag-top-l" id="advGame"></div>
+        <div class="ag-top-c" id="advTag"></div>
+        <div class="ag-top-r js-clock">--:--</div>
+      </header>
+      <aside class="ag-left" id="advSheet"></aside>
+      <canvas id="advCanvas" class="ag-field"></canvas>
+      <div class="ag-cap" id="advCap"><div class="ag-cap-h" id="advCapH"></div><div class="ag-cap-t" id="advCapT"></div></div>
+      <aside class="ag-right" id="advRight"></aside>
+      <canvas id="advIntro" class="ag-intro"></canvas>
     </div>
   </section>
 
@@ -136,18 +138,18 @@
   <div class="scan" aria-hidden="true"></div>
 </div>
 
-<script src="js/config.js?v=0.13.0"></script>
-<script src="js/content.js?v=0.13.0"></script>
-<script src="js/roster.js?v=0.13.0"></script>
-<script src="js/combat.js?v=0.13.0"></script>
-<script src="js/worlds.js?v=0.13.0"></script>
-<script src="js/sync.js?v=0.13.0"></script>
-<script src="js/combat-display.js?v=0.13.0"></script>
-<script src="js/takeover-display.js?v=0.13.0"></script>
-<script src="js/scan-display.js?v=0.13.0"></script>
-<script src="js/adventure-content.js?v=0.13.0"></script>
-<script src="js/adventure-display.js?v=0.13.0"></script>
-<script src="js/stage-fx.js?v=0.13.0"></script>
-<script src="js/display.js?v=0.13.0"></script>
+<script src="js/config.js?v=0.14.0"></script>
+<script src="js/content.js?v=0.14.0"></script>
+<script src="js/roster.js?v=0.14.0"></script>
+<script src="js/combat.js?v=0.14.0"></script>
+<script src="js/worlds.js?v=0.14.0"></script>
+<script src="js/sync.js?v=0.14.0"></script>
+<script src="js/combat-display.js?v=0.14.0"></script>
+<script src="js/takeover-display.js?v=0.14.0"></script>
+<script src="js/scan-display.js?v=0.14.0"></script>
+<script src="js/adventure-content.js?v=0.14.0"></script>
+<script src="js/adventure-display.js?v=0.14.0"></script>
+<script src="js/stage-fx.js?v=0.14.0"></script>
+<script src="js/display.js?v=0.14.0"></script>
 </body>
 </html>

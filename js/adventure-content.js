@@ -23,7 +23,10 @@
     labels: {
       level: 'LEVEL', xp: 'XP', gold: 'GOLD',
       accepted: 'QUESTS ACCEPTED', done: 'COMPLETED', failed: 'FAILED', rate: 'SUCCESS RATE',
-      now: 'CURRENT QUEST', log: 'QUEST LOG', none: 'Looking for work'
+      now: 'CURRENT QUEST', log: 'QUEST LOG', none: 'Looking for work',
+      inventory: 'INVENTORY', companions: 'COMPANIONS', journal: 'JOURNAL', riding: 'RIDING', unknown: '?',
+      items: 'ITEMS', abilities: 'ABILITIES', record: 'QUEST RECORD', character: 'CHARACTER',
+      latest: 'Newest find:', visiting: 'STOPPING BY', empty: 'Nothing yet.  Give it time.'
     },
     stats: [
       { id: 'might', label: 'MIGHT' },
@@ -265,12 +268,66 @@
       { id: 'flower', name: 'A flower', price: 70, line: 'ROCK buys a flower to wear.  It is the nicest thing about him.' },
       { id: 'cape', name: 'A tiny cape', price: 110, line: 'ROCK buys a tiny cape.  It does not help.  It looks great.' },
       { id: 'monocle', name: 'A monocle', price: 150, line: 'ROCK buys a monocle.  Very distinguished.  Very rock.' },
-      { id: 'pebble', name: 'A pet pebble', price: 200, line: 'ROCK adopts a pet pebble.  It follows him everywhere.  Somehow.' },
+      { id: 'pebble', name: 'A pet pebble', price: 200, line: 'ROCK adopts a pet pebble.  It joins his companions.  Somehow it keeps up.' },
       { id: 'shield', name: 'A shield', price: 260, line: 'ROCK buys a shield he cannot hold.  It leans on him.' },
       { id: 'sword', name: 'A sword', price: 330, line: 'ROCK buys a sword.  The smith sticks it in him for safekeeping.' },
-      { id: 'lantern', name: 'A lantern', price: 420, line: 'ROCK buys a lantern.  Now he is a rock you can see at night.' },
+      { id: 'lantern', name: 'A lantern', price: 420, line: 'ROCK buys a lantern.  He cannot hold it.  It goes in the bag.' },
       { id: 'crown', name: 'A gold crown', price: 700, line: 'ROCK buys a gold crown.  He does not give it back this time either.' }
     ],
+
+    // Loot.  A finished quest always drops one, a failed one sometimes does (consolation prize).
+    // at: places that tend to drop it.  rare: only epic quests drop it.
+    loot: [
+      { id: 'boot', name: 'Soggy Boot', at: ['tavern', 'pond'] },
+      { id: 'cheese', name: 'Wheel of Cheese', at: ['tavern', 'bakery', 'farm'] },
+      { id: 'tooth', name: 'Goblin Tooth', at: ['cave', 'gate'] },
+      { id: 'letter', name: 'Undelivered Letter', at: ['bakery', 'well', 'pip'] },
+      { id: 'spectacles', name: 'Cracked Spectacles', at: ['hall', 'well'] },
+      { id: 'turnip', name: 'Suspicious Turnip', at: ['farm', 'mill'] },
+      { id: 'tail', name: 'Rat Tail', at: ['tavern', 'graveyard'] },
+      { id: 'book', name: 'Overdue Book', at: ['tower', 'well', 'pip'] },
+      { id: 'spoon', name: 'Bent Spoon', at: ['smith', 'bakery'] },
+      { id: 'mushroom', name: 'Mystery Mushroom', at: ['tower', 'graveyard', 'cave'] },
+      { id: 'feather', name: 'Pigeon Feather', at: ['hall', 'gate', 'mill'] },
+      { id: 'key', name: 'Rusty Key', at: ['smith', 'graveyard', 'hall'] },
+      { id: 'button', name: 'Shiny Button', at: ['pip', 'pond', 'tavern'] },
+      { id: 'moonstone', name: 'Moonstone Shard', at: [], rare: true }
+    ],
+
+    // Companions: critters that ride along or stop by.  Ids match an event's vis, plus the pet pebble from the shop.
+    pets: [
+      { id: 'bird', name: 'Pigeon' }, { id: 'frog', name: 'Frog' }, { id: 'cat', name: 'The Tree Cat' },
+      { id: 'butterfly', name: 'Butterfly' }, { id: 'squirrel', name: 'Squirrel' }, { id: 'snail', name: 'Snail' },
+      { id: 'sheep', name: 'Sheep' }, { id: 'kid', name: 'Little Pip' }, { id: 'minirock', name: 'Tiny R.O.C.K.' },
+      { id: 'pebble', name: 'Pet Pebble' }
+    ],
+
+    // The game around the game: R.O.C.K. is playing an RPG and picked himself as the avatar.
+    game: {
+      title: 'MOSSBOTTOM',
+      sub: 'A HERO RISES (SLOWLY)',
+      menu: ['NEW GAME', 'CONTINUE', 'OPTIONS', 'CREDITS'],
+      footer: 'PRESS ANY BUTTON.  ANY OF THEM.  PLEASE.',
+      steps: { ancestry: 'CHOOSE YOUR ANCESTRY', cls: 'CHOOSE YOUR CLASS', name: 'NAME YOUR HERO', abilities: 'ROLL YOUR ABILITIES', begin: 'BEGIN YOUR ADVENTURE' },
+      ancestries: [
+        { id: 'human', name: 'HUMAN', desc: 'Versatile.  Ambitious.  Squishy.' },
+        { id: 'elf', name: 'ELF', desc: 'Graceful.  Long lived.  Will mention it.' },
+        { id: 'dwarf', name: 'DWARF', desc: 'Sturdy and bearded.  Close, but no.' },
+        { id: 'halfling', name: 'HALFLING', desc: 'Lucky.  Hungry.  Small.' },
+        { id: 'rock', name: 'ROCK', desc: 'Is a rock.' }
+      ],
+      classDesc: { wizard: 'Bends reality.  Reality bends back.', barbarian: 'Pure rage.  Very slow rage.', thief: 'Unseen, mostly because nobody looks at rocks.' },
+      heroName: 'R.O.C.K.',
+      maxed: 'MAX',
+      stepOf: 'STEP {n} OF {m}',
+      chosen: 'CHOSEN',
+      keys: ['ABCDEFGHIJKLM', 'NOPQRSTUVWXYZ', '.'],
+      end: 'END',
+      reroll: 'REROLL',
+      accept: 'ACCEPT',
+      dice: 'The dice are also rocks.',
+      player: 'PLAYER 1'
+    },
 
     // Generic quest giver lines, used when a quest has none of its own.
     angry: ['I\'m telling the guild!', 'One star.  Would not hire again.', 'That was MY quest!', 'You took the advance, didn\'t you?',
@@ -296,6 +353,8 @@
       titleLead: 'THE HERO KNOWN AS: ',
       noTitle: 'NO TITLE YET.  GIVE IT TIME.',
       shopHead: 'SHOPPING',
+      loot: 'LOOT: {item}',
+      petNew: 'NEW COMPANION: {pet}',
       toShop: 'ROCK has gold burning a hole where his pocket would be.  He heads for Anvil and Daughters.',
       bought: 'BOUGHT: {item}',
       title: 'NEW TITLE: {title}',

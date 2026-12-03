@@ -2,6 +2,15 @@
 
 Newest at the top.
 
+## v0.14.0 (2026-12-03)
+
+- Adventure: a new look.  The screen now feels like an RPG that R.O.C.K. is playing: dark wood, brass plaques, parchment cards, and a serif font, with no OmniScreen scanlines.
+- Adventure: a title screen.  MOSSBOTTOM, A HERO RISES (SLOWLY), and a NEW GAME menu, with R.O.C.K. in the bottom right holding a tiny controller.  Then a short character creation: he looks at human, elf, dwarf, and halfling and picks ROCK, picks his rolled class, types his name, and rolls his abilities (ROCKNESS stamped MAX).  About 27 seconds, then the town fades in.
+- Adventure: the town stays clear.  Gear and critters no longer pile onto R.O.C.K.
+- Adventure: an inventory on the right.  Shop gear and quest loot (14 kinds, from a Soggy Boot to a rare Moonstone Shard) fill a 5 by 5 grid with counts, and the newest find glows.  A finished quest always drops loot, and a failed one sometimes does.
+- Adventure: a companions panel.  Each critter that lands on him or stops by is added to the panel.  Critters he hasn't met show a question mark, and the one with him now glows.
+- Adventure: the character sheet moved to the left: portrait with his class hat, level and class, title, XP, gold, abilities, quest record, and current quest.  The quest log is now the Journal under the companions.
+
 ## v0.13.0 (2026-12-03)
 
 - Adventure: events show up in the town.  A pigeon, frog, cat, or butterfly lands on R.O.C.K. and rides along for a while, a squirrel, snail, sheep, or tiny R.O.C.K. stops beside him, Little Pip runs up, coins and hearts float, and rain falls over the whole view.

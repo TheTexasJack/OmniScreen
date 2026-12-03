@@ -344,6 +344,21 @@ try {
     check(GEAR.includes(it.id) && it.price > 0 && typeof it.line === 'string', `adventure shop item ${it.id} is drawn and priced`);
     if (i) check(it.price > AD.shop[i - 1].price, `adventure shop: ${it.id} costs more than the one before`);
   });
+  // Inventory and companions: every item and critter has an icon painter in js/adventure-display.js.
+  const advSrc = read('js/adventure-display.js');
+  const iconKeys = new Set([...advSrc.matchAll(/^ {4}(\w+): function \(\)/gm)].map((m) => m[1]));
+  const petIconKeys = new Set([...(advSrc.match(/var PET_ICON = \{([^}]*)\}/) || ['', ''])[1].matchAll(/(\w+): \[/g)].map((m) => m[1]));
+  const lootIds = (AD.loot || []).map((x) => x.id);
+  check(lootIds.length >= 10 && new Set(lootIds).size === lootIds.length, 'adventure: 10+ loot items with unique ids');
+  check((AD.loot || []).some((x) => x.rare), 'adventure: a rare loot item exists');
+  for (const it of [].concat(AD.shop || [], AD.loot || [])) if (it.id !== 'pebble') check(iconKeys.has(it.id), `adventure item ${it.id} has an icon`);
+  for (const x of AD.loot || []) check(typeof x.name === 'string' && x.at.every((k) => !!AD.places[k]), `adventure loot ${x.id}: name and known places`);
+  for (const x of AD.pets || []) check(iconKeys.has(x.id) || petIconKeys.has(x.id), `adventure companion ${x.id} has an icon`);
+  for (const ev of [].concat(AD.events || [], AD.rare || [])) if (ev.vis && !['coin', 'heart', 'rain'].includes(ev.vis)) check((AD.pets || []).some((x) => x.id === ev.vis), `adventure critter ${ev.vis} is a companion`);
+  check(AC.invSlots >= 10 && AC.leftWidth + AC.rightWidth < CFG.stage.width - 800, 'adventure: inventory slots and side panels leave room for the town');
+  const G = AD.game || {};
+  check(Array.isArray(G.menu) && G.menu.length && (G.ancestries || []).some((x) => x.id === 'rock') && clsIds.every((k) => G.classDesc && G.classDesc[k]), 'adventure: title screen and character creation words');
+  check(['title', 'ancestry', 'cls', 'name', 'abilities', 'begin'].every((k) => AC.intro && AC.intro[k] > 0), 'adventure: every intro step has a length');
   for (const T of AD.titles || []) check(['acc', 'done', 'fail', 'level', 'items', 'events', 'moss'].includes(T.kind) && T.n > 0 && T.title, `adventure title ${T.title} has a known counter`);
   const fxKeys = statIds.concat(['gold', 'xp', 'mossZero']);
   for (const ev of [].concat(AD.events || [], AD.rare || [])) for (const k of Object.keys(ev.fx || {})) check(fxKeys.includes(k), `adventure event fx ${k} is known: ${ev.t.slice(0, 40)}`);
@@ -388,6 +403,7 @@ try {
   check(run.level >= 5, `adventure sim: number go up (level ${run.level})`);
   check(run.items >= 2 && run.title, `adventure sim: he shops and earns titles (${run.items} items, ${run.title})`);
   check(run.log <= AC.logLines && run.bubbles <= AC.maxBubbles, 'adventure sim: log and bubbles stay capped');
+  check(run.inv >= 5 && run.inv <= AC.invSlots && run.pets >= 1, `adventure sim: loot and companions arrive (${run.inv} kinds of loot, ${run.pets} companions)`);
 } catch (e) { check(false, `adventure checks failed: ${e.message}`); }
 
 // ---------- Pages: version stamp and local links ----------

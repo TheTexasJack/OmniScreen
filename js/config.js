@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.13.0';
+  OMS.VERSION = '0.14.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -92,8 +92,15 @@
     // The run is simulated in fixed steps from the seed and start time the control page sends,
     // so the TV and the control-page preview show the same hero.
     adventure: {
-      panelWidth: 600,          // px, the hero sheet on the right
+      leftWidth: 440,           // px, the character sheet on the left
+      rightWidth: 440,          // px, inventory, companions, and journal on the right
+      topHeight: 64,            // px, the brass bar across the top
       captionHeight: 150,       // px, the story line under the town
+      invSlots: 25,             // inventory grid (5 by 5)
+      lootFailChance: 0.25,     // a failed quest still drops loot this often
+      // The opening: title screen, then character creation, then the town.  Seconds for each part.
+      intro: { title: 6, ancestry: 6, cls: 5, name: 4, abilities: 4, begin: 1.6 },
+      introFade: 0.8,           // seconds the title screen takes to fade into the town
       tileW: 96, tileH: 48,     // one isometric tile in world pixels
       zoom: 1.5,                // world pixels to stage pixels (closer = R.O.C.K. easier to spot)
       ghostAlpha: 0.45,         // R.O.C.K. shows through buildings at this opacity

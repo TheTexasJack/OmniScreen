@@ -387,49 +387,78 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 .ps .r{opacity:0;transform:translateY(12px)}
 .ps.go .r{animation:rise .5s ease forwards;animation-delay:calc(var(--i,0) * var(--step,160ms))}
 
-/* ---------- Adventure idler: the town on the left, the hero sheet on the right ---------- */
-.adv-on .scan{opacity:.35}
-.adv{position:absolute;left:0;right:0;top:96px;bottom:0}
-.adv-map{position:absolute;left:0;top:0;width:calc(100% - var(--adv-panel,600px));height:calc(100% - var(--adv-cap,150px));display:block}
-.adv-cap{position:absolute;left:0;bottom:0;width:calc(100% - var(--adv-panel,600px));height:var(--adv-cap,150px);
-  background:#120d07;border-top:4px solid var(--accent);padding:16px 36px;display:flex;flex-direction:column;justify-content:center;gap:6px}
-.adv-cap-h{font-size:24px;letter-spacing:.14em;color:var(--accent);font-weight:700;text-transform:uppercase}
-.adv-cap-t{font-size:36px;line-height:1.2;color:#fff6e0}
-.adv-cap.tone-win{border-top-color:#5fe07a} .adv-cap.tone-win .adv-cap-h{color:#5fe07a}
-.adv-cap.tone-fail{border-top-color:#ff5a4a} .adv-cap.tone-fail .adv-cap-h{color:#ff5a4a}
-.adv-cap.tone-quest .adv-cap-h{color:#ffd84a}
-.adv-cap.tone-event{border-top-color:#7fc8ff} .adv-cap.tone-event .adv-cap-h{color:#7fc8ff}
-.adv-sheet{position:absolute;right:0;top:0;bottom:0;width:var(--adv-panel,600px);background:var(--panel);border-left:2px solid var(--line);
-  padding:22px 30px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
-.as-k{font-size:17px;letter-spacing:.16em;color:var(--dim)}
-.as-title{border-bottom:2px solid var(--line);padding-bottom:10px}
-.as-hero{display:flex;align-items:baseline;justify-content:space-between}
-.as-name{font-size:44px;letter-spacing:.12em;color:var(--line-hi);font-weight:700}
-.as-cls{font-size:30px;letter-spacing:.16em;color:var(--accent);font-weight:700}
-.as-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.as-lvl,.as-gold{border:2px solid var(--line);padding:6px 16px;background:#000}
-.as-lvl-n{font-size:76px;line-height:1;color:var(--text);font-variant-numeric:tabular-nums;font-weight:700}
-.as-gold-n{font-size:76px;line-height:1;color:#ffd84a;font-variant-numeric:tabular-nums;font-weight:700}
-.as-lvl.flash{border-color:#ffd84a;animation:asFlash .5s steps(2) 5}
-@keyframes asFlash{50%{background:#3a2c00}}
-.as-xp-k{display:flex;justify-content:space-between;font-size:20px;letter-spacing:.14em;color:var(--dim)}
-.as-xp-v{color:#7fe0ff;font-variant-numeric:tabular-nums}
-.as-xp-track{height:20px;border:2px solid var(--line);background:#000;margin-top:4px}
-.as-xp-fill{height:100%;width:0;background:#7fe0ff;transition:width .4s}
-.as-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.as-stat{border:1px solid var(--line);padding:6px 4px;text-align:center}
-.as-stat .as-k{font-size:13px;letter-spacing:.08em}
-.as-stat-v{font-size:34px;color:var(--text);font-variant-numeric:tabular-nums;font-weight:700}
-.as-tally{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.as-t{border:1px solid var(--line);padding:6px 12px}
-.as-t .as-k{font-size:15px}
-.as-t-v{font-size:44px;line-height:1.05;font-variant-numeric:tabular-nums;font-weight:700}
-.as-t.acc .as-t-v{color:var(--accent)} .as-t.win .as-t-v{color:#5fe07a} .as-t.fail .as-t-v{color:#ff5a4a} .as-t.rate .as-t-v{color:var(--text)}
-.as-title{font-size:22px;letter-spacing:.08em;color:#ff9de0;margin-top:-6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.as-now-v{font-size:30px;color:#ffd84a;line-height:1.2;min-height:72px}
-.as-log{flex:1;min-height:0;overflow:hidden}
-.as-log ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
-.as-log li{font-size:27px;line-height:1.25;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.as-log li:first-child{color:var(--text)}
-.as-log li.lg-win{color:#5fe07a} .as-log li.lg-fail{color:#ff7a6a} .as-log li.lg-acc{color:var(--accent)}
-.as-log li.lg-level{color:#ffd84a;font-weight:700} .as-log li.lg-day{color:#7fc8ff}
+/* ---------- Adventure idler: R.O.C.K. playing an RPG.  Its own look: wood, brass and parchment. ---------- */
+.adv-on .scan{display:none}
+.ag{position:absolute;inset:0;font-family:Georgia,"DejaVu Serif","Liberation Serif",serif;color:#3a2614;
+  --wood:#2b1a0e; --wood2:#3d2615; --brass:#c9a24a; --brass-hi:#f0d58a; --brass-lo:#7a5a22;
+  --parch:#f1e3bf; --parch2:#e3cf9f; --ink:#3a2614; --ink-dim:#7a6040; --wax:#9a2e1e; --leaf:#2f6b2f; --sky:#2c5c8a;
+  background:var(--wood);
+  background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 9px,rgba(255,220,160,.04) 9px 11px,transparent 11px 23px)}
+.ag-top{position:absolute;left:0;right:0;top:0;height:var(--ag-top,64px);display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;background:linear-gradient(#4a2e18,#2b1a0e);border-bottom:4px solid var(--brass);box-shadow:0 2px 0 var(--brass-lo)}
+.ag-top-l{font-size:36px;letter-spacing:.24em;color:var(--brass-hi);font-weight:700;text-shadow:0 2px 0 #000}
+.ag-top-l::before,.ag-top-l::after{content:"\2726";color:var(--brass);font-size:22px;margin:0 14px;vertical-align:middle}
+.ag-top-c{font-size:26px;letter-spacing:.18em;color:var(--parch2);font-style:italic}
+.ag-top-r{font-size:34px;color:var(--brass-hi);font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.ag-field{position:absolute;left:var(--ag-left,440px);top:var(--ag-top,64px);display:block;
+  outline:4px solid var(--brass);outline-offset:-4px}
+.ag-cap{position:absolute;left:var(--ag-left,440px);right:var(--ag-right,440px);bottom:0;height:var(--ag-cap,150px);
+  background:linear-gradient(var(--parch),var(--parch2));border:4px solid var(--brass);border-top-width:6px;
+  padding:12px 34px;display:flex;flex-direction:column;justify-content:center;gap:4px;box-shadow:inset 0 0 40px rgba(122,90,34,.45)}
+.ag-cap-h{font-size:24px;letter-spacing:.16em;color:var(--wax);font-weight:700;text-transform:uppercase}
+.ag-cap-t{font-size:34px;line-height:1.2;color:var(--ink)}
+.ag-cap.tone-win .ag-cap-h{color:var(--leaf)} .ag-cap.tone-fail .ag-cap-h{color:var(--wax)}
+.ag-cap.tone-quest .ag-cap-h{color:#8a5a00} .ag-cap.tone-event .ag-cap-h{color:var(--sky)}
+.ag-left,.ag-right{position:absolute;top:var(--ag-top,64px);bottom:0;padding:16px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.ag-left{left:0;width:var(--ag-left,440px)} .ag-right{right:0;width:var(--ag-right,440px)}
+.ag-intro{position:absolute;left:0;top:0;z-index:5;display:block}
+/* A parchment card in a brass frame, with a brass plaque for its name */
+.ag-card{background:linear-gradient(var(--parch),var(--parch2));border:3px solid var(--brass);box-shadow:0 0 0 3px var(--wood),0 0 0 5px var(--brass-lo),inset 0 0 24px rgba(122,90,34,.35);
+  padding:10px 14px;position:relative}
+.ag-plaque{display:block;margin:-10px -14px 8px;padding:4px 0;text-align:center;font-size:20px;letter-spacing:.24em;font-weight:700;color:#2b1a0e;
+  background:linear-gradient(var(--brass-hi),var(--brass) 55%,var(--brass-lo));border-bottom:2px solid var(--brass-lo)}
+.ag-k{font-size:15px;letter-spacing:.14em;color:var(--ink-dim);font-weight:700}
+.ag-hero{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+.ag-port{width:150px;height:160px;display:block;background:radial-gradient(#5a7a8a,#22333c);border:3px solid var(--brass);box-shadow:inset 0 0 18px #000}
+.ag-name{font-size:38px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
+.ag-cls{font-size:22px;letter-spacing:.1em;color:var(--wax);font-weight:700;margin-top:2px}
+.ag-title{font-size:19px;font-style:italic;color:#6a3d8a;margin-top:6px;line-height:1.2;max-height:48px;overflow:hidden}
+.ag-xp{margin-top:10px}
+.ag-xp-k{display:flex;justify-content:space-between;font-size:17px;letter-spacing:.12em;color:var(--ink-dim);font-weight:700}
+.ag-xp-v{font-variant-numeric:tabular-nums;color:var(--ink)}
+.ag-xp-track{height:18px;border:2px solid var(--brass-lo);background:#2b1a0e;margin-top:3px;border-radius:9px;overflow:hidden}
+.ag-xp-fill{height:100%;width:0;background:linear-gradient(#9fe08a,#3f8a2f);transition:width .4s}
+.ag-gold{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:20px;letter-spacing:.14em;font-weight:700;color:var(--ink-dim)}
+.ag-gold b{font-size:40px;color:#8a5a00;font-variant-numeric:tabular-nums;letter-spacing:0}
+.ag-gold b::before{content:"\25CF";color:#e8b830;font-size:30px;margin-right:8px;text-shadow:0 0 0 #7a5a22}
+.ag-stat{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed rgba(122,90,34,.5);padding:3px 2px}
+.ag-stat:last-child{border-bottom:0}
+.ag-stat span{font-size:21px;letter-spacing:.12em;font-weight:700;color:var(--ink-dim)}
+.ag-stat b{font-size:32px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.ag-stat.main span{color:var(--wax)}
+.ag-rec{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.ag-rec div{font-size:14px;letter-spacing:.1em;color:var(--ink-dim);font-weight:700}
+.ag-rec b{display:block;font-size:36px;line-height:1.05;letter-spacing:0;font-variant-numeric:tabular-nums}
+.ag-rec .acc b{color:#8a5a00} .ag-rec .win b{color:var(--leaf)} .ag-rec .fail b{color:var(--wax)} .ag-rec .rate b{color:var(--ink)}
+.ag-now{flex:1;min-height:0}
+.ag-now-v{font-size:24px;line-height:1.25;color:var(--ink);font-style:italic}
+.ag-lvl.flash{animation:agFlash .5s steps(2) 5}
+@keyframes agFlash{50%{background:#f0d58a}}
+/* Right side: inventory grid, companions, journal */
+.ag-grid{display:grid;gap:6px}
+.ag-slot{position:relative;aspect-ratio:1;background:radial-gradient(#4a3020,#24160c);border:2px solid var(--brass-lo);box-shadow:inset 0 0 10px #000}
+.ag-slot canvas{position:absolute;inset:0;width:100%;height:100%}
+.ag-slot.new{border-color:var(--brass-hi);box-shadow:0 0 12px var(--brass-hi),inset 0 0 10px #000}
+.ag-slot .n{position:absolute;right:3px;bottom:0;font-size:17px;font-weight:700;color:var(--brass-hi);text-shadow:0 1px 0 #000,0 0 3px #000}
+.ag-slot .q{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:rgba(201,162,74,.35);font-weight:700}
+.ag-slot.ride{border-color:#9fe08a;animation:agRide 1.2s ease-in-out infinite}
+@keyframes agRide{50%{box-shadow:0 0 16px #9fe08a,inset 0 0 10px #000}}
+.ag-latest{font-size:19px;color:var(--ink);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:italic}
+.ag-latest b{font-style:normal;color:#8a5a00}
+.ag-ride{font-size:19px;color:var(--leaf);margin-top:8px;font-weight:700;letter-spacing:.06em;min-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-journal{flex:1;min-height:0;overflow:hidden}
+.ag-journal ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.ag-journal li{font-size:19px;line-height:1.25;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-journal li:first-child{color:var(--ink);font-weight:700}
+.ag-journal li.lg-win{color:var(--leaf)} .ag-journal li.lg-fail{color:var(--wax)} .ag-journal li.lg-acc{color:#8a5a00}
+.ag-journal li.lg-level{color:#6a3d8a} .ag-journal li.lg-day{color:var(--sky)}

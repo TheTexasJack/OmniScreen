@@ -21,7 +21,7 @@ Approved scope: five screens driven by hand from the GM laptop.  Target is done 
 | 7 | Dry run on the TV | Nathan |
 | 8 | Foundry bridge: the Combat HUD follows Foundry's combat tracker.  Install and test steps in [FOUNDRY.md](FOUNDRY.md) | v0.7.0 showed nothing in Nathan's test.  v0.8.0 adds CONNECT TO FOUNDRY and clear status, waiting on Nathan |
 | 9 | Control page: one compact grid (party green, enemies red: name, type, HP, heat, structure, stress, status, round order) with one shared action panel below | Next, after step 8 checks out |
-| 11 | Adventure idler: R.O.C.K.'s idle RPG screen for when the table waits (ADVENTURE button on the Screen card) | Built (v0.12.0), visibility v0.12.1, event drawings, titles, shop, bigger text v0.13.0 |
+| 11 | Adventure idler: R.O.C.K.'s idle RPG screen for when the table waits (ADVENTURE button on the Screen card) | Built (v0.12.0), visibility v0.12.1, event drawings, titles, shop, bigger text v0.13.0, tavern look with inventory, companions, and title screen v0.14.0 (awaiting Nathan's OK) |
 | 10 | Auto chatter from Foundry: triggers, voices by folder, AI voice and name, ASK / AUTO / OFF | First slice done (v0.11.0), waiting on Nathan |
 
 Out of scope for Saturday: LM Studio, live stats, live voice.  Stretch: a slot for pre-rendered ElevenLabs lines.
