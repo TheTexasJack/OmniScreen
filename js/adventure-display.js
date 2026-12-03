@@ -692,15 +692,15 @@
   }
 
   // R.O.C.K. and his class hat.
-  function drawRock(t) {
+  function drawRock(t, ghost) {
     var r = S.rock, p = iso(r.x, r.y), w = CFG.rockPx, h = w * (rockImg.naturalHeight || 694) / (rockImg.naturalWidth || 640);
     var bob = Math.sin(t * 2.4) * 5, tilt = 0, hop = 0;
     if (r.moving) tilt = Math.sin(t * 9) * 0.07;
     if (S.phase === 'try') tilt = Math.sin(t * 16) * 0.05;
     if (S.phase === 'result' && S.cap && S.cap.tone === 'win') hop = Math.abs(Math.sin(t * 7)) * 18;
     if (S.phase === 'rest') { bob = 0; }
-    ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], w * 0.42, w * 0.16, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,216,74,' + (0.55 + Math.sin(t * 3) * 0.25) + ')'; ctx.lineWidth = 4;
+    if (!ghost) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], w * 0.42, w * 0.16, 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(255,216,74,' + (0.75 + Math.sin(t * 3) * 0.25) + ')'; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.ellipse(p[0], p[1], w * 0.5, w * 0.2, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.save();
     ctx.translate(p[0], p[1] - 2 - (bob + hop) * w / 128);
@@ -872,7 +872,8 @@
     if (night > 0) {
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalCompositeOperation = 'multiply';
-      ctx.fillStyle = 'rgba(' + Math.round(255 - 175 * night) + ',' + Math.round(255 - 160 * night) + ',' + Math.round(255 - 90 * night) + ',1)';
+      var nd = CFG.nightDark;
+      ctx.fillStyle = 'rgba(' + Math.round(255 - nd[0] * night) + ',' + Math.round(255 - nd[1] * night) + ',' + Math.round(255 - nd[2] * night) + ',1)';
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
       ctx.restore();
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -883,6 +884,12 @@
       }
       ctx.restore();
     }
+
+    // R.O.C.K. once more on top, see-through: he shows through buildings, and stays lit at night.
+    // Where nothing covers him this lands on his own pixels, so it changes nothing.
+    ctx.globalAlpha = Math.max(CFG.ghostAlpha, night * CFG.nightRockAlpha);
+    drawRock(t, true);
+    ctx.globalAlpha = 1;
 
     // Place names: the current goal stands out
     var hotPlace = S.cur != null && (S.phase === 'walk' || S.phase === 'try' || S.phase === 'result' || S.phase === 'event') ? A.quests[S.cur].at : (S.goal && S.goal.kind === 'board') || S.phase === 'board' ? 'board' : null;

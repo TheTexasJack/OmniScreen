@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.12.0';
+  OMS.VERSION = '0.12.1';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -95,7 +95,10 @@
       panelWidth: 600,          // px, the hero sheet on the right
       captionHeight: 150,       // px, the story line under the town
       tileW: 96, tileH: 48,     // one isometric tile in world pixels
-      zoom: 1.25,               // world pixels to stage pixels
+      zoom: 1.5,                // world pixels to stage pixels (closer = R.O.C.K. easier to spot)
+      ghostAlpha: 0.45,         // R.O.C.K. shows through buildings at this opacity
+      nightRockAlpha: 0.85,     // at night he is drawn again on top of the dark, about this bright
+      nightDark: [130, 120, 60],   // how much red, green, blue the night takes away (0 to 255)
       simHz: 60,                // simulation steps per second
       maxCatchUpSteps: 20000,   // most steps run in one frame when catching up (a late preview, a hidden tab)
       previewFps: 15,           // the control-page preview redraws at most this often

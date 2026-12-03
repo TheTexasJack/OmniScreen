@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.12.1 (2026-12-03)
+
+- Adventure: R.O.C.K. is easier to find on the TV.  He shows through buildings (see-through), stays lit at night, the camera sits closer (zoom 1.5), the night is lighter, and his gold ring is brighter.
+
 ## v0.12.0 (2026-12-03)
 
 - New TV screen: **Adventure**, an idle RPG for when the table is waiting.  R.O.C.K. rolls Wizard, Barbarian, or Thief, waddles around the isometric town of Mossbottom, takes every quest on the board, and finishes only the ones a rock can do.  Angry quest givers, random events, rare easter eggs, a day and night cycle, and a hero sheet where the numbers go up: level, XP, gold, five stats (MOSS grows on its own), and quests accepted against completed.
