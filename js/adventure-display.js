@@ -101,6 +101,9 @@
     S.day = 1; S.night = false;
     S.capId = 0; S.cap = null;
     S.levelFlash = 0;
+    S.vis = null;                     // the critter or effect drawn for the current event
+    S.events = 0; S.items = []; S.shopNext = 0;
+    S.titles = []; S.title = ''; S.titleT = 0;
     S.wander = [];
     for (var i = 0; i < TOWN.wanderers; i++) {
       var p = walkable[Math.floor(rand() * walkable.length)];
@@ -194,6 +197,13 @@
   function nextQuest() {
     S.cur = null;
     if (!S.queue.length) {
+      var it = nextItem();
+      if (it && S.gold >= it.price) {
+        var sh = TOWN.places.smith.spot;
+        caption(A.lines.shopHead, A.lines.toShop, 'event');
+        walkTo(sh[0], sh[1], { kind: 'shop' });
+        return;
+      }
       if (S.night && rand() < CFG.nightRestChance) {
         var tv = TOWN.places.tavern.spot;
         walkTo(tv[0], tv[1], { kind: 'rest' });
@@ -230,6 +240,10 @@
       S.phase = 'try'; S.stepI = 0; S.timer = CFG.trySeconds;
       caption(A.tierWords[q.tier - 1] + ': ' + q.t.toUpperCase(), q.tr[0], 'quest');
       bubble('rock', drawFrom('fbag', S.cls.flavor), 'class', CFG.trySeconds * q.tr.length);
+    } else if (g.kind === 'shop') {
+      S.phase = 'shop'; S.timer = CFG.shopSeconds;
+      buy();
+      S.mood.smith = { kind: 'happy', until: S.t + CFG.shopSeconds };
     } else if (g.kind === 'rest') {
       S.phase = 'rest'; S.timer = CFG.restSeconds;
       caption(A.places.tavern.name, A.lines.rest, 'event');
@@ -274,9 +288,44 @@
     S.lastEvent = S.t;
     var ev = rand() < CFG.rareShare ? drawFrom('rbag', A.rare) : drawFrom('ebag', A.events);
     S.resumeCap = S.cap;
+    S.events++;
+    if (ev.vis) S.vis = { kind: ev.vis, until: S.t + (RIDERS[ev.vis] ? CFG.visRideSeconds : CFG.eventSeconds) };
     caption('MEANWHILE', ev.t, 'event');
     applyFx(ev.fx);
     S.phase = 'event'; S.timer = CFG.eventSeconds;
+  }
+
+  var RIDERS = { bird: 1, frog: 1, cat: 1, butterfly: 1, minirock: 1, kid: 1 };
+
+  // Titles: the newest one earned shows under his name.
+  function titleCount(kind) {
+    if (kind === 'items') return S.items.length;
+    if (kind === 'moss') return S.st.moss;
+    return S[kind] || 0;
+  }
+  function checkTitles() {
+    A.titles.forEach(function (T, i) {
+      if (S.titles[i] || titleCount(T.kind) < T.n) return;
+      S.titles[i] = true;
+      S.title = T.title;
+      log(fill(A.lines.title, { title: T.title }), 'level');
+      bubble('rock', T.title, 'level', 3.5);
+      if (!S.catching) fx.burst(S.rock.x, S.rock.y, '#ff9de0');
+    });
+  }
+
+  // The gold shop
+  function nextItem() { return S.shopNext < A.shop.length ? A.shop[S.shopNext] : null; }
+  function buy() {
+    var it = nextItem();
+    if (!it || S.gold < it.price) return;
+    S.gold -= it.price;
+    S.items.push(it.id);
+    S.shopNext++;
+    pop('-' + it.price + ' GOLD', '#ffd84a');
+    caption(fill(A.lines.bought, { item: it.name.toUpperCase() }), it.line, 'win');
+    log(fill(A.lines.bought, { item: it.name }), 'acc');
+    if (!S.catching) fx.burst(S.rock.x, S.rock.y, '#ffd84a');
   }
 
   function moveAlong(m, speed, dt) {   // returns true when the path is done
@@ -320,6 +369,9 @@
       }
     });
 
+    if (S.vis && S.vis.until <= S.t) S.vis = null;
+    S.titleT += dt;
+    if (S.titleT >= CFG.titleCheckSeconds) { S.titleT = 0; checkTitles(); }
     var r = S.rock;
     r.moving = false;
     switch (S.phase) {
@@ -365,6 +417,7 @@
         if (S.timer <= 0) nextQuest();
         break;
       case 'rest':
+      case 'shop':
         S.timer -= dt;
         if (S.timer <= 0) goBoard();
         break;
@@ -706,8 +759,14 @@
     ctx.translate(p[0], p[1] - 2 - (bob + hop) * w / 128);
     ctx.rotate(tilt);
     ctx.scale(r.face, 1);
+    var u = w / 128, has = function (id) { return S.items.indexOf(id) !== -1; };
+    if (has('cape')) {                  // behind him
+      var wv = Math.sin(t * 5) * 6 * u;
+      poly([[-0.05 * w, -0.72 * h], [0.1 * w, -0.7 * h], [-0.3 * w + wv, -0.08 * h], [-0.62 * w + wv, -0.18 * h]], '#c8322b');
+    }
     if (rockImg.complete && rockImg.naturalWidth) ctx.drawImage(rockImg, -w / 2, -h, w, h);
     else { ctx.fillStyle = '#7d9a7a'; ctx.beginPath(); ctx.arc(0, -h / 2, w / 2.4, 0, Math.PI * 2); ctx.fill(); }
+    drawGear(t, w, h, u, has);
     // Hat sits on the rock's crown, about 60% across and 30% down the token.
     var hk = w / 128;   // hats were drawn for a 128 px rock; scale them with him
     ctx.translate(w * 0.12, -h * 0.66); ctx.scale(hk, hk);
@@ -730,10 +789,129 @@
       poly([[hx - 24, hy + 4], [hx - 54, hy + 2 + tail], [hx - 50, hy + 16 + tail], [hx - 24, hy + 12]], '#c8322b');
     }
     ctx.restore();
+    if (has('pebble')) {                // the pet pebble trots behind him
+      var pb = Math.abs(Math.sin(t * 7)) * 6 * u, px = p[0] - r.face * w * 0.62;
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(px, p[1] + 2, 9 * u * 1.6, 4 * u * 1.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#9a9488'; ctx.beginPath(); ctx.ellipse(px, p[1] - 6 * u - pb, 11 * u * 1.4, 8 * u * 1.4, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(px + r.face * 4 * u, p[1] - 10 * u - pb, 3, 3);
+    }
+    if (has('lantern') && !ghost) glows.push([p[0] + r.face * 0.48 * w, p[1] - 0.3 * h, 70]);
+    if (S.vis) drawVis(S.vis.kind, t, p, w, h, ghost);
+    var baseAlpha = ctx.globalAlpha;
     if (S.phase === 'rest') {
       ctx.font = 'bold 26px ' + FONT; ctx.fillStyle = '#e8f0ff'; ctx.textAlign = 'center';
       for (var z = 0; z < 3; z++) { var ph = (t * 0.5 + z / 3) % 1; ctx.globalAlpha = 1 - ph; ctx.fillText('z', p[0] + 16 + ph * 24, p[1] - h - 6 - ph * 50); }
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = baseAlpha;
+    }
+  }
+
+  // Gear from the shop, in his own coordinates (he faces +x; y runs from -h at the top to 0 at his feet).
+  function drawGear(t, w, h, u, has) {
+    if (has('sword')) {                 // stuck in his back
+      ctx.strokeStyle = '#d9dde4'; ctx.lineWidth = 5 * u * 1.4;
+      ctx.beginPath(); ctx.moveTo(-0.18 * w, -0.62 * h); ctx.lineTo(-0.42 * w, -1.05 * h); ctx.stroke();
+      ctx.strokeStyle = '#8a5a2a'; ctx.lineWidth = 6 * u * 1.4;
+      ctx.beginPath(); ctx.moveTo(-0.3 * w, -0.8 * h); ctx.lineTo(-0.16 * w, -0.86 * h); ctx.stroke();
+    }
+    if (has('shield')) {                // leaning on his side
+      ctx.fillStyle = '#8a5a2a'; ctx.beginPath(); ctx.arc(-0.36 * w, -0.24 * h, 17 * u * 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#c9ccd2'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#c9ccd2'; ctx.beginPath(); ctx.arc(-0.36 * w, -0.24 * h, 5 * u * 1.4, 0, Math.PI * 2); ctx.fill();
+    }
+    if (has('eyes')) {
+      var jx = Math.sin(t * 11) * 2 * u, jy = Math.cos(t * 7) * 2 * u;
+      [0.16, 0.36].forEach(function (ex) {
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex * w, -0.5 * h, 9 * u * 1.4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#1a1a1a'; ctx.beginPath(); ctx.arc(ex * w + jx, -0.5 * h + jy, 4 * u * 1.4, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    if (has('monocle')) {
+      ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0.36 * w, -0.5 * h, 12 * u * 1.4, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0.36 * w, -0.5 * h + 12 * u * 1.4); ctx.quadraticCurveTo(0.3 * w, -0.2 * h, 0.2 * w, -0.25 * h); ctx.stroke();
+    }
+    if (has('lantern')) {
+      var lx = 0.48 * w, ly = -0.3 * h + Math.sin(t * 4) * 2;
+      ctx.strokeStyle = '#3a3a3a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(lx, ly - 12 * u); ctx.lineTo(lx, ly - 4 * u); ctx.stroke();
+      ctx.fillStyle = '#ffe28a'; ctx.fillRect(lx - 6 * u * 1.4, ly - 4 * u, 12 * u * 1.4, 14 * u * 1.4);
+      ctx.strokeStyle = '#3a3a3a'; ctx.strokeRect(lx - 6 * u * 1.4, ly - 4 * u, 12 * u * 1.4, 14 * u * 1.4);
+    }
+    if (has('flower')) {
+      var fx0 = -0.3 * w, fy0 = -0.78 * h;
+      ctx.strokeStyle = '#3f8a3a'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(fx0, fy0); ctx.lineTo(fx0 - 4 * u, fy0 - 22 * u); ctx.stroke();
+      ctx.fillStyle = '#ff8fb1';
+      for (var k = 0; k < 5; k++) { var a = k / 5 * Math.PI * 2 + t; ctx.beginPath(); ctx.arc(fx0 - 4 * u + Math.cos(a) * 7 * u, fy0 - 22 * u + Math.sin(a) * 7 * u, 5 * u * 1.3, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = '#ffe36b'; ctx.beginPath(); ctx.arc(fx0 - 4 * u, fy0 - 22 * u, 4 * u * 1.3, 0, Math.PI * 2); ctx.fill();
+    }
+    if (has('crown')) {                 // perched on top of whatever hat he has
+      var cx = 0.12 * w, cy = -h * 0.66 - 64 * u;
+      poly([[cx - 16 * u, cy], [cx + 16 * u, cy], [cx + 18 * u, cy - 18 * u], [cx + 8 * u, cy - 8 * u], [cx, cy - 22 * u], [cx - 8 * u, cy - 8 * u], [cx - 18 * u, cy - 18 * u]], '#ffd84a');
+    }
+  }
+
+  // The critter or effect for the current event.
+  function drawVis(kind, t, p, w, h, ghost) {
+    var top = p[1] - h * 0.95, cx = p[0], u = w / 56;
+    if (kind === 'bird') {
+      var peck = Math.max(0, Math.sin(t * 6)) * 3;
+      ctx.fillStyle = '#8a8f99'; ctx.beginPath(); ctx.ellipse(cx + 4, top, 9 * u, 6 * u, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#6a6f79'; ctx.beginPath(); ctx.arc(cx + 12 * u, top - 5 * u + peck, 5 * u, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f2a23a'; poly([[cx + 16 * u, top - 6 * u + peck], [cx + 22 * u, top - 4 * u + peck], [cx + 16 * u, top - 2 * u + peck]], '#f2a23a', false);
+      ctx.fillStyle = '#111'; ctx.fillRect(cx + 13 * u, top - 7 * u + peck, 2, 2);
+    } else if (kind === 'frog') {
+      var hop = Math.max(0, Math.sin(t * 3)) * 4;
+      ctx.fillStyle = '#4caf50'; ctx.beginPath(); ctx.ellipse(cx, top - hop, 10 * u, 7 * u, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx - 5 * u, top - 7 * u - hop, 3.5 * u, 0, Math.PI * 2); ctx.arc(cx + 5 * u, top - 7 * u - hop, 3.5 * u, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.fillRect(cx - 6 * u, top - 8 * u - hop, 2, 2); ctx.fillRect(cx + 4 * u, top - 8 * u - hop, 2, 2);
+    } else if (kind === 'cat') {
+      var br = 1 + Math.sin(t * 2) * 0.05;
+      ctx.fillStyle = '#e8913a'; ctx.beginPath(); ctx.ellipse(cx, top + 2, 15 * u * br, 8 * u, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 12 * u, top - 3 * u, 6 * u, 0, Math.PI * 2); ctx.fill();
+      poly([[cx + 8 * u, top - 7 * u], [cx + 10 * u, top - 13 * u], [cx + 13 * u, top - 8 * u]], '#e8913a', false);
+      poly([[cx + 13 * u, top - 8 * u], [cx + 16 * u, top - 13 * u], [cx + 17 * u, top - 6 * u]], '#e8913a', false);
+      ctx.strokeStyle = '#c46e22'; ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.moveTo(cx - 14 * u, top + 2); ctx.quadraticCurveTo(cx - 22 * u, top + 10 * u, cx - 8 * u, top + 8 * u); ctx.stroke();
+      if (!ghost) { ctx.font = 'bold ' + Math.round(12 * u) + 'px ' + FONT; ctx.fillStyle = '#e8f0ff'; ctx.textAlign = 'center'; ctx.fillText('z', cx + 22 * u, top - 14 * u - (t * 8 % 8)); }
+    } else if (kind === 'butterfly') {
+      var bx = cx + Math.sin(t * 1.3) * 18 * u, by = top - 18 * u + Math.sin(t * 2.1) * 6 * u, f = Math.abs(Math.sin(t * 14));
+      ctx.fillStyle = '#b28cff';
+      ctx.beginPath(); ctx.ellipse(bx - 5 * u * f, by, 6 * u * f + 1, 5 * u, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ff8fb1';
+      ctx.beginPath(); ctx.ellipse(bx + 5 * u * f, by, 6 * u * f + 1, 5 * u, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'squirrel' || kind === 'snail' || kind === 'sheep' || kind === 'minirock') {
+      var sx = cx + w * 0.75, sy = p[1];
+      ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(sx, sy + 2, 12 * u, 5 * u, 0, 0, Math.PI * 2); ctx.fill();
+      if (kind === 'squirrel') {
+        ctx.fillStyle = '#9a5a2a'; ctx.beginPath(); ctx.ellipse(sx, sy - 8 * u, 6 * u, 8 * u, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx + 3 * u, sy - 17 * u, 4.5 * u, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#b8743a'; ctx.beginPath(); ctx.ellipse(sx - 9 * u, sy - 14 * u + Math.sin(t * 6) * 2, 6 * u, 12 * u, -0.4, 0, Math.PI * 2); ctx.fill();
+      } else if (kind === 'snail') {
+        var crawl = (t * 3) % 30 * u;
+        ctx.fillStyle = '#c8b27a'; ctx.beginPath(); ctx.ellipse(sx + crawl, sy - 3 * u, 10 * u, 3 * u, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#a0603a'; ctx.beginPath(); ctx.arc(sx - 2 * u + crawl, sy - 9 * u, 7 * u, 0, Math.PI * 2); ctx.fill();
+      } else if (kind === 'sheep') {
+        var lean = Math.sin(t * 1.5) * 2;
+        ctx.fillStyle = '#f4f2ec';
+        [[-6, -12], [0, -16], [6, -12], [0, -9], [-3, -18], [4, -19]].forEach(function (c) { ctx.beginPath(); ctx.arc(sx + c[0] * u - lean, sy + c[1] * u, 6 * u, 0, Math.PI * 2); ctx.fill(); });
+        ctx.fillStyle = '#2b2b2b'; ctx.beginPath(); ctx.ellipse(sx - 11 * u - lean, sy - 15 * u, 4 * u, 5 * u, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(sx - 4 * u, sy - 6 * u, 2, 6 * u); ctx.fillRect(sx + 4 * u, sy - 6 * u, 2, 6 * u);
+      } else if (rockImg.complete && rockImg.naturalWidth) {
+        var mw = w * 0.45, mh = mw * rockImg.naturalHeight / rockImg.naturalWidth, mb = Math.abs(Math.sin(t * 8)) * 3;
+        ctx.save(); ctx.translate(sx, sy - mb); ctx.scale(-1, 1); ctx.drawImage(rockImg, -mw / 2, -mh, mw, mh); ctx.restore();
+      }
+    } else if (kind === 'kid') {
+      drawPeep(S.rock.x + 0.7, S.rock.y + 0.35, LOOK.pip, t, 'happy', 3);
+    } else if (kind === 'coin') {
+      var cy = top - 14 * u - Math.abs(Math.sin(t * 4)) * 10 * u, spin = Math.cos(t * 8);
+      ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(1, Math.abs(spin) * 8 * u), 8 * u, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#b8860b'; ctx.lineWidth = 2; ctx.stroke();
+    } else if (kind === 'heart') {
+      ctx.font = 'bold ' + Math.round(18 * u) + 'px ' + FONT; ctx.fillStyle = '#ff6fa0'; ctx.textAlign = 'center';
+      for (var hi = 0; hi < 3; hi++) { var ph = (t * 0.6 + hi / 3) % 1; ctx.globalAlpha *= 1; ctx.fillText('\u2665', cx - 14 * u + hi * 14 * u, top - 6 * u - ph * 30 * u); }
+    } else if (kind === 'rain') {          // a little cloud over him; the streaks are drawn over the whole view
+      var dr = Math.sin(t) * 4;
+      ctx.fillStyle = '#8f9bb0';
+      [[-12, 0, 11], [0, -6, 13], [12, 0, 11], [4, 3, 10]].forEach(function (c) { ctx.beginPath(); ctx.arc(cx + c[0] * u + dr, top - 30 * u + c[1] * u, c[2] * u, 0, Math.PI * 2); ctx.fill(); });
     }
   }
 
@@ -885,6 +1063,20 @@
       ctx.restore();
     }
 
+    if (S.vis && S.vis.kind === 'rain') {
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.strokeStyle = 'rgba(190,210,255,0.45)'; ctx.lineWidth = 2;
+      var rt = performance.now() / 1000;
+      ctx.beginPath();
+      for (var ri = 0; ri < 140; ri++) {
+        var rx = (hash(ri, 7) * VIEW_W + rt * 60) % VIEW_W, ry = (hash(ri, 3) * VIEW_H + rt * 900) % VIEW_H;
+        ctx.moveTo(rx, ry); ctx.lineTo(rx - 6, ry + 22);
+      }
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(40,60,100,0.12)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      ctx.restore();
+    }
+
     // R.O.C.K. once more on top, see-through: he shows through buildings, and stays lit at night.
     // Where nothing covers him this lands on his own pixels, so it changes nothing.
     ctx.globalAlpha = Math.max(CFG.ghostAlpha, night * CFG.nightRockAlpha);
@@ -946,6 +1138,8 @@
     hud.cls = el('div', 'as-cls');
     top.appendChild(hud.name); top.appendChild(hud.cls);
     sheet.appendChild(top);
+    hud.title = el('div', 'as-title');
+    sheet.appendChild(hud.title);
     var lv = el('div', 'as-lvl');
     lv.appendChild(el('div', 'as-k', L.level));
     hud.level = el('div', 'as-lvl-n');
@@ -991,6 +1185,7 @@
   function setText(key, node, text) { if (shown[key] !== text) { shown[key] = text; node.textContent = text; } }
   function updateSheet() {
     setText('cls', hud.cls, S.cls.name);
+    setText('title', hud.title, S.title ? A.lines.titleLead + S.title : A.lines.noTitle);
     setText('level', hud.level, String(S.level));
     setText('gold', hud.gold, String(S.gold));
     var need = xpNeed(S.level);
@@ -1079,7 +1274,7 @@
     S.catching = true;
     var n = Math.floor(seconds / DT);
     for (var i = 0; i < n; i++) step(DT);
-    var out = { level: S.level, xp: S.xp, gold: S.gold, acc: S.acc, done: S.done, fail: S.fail, day: S.day, cls: S.cls.id, log: S.log.length, bubbles: S.bubbles.length, st: S.st };
+    var out = { vis: S.vis ? S.vis.kind : null, phase: S.phase, items: S.items.length, title: S.title, events: S.events, level: S.level, xp: S.xp, gold: S.gold, acc: S.acc, done: S.done, fail: S.fail, day: S.day, cls: S.cls.id, log: S.log.length, bubbles: S.bubbles.length, st: S.st };
     S = keep;
     return out;
   };

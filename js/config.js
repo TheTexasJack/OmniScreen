@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.12.1';
+  OMS.VERSION = '0.13.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -111,6 +111,9 @@
       trySeconds: 3.6,          // each step of an attempt
       resultSeconds: 4.8,       // the outcome stays up this long
       eventSeconds: 5,          // a random event pauses the walk this long
+      visRideSeconds: 14,       // a critter that lands on him (bird, frog, cat...) rides along this long
+      shopSeconds: 5,           // time spent buying gear
+      titleCheckSeconds: 0.5,   // how often new titles are checked
       eventChancePerSec: 0.07,  // while walking
       eventCooldownSec: 18,     // at least this long between events
       rareShare: 0.06,          // share of events picked from the rare (easter egg) list
@@ -125,7 +128,7 @@
       gold: { win: [[8, 20], [25, 50], [70, 140]] },
       levelStats: { main: 2, other: 1, rockness: 1 },   // stat gains per level
       mossPerMinute: 1,         // MOSS grows on its own
-      logLines: 7,              // quest log lines on the sheet
+      logLines: 5,              // quest log lines on the sheet (fewer, bigger)
       maxParticles: 40, maxBubbles: 4
     },
 

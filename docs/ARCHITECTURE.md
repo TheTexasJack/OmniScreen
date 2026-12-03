@@ -97,5 +97,5 @@ An idle screen for when the table is waiting.  R.O.C.K. rolls a class (Wizard, B
 
 The run is a fixed-step simulation (`simHz` in config) driven only by that seed, so the TV and the control-page preview show the same hero at the same moment.  A window that opens late, or comes back to the screen after a while, fast-forwards in chunks (`maxCatchUpSteps`).  The simulation only runs while the screen is showing.  Everything that could grow is capped (quest log, bubbles, particles), so it can run all night.
 
-Tuning lives in `adventure` in `js/config.js`: pace, XP and gold, the day length, and `winShare`, the share of quests a rock can surely do.  The town map is `adventureTown` in the same file.  The smoke test checks that every place is reachable and runs 40 minutes of the simulation headless.
+Tuning lives in `adventure` in `js/config.js`: pace, XP and gold, the day length, and `winShare`, the share of quests a rock can surely do.  The town map is `adventureTown` in the same file.  Events can name a `vis` (a critter or effect drawn on or beside him), the shop list in `js/adventure-content.js` is bought in order, and titles are milestones on the run's counters.  The smoke test checks that every place is reachable and runs 40 minutes of the simulation headless.
 

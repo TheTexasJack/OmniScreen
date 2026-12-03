@@ -2,6 +2,13 @@
 
 Newest at the top.
 
+## v0.13.0 (2026-12-03)
+
+- Adventure: events show up in the town.  A pigeon, frog, cat, or butterfly lands on R.O.C.K. and rides along for a while, a squirrel, snail, sheep, or tiny R.O.C.K. stops beside him, Little Pip runs up, coins and hearts float, and rain falls over the whole view.
+- Adventure: titles.  Milestones earn him a title under his name on the hero sheet (THE EAGER, THE UNRELIABLE, LOAD BEARING, LEGENDARY LETDOWN, and 11 more).
+- Adventure: the gold shop.  When he can afford the next piece of gear he walks to Anvil and Daughters and buys it: googly eyes, a flower, a tiny cape, a monocle, a pet pebble that follows him, a shield, a sword stuck in his back, a lantern, and a gold crown.  Each one shows on him.  About five by the 40 minute mark; the crown takes a long night.
+- Adventure: bigger hero sheet text.  The quest log shows five lines at a size you can read from across the table.
+
 ## v0.12.1 (2026-12-03)
 
 - Adventure: R.O.C.K. is easier to find on the TV.  He shows through buildings (see-through), stays lit at night, the camera sits closer (zoom 1.5), the night is lighter, and his gold ring is brighter.

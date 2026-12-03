@@ -402,7 +402,8 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 .adv-sheet{position:absolute;right:0;top:0;bottom:0;width:var(--adv-panel,600px);background:var(--panel);border-left:2px solid var(--line);
   padding:22px 30px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
 .as-k{font-size:17px;letter-spacing:.16em;color:var(--dim)}
-.as-hero{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--line);padding-bottom:10px}
+.as-title{border-bottom:2px solid var(--line);padding-bottom:10px}
+.as-hero{display:flex;align-items:baseline;justify-content:space-between}
 .as-name{font-size:44px;letter-spacing:.12em;color:var(--line-hi);font-weight:700}
 .as-cls{font-size:30px;letter-spacing:.16em;color:var(--accent);font-weight:700}
 .as-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -424,10 +425,11 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 .as-t .as-k{font-size:15px}
 .as-t-v{font-size:44px;line-height:1.05;font-variant-numeric:tabular-nums;font-weight:700}
 .as-t.acc .as-t-v{color:var(--accent)} .as-t.win .as-t-v{color:#5fe07a} .as-t.fail .as-t-v{color:#ff5a4a} .as-t.rate .as-t-v{color:var(--text)}
-.as-now-v{font-size:26px;color:#ffd84a;line-height:1.25;min-height:66px}
+.as-title{font-size:22px;letter-spacing:.08em;color:#ff9de0;margin-top:-6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as-now-v{font-size:30px;color:#ffd84a;line-height:1.2;min-height:72px}
 .as-log{flex:1;min-height:0;overflow:hidden}
 .as-log ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
-.as-log li{font-size:21px;line-height:1.25;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as-log li{font-size:27px;line-height:1.25;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .as-log li:first-child{color:var(--text)}
 .as-log li.lg-win{color:#5fe07a} .as-log li.lg-fail{color:#ff7a6a} .as-log li.lg-acc{color:var(--accent)}
 .as-log li.lg-level{color:#ffd84a;font-weight:700} .as-log li.lg-day{color:#7fc8ff}

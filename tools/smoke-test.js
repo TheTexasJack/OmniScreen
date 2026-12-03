@@ -337,6 +337,14 @@ try {
     if (q.ok !== 'win') check(typeof q.lose === 'string', `adventure quest "${q.t}": lose line`);
   }
   for (let tier = 1; tier <= 3; tier++) check((AD.quests || []).some((q) => q.tier === tier && q.ok === 'win') && (AD.quests || []).some((q) => q.tier === tier && q.ok !== 'win'), `adventure: tier ${tier} has sure wins and others`);
+  const VIS = ['bird', 'frog', 'cat', 'butterfly', 'squirrel', 'snail', 'sheep', 'minirock', 'kid', 'coin', 'heart', 'rain'];
+  for (const ev of [].concat(AD.events || [], AD.rare || [])) if (ev.vis) check(VIS.includes(ev.vis), `adventure event vis ${ev.vis} is drawn: ${ev.t.slice(0, 40)}`);
+  const GEAR = ['eyes', 'flower', 'cape', 'monocle', 'pebble', 'shield', 'sword', 'lantern', 'crown'];
+  (AD.shop || []).forEach((it, i) => {
+    check(GEAR.includes(it.id) && it.price > 0 && typeof it.line === 'string', `adventure shop item ${it.id} is drawn and priced`);
+    if (i) check(it.price > AD.shop[i - 1].price, `adventure shop: ${it.id} costs more than the one before`);
+  });
+  for (const T of AD.titles || []) check(['acc', 'done', 'fail', 'level', 'items', 'events', 'moss'].includes(T.kind) && T.n > 0 && T.title, `adventure title ${T.title} has a known counter`);
   const fxKeys = statIds.concat(['gold', 'xp', 'mossZero']);
   for (const ev of [].concat(AD.events || [], AD.rare || [])) for (const k of Object.keys(ev.fx || {})) check(fxKeys.includes(k), `adventure event fx ${k} is known: ${ev.t.slice(0, 40)}`);
   // Every string follows the prose rules.
@@ -378,6 +386,7 @@ try {
   check(run.acc > 60 && run.done + run.fail >= run.acc - AC.questsPerVisit[1] - 1, `adventure sim: quests keep flowing in 40 min (${run.acc} taken)`);
   check(run.done / Math.max(1, run.done + run.fail) < 0.4, `adventure sim: most quests fail (${run.done} of ${run.done + run.fail} done)`);
   check(run.level >= 5, `adventure sim: number go up (level ${run.level})`);
+  check(run.items >= 2 && run.title, `adventure sim: he shops and earns titles (${run.items} items, ${run.title})`);
   check(run.log <= AC.logLines && run.bubbles <= AC.maxBubbles, 'adventure sim: log and bubbles stay capped');
 } catch (e) { check(false, `adventure checks failed: ${e.message}`); }
 
