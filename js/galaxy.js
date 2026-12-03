@@ -274,9 +274,11 @@
     sky.appendChild(cv);
     skyEl.map = { cv: cv, pad: BAKE_PAD, scale: MS };
     var img = new Image();
-    img.onload = function () { cv.getContext('2d').drawImage(img, 0, 0, size, size); };
+    // Draw it before the loop starts, so the one-time cost lands on the black opening frame, not mid-spin.
+    img.onload = img.onerror = function () { if (img.naturalWidth) cv.getContext('2d').drawImage(img, 0, 0, size, size); mapReady = true; if (onMapReady) onMapReady(); };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
   }
+  var mapReady = false, onMapReady = null;
   bakeMap();
 
   // ---------- Tables: map markers, routes ----------
@@ -466,7 +468,8 @@
     spinning = on;
     skyEl.spinGlow.cv.style.visibility = on ? 'visible' : 'hidden';
     if (!on) skyEl.spin.cv.style.visibility = 'hidden';
-    skyEl.near.cv.style.visibility = on ? 'hidden' : 'visible';
+    // Kept on screen at almost no opacity during the spin, so the browser has it ready when the map appears.
+    skyEl.near.cv.style.opacity = on ? '0.002' : '';
   }
   function spin(secs, done) {
     spinMode(true);
@@ -536,7 +539,9 @@
     if (s === 'finale') {
       light('all'); showCard(null, true);
       others.forEach(function (x) { setTrail(x, 1); });
-      if (instant) setCam(OVERVIEW); else flyTo(OVERVIEW, C.flySeconds, function () { holdOn(OVERVIEW, C.finaleSeconds); });
+      // The finale card takes the bottom right, so the map slides up and left to keep every mission tag clear.
+      var fb = [OVERVIEW[0] + C.finaleShift[0], OVERVIEW[1] + C.finaleShift[1], OVERVIEW[2], OVERVIEW[3]];
+      if (instant) setCam(fb); else flyTo(fb, C.flySeconds, function () { holdOn(fb, C.finaleSeconds); });
       return next(i, C.finaleSeconds + C.flySeconds);
     }
     var x = others[s];
@@ -554,5 +559,6 @@
 
   setCam(OVERVIEW);
   requestAnimationFrame(frame);
-  go(hold != null ? hold : 0);
+  function begin() { go(hold != null ? hold : 0); }
+  if (mapReady) begin(); else onMapReady = begin;
 })();

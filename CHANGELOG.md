@@ -2,6 +2,12 @@
 
 Newest at the top.
 
+## v0.18.1 (2026-12-03)
+
+- Galaxy Map: the closing overview slides up and left (`finaleShift` in `js/config.js`), so the "Story so far" card no longer covers the Errans Inter Astra mission tag.
+- The license acknowledgement at the bottom left sits on a dark backing, so map labels behind it can't run into the small print.
+- Smoother opening: the baked map is drawn before the loop starts, and the map pictures stay loaded on the graphics card during the spin, so the hand-off from spin to map has nothing new to load.  On Beast in Firefox, the title was the slowest part of the loop (worst frame 23 fps).
+
 ## v0.18.0 (2026-12-03)
 
 - Galaxy Map: the still parts of the map are now drawn once into a big picture at start.  That covers region fills, every name and note, worlds, lanes, and the Cascade Line.  The camera slides and scales that picture the same way it moves the stars.  Firefox used to redraw every word and shape on each frame of a camera move, and that is the likely cause of the stutter on Beast.  Borders, gates, ships, routes and mission markers stay live.  The look is unchanged.
