@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.17.0';
+  OMS.VERSION = '0.17.1';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -41,8 +41,9 @@
       galaxyRadius: 880,
       glow: 0.85,                // strength of the soft bloom on the spiral arms
       glowBlur: 5,               // bloom softness, in quarter-size pixels
+      farScale: 0.8,             // the far stars are single dots, so their canvas can be smaller
       starScale: 1.6,            // star field is drawn at this multiple of map units, for sharp zooms
-      twinkles: 160,             // bright stars that twinkle
+      twinkles: 90,              // bright stars that twinkle
       shipsPerLane: 2,
       shipSpeed: 42,             // map units per second, before each ship's own jitter
       seed: 7,                   // same sky every load

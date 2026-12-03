@@ -39,7 +39,7 @@
   svg.setAttribute('width', W);
   svg.setAttribute('height', H);
   var layer = {};
-  ['far', 'near', 'twinkle', 'regions', 'lanes', 'lines', 'routes', 'worlds', 'ships', 'missions'].forEach(function (k) {
+  ['twinkle', 'regions', 'lanes', 'lines', 'routes', 'worlds', 'ships', 'missions'].forEach(function (k) {
     layer[k] = el('g', { 'class': 'l-' + k }, svg);
   });
 
@@ -50,9 +50,13 @@
   function gauss(r) { return Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(2 * Math.PI * r()); }
   var R0 = rng(C.seed);
 
-  // ---------- Star field: two canvases, a far layer for parallax and the near spiral arms ----------
-  function canvasLayer(draw, parent, pad) {
-    var S = C.starScale, size = Math.round((1932 + pad * 2) * S);
+  // ---------- Star field: canvases drawn once, then moved only by CSS transforms ----------
+  // The browser hands CSS transforms to the graphics card, so the camera and the title spin never
+  // redraw the stars.  Far layer for parallax, the spiral arms, and a soft bloom copy for the spin.
+  var sky = $('sky'), skyEl = {};
+  var q0 = new URLSearchParams(location.search);
+  function canvasLayer(draw, key, pad) {
+    var S = key === 'far' ? C.farScale : C.starScale, size = Math.round((1932 + pad * 2) * S);
     var cv = document.createElement('canvas');
     cv.width = cv.height = size;
     var g = cv.getContext('2d');
@@ -70,16 +74,33 @@
     g.drawImage(q, 0, 0, size, size);
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
-    parent.canvas = cv; parent.pad = pad;
-    el('image', { href: cv.toDataURL('image/png'), x: -pad, y: -pad, width: 1932 + pad * 2, height: 1932 + pad * 2, preserveAspectRatio: 'none' }, parent);
+    cv.className = 'sky-' + key;
+    sky.appendChild(cv);
+    skyEl[key] = { cv: cv, pad: pad, scale: S };
+    if (key === 'near') {
+      // Half-size copies for the title spin: the galaxy is small on screen then, and a smaller picture
+      // turns faster.  One is plain, one has the extra bloom baked in; the bloom one fades out as it settles.
+      ['spin', 'spinGlow'].forEach(function (name) {
+        var h = document.createElement('canvas');
+        h.width = h.height = Math.round(size / 2);
+        var hg = h.getContext('2d');
+        hg.drawImage(cv, 0, 0, h.width, h.height);
+        if (name === 'spinGlow') {
+          hg.globalCompositeOperation = 'lighter';
+          hg.globalAlpha = C.spinBloom;
+          hg.drawImage(cv, 0, 0, h.width, h.height);
+        }
+        h.className = 'sky-spin'; sky.appendChild(h); skyEl[name] = { cv: h, pad: 0 };
+      });
+    }
   }
   var CX = 966, CY = 966;
   canvasLayer(function (g, S) {
     for (var i = 0; i < C.farStars; i++) {
       g.fillStyle = 'rgba(170,190,235,' + (0.12 + R0() * 0.35) + ')';
-      g.fillRect((R0() * 2700 - 380) * S, (R0() * 2700 - 380) * S, S * 0.8, S * 0.8);
+      g.fillRect((R0() * 2700 - 380) * S, (R0() * 2700 - 380) * S, 1, 1);
     }
-  }, layer.far, 400);
+  }, 'far', 400);
   canvasLayer(function (g, S) {
     var cx = CX * S, cy = CY * S, R = C.galaxyRadius * S, tanP = Math.tan(C.armPitchDeg * Math.PI / 180);
     var haze = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.05);
@@ -109,7 +130,7 @@
       g.fillStyle = 'rgba(255,230,180,' + (0.2 + R0() * 0.5) + ')';
       g.fillRect(cx + bd * Math.cos(ba), cy + bd * Math.sin(ba) * 0.9, S * 0.9, S * 0.9);
     }
-  }, layer.near, 0);
+  }, 'near', 0);
   for (var tw = 0; tw < C.twinkles; tw++) {
     var ta = R0() * 2 * Math.PI, td = C.galaxyRadius * Math.sqrt(R0());
     el('circle', { cx: CX + td * Math.cos(ta), cy: CY + td * Math.sin(ta), r: 1.4 + R0() * 1.6, 'class': 'twinkle',
@@ -252,13 +273,14 @@
     var d = 'M' + start.p.x + ',' + start.p.y + ' Q' + c.x.toFixed(1) + ',' + c.y.toFixed(1) + ' ' + x.p.x + ',' + x.p.y;
     x.c = c;
     x.route = el('path', { d: d, stroke: x.m.color, 'class': 'route' }, layer.routes);
+    x.glow = el('path', { d: d, stroke: x.m.color, 'class': 'trail-glow', pathLength: 1 }, layer.routes);
     x.trail = el('path', { d: d, stroke: x.m.color, 'class': 'trail', pathLength: 1 }, layer.routes);
     x.head = el('circle', { r: 7, fill: x.m.color, 'class': 'head' }, layer.routes);
     setTrail(x, 0);
   });
   function setTrail(x, t) {
     if (!x.trail) return;
-    x.trail.style.strokeDashoffset = (1 - t).toFixed(4);
+    x.trail.style.strokeDashoffset = x.glow.style.strokeDashoffset = (1 - t).toFixed(4);
     var p = bez(start.p, x.c, x.p, t);
     x.head.setAttribute('cx', p.x); x.head.setAttribute('cy', p.y);
     x.head.style.opacity = t > 0 && t < 1 ? 1 : 0;
@@ -318,12 +340,15 @@
   function lerpBox(a, b, e) { return a.map(function (v, i) { return v + (b[i] - v) * e; }); }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   var cam = OVERVIEW.slice();
-  var farLayer = layer.far;
+  var spinning = false;
   function setCam(b) {
     cam = b;
     svg.setAttribute('viewBox', b.map(function (v) { return v.toFixed(2); }).join(' '));
-    var cx = b[0] + b[2] / 2 - CX, cy = b[1] + b[3] / 2 - 1300;
-    farLayer.setAttribute('transform', 'translate(' + (cx * C.parallax).toFixed(1) + ' ' + (cy * C.parallax).toFixed(1) + ')');
+    var k = W / b[2], S = C.starScale, FS = skyEl.far.scale;
+    // Far stars trail the camera a little (parallax).
+    var dx = (b[0] + b[2] / 2 - CX) * C.parallax, dy = (b[1] + b[3] / 2 - 1300) * C.parallax, fp = skyEl.far.pad;
+    skyEl.far.cv.style.transform = 'translate(' + ((dx - fp - b[0]) * k).toFixed(2) + 'px,' + ((dy - fp - b[1]) * k).toFixed(2) + 'px) scale(' + (k / FS).toFixed(5) + ')';
+    if (!spinning) skyEl.near.cv.style.transform = 'translate(' + (-b[0] * k).toFixed(2) + 'px,' + (-b[1] * k).toFixed(2) + 'px) scale(' + (k / S).toFixed(5) + ')';
   }
 
   // A shot is a function of elapsed seconds that returns a camera box.  One runs at a time.
@@ -349,6 +374,8 @@
   }
 
   var last = performance.now();
+  var meter = q0.has('fps') ? $('fps') : null, fpsN = 0, fpsT = performance.now(), fpsLow = 999;
+  if (meter) meter.style.display = 'block';
   function frame() {
     var now = performance.now(), dt = Math.min(0.1, (now - last) / 1000);
     last = now;
@@ -358,14 +385,18 @@
       if (t >= shot.secs && shot.done) { var d = shot.done; shot.done = null; d(); }
     }
     moveShips(dt);
+    if (meter) {
+      fpsN++; if (dt > 0) fpsLow = Math.min(fpsLow, 1 / dt);
+      if (now - fpsT > 1000) { meter.textContent = Math.round(fpsN * 1000 / (now - fpsT)) + ' fps  (worst frame ' + Math.round(fpsLow) + ')'; fpsN = 0; fpsT = now; fpsLow = 999; }
+    }
     requestAnimationFrame(frame);
   }
 
   // ---------- Title: the galaxy spins, tilted, then settles face-on into the map ----------
-  var hero = $('hero'), hg = hero.getContext('2d');
+  // The same arms canvas the map uses, turned with a CSS transform.  Its last frame is the map's own
+  // transform, so the hand-off can't be seen.
   function smooth(t) { return t * t * (3 - 2 * t); }
   function drawHero(p) {
-    // p runs 0..1 over the title.  The last frame matches the map's overview exactly.
     var S = C.starScale, ob = OVERVIEW, k1 = W / ob[2];
     var settle = smooth(Math.max(0, (p - C.spinSettleAt) / (1 - C.spinSettleAt)));
     var k0 = C.spinRadiusPx / C.galaxyRadius;
@@ -374,38 +405,31 @@
     var cx = x0 + (x1 - x0) * settle, cy = y0 + (y1 - y0) * settle;
     var tilt = C.spinTilt + (1 - C.spinTilt) * settle;
     var ang = -C.spinTurns * 2 * Math.PI * Math.pow(1 - p, 2.2);
-    hg.setTransform(1, 0, 0, 1, 0, 0);
-    hg.fillStyle = '#05070d'; hg.fillRect(0, 0, W, H);
-    // Far stars: they settle into the same place the map's parallax layer puts them.
-    var far = layer.far.canvas, fp = layer.far.pad;
-    var fx = (ob[0] + ob[2] / 2 - CX) * C.parallax, fy = (ob[1] + ob[3] / 2 - 1300) * C.parallax;
-    hg.globalAlpha = 0.4 + 0.6 * settle;
-    hg.setTransform(k1 / S, 0, 0, k1 / S, (fx - fp - ob[0]) * k1, (fy - fp - ob[1]) * k1);
-    hg.drawImage(far, 0, 0);
-    hg.globalAlpha = 1;
-    var near = layer.near.canvas;
-    hg.setTransform(1, 0, 0, 1, cx, cy);
-    hg.scale(1, tilt);
-    hg.rotate(ang);
-    hg.scale(k / S, k / S);
-    hg.drawImage(near, -CX * S, -CY * S);
-    // Extra bloom while it spins; it fades to nothing as the map takes over.
-    hg.globalCompositeOperation = 'lighter';
-    hg.globalAlpha = C.spinBloom * (1 - settle);
-    hg.drawImage(near, -CX * S, -CY * S);
-    hg.globalAlpha = 1;
-    hg.globalCompositeOperation = 'source-over';
+    var m = 'translate(' + cx.toFixed(2) + 'px,' + cy.toFixed(2) + 'px) scale(1,' + tilt.toFixed(4) + ') rotate(' + ang.toFixed(5) + 'rad) scale(' + (k / S).toFixed(5) + ') translate(' + (-CX * S).toFixed(1) + 'px,' + (-CY * S).toFixed(1) + 'px)';
+    skyEl.spinGlow.cv.style.transform = m + ' scale(2)';
+    skyEl.spinGlow.cv.style.opacity = (1 - settle).toFixed(3);
+    // The plain copy only needs drawing once the glow starts to fade.  A hidden layer costs nothing.
+    skyEl.spin.cv.style.transform = m + ' scale(2)';
+    skyEl.spin.cv.style.visibility = spinning && settle > 0 ? 'visible' : 'hidden';
+    skyEl.far.cv.style.opacity = (0.4 + 0.6 * settle).toFixed(3);
+  }
+  function spinMode(on) {
+    spinning = on;
+    skyEl.spinGlow.cv.style.visibility = on ? 'visible' : 'hidden';
+    if (!on) skyEl.spin.cv.style.visibility = 'hidden';
+    skyEl.near.cv.style.visibility = on ? 'hidden' : 'visible';
   }
   function spin(secs, done) {
-    document.body.classList.add('spinning');
+    spinMode(true);
     var t0 = performance.now();
     (function step() {
       var p = Math.min(1, (performance.now() - t0) / 1000 / secs);
       drawHero(p);
       if (p < 1) return requestAnimationFrame(step);
-      document.body.classList.remove('spinning');
+      spinMode(false);
+      setCam(cam);
       if (done) done();
-    })(t0);
+    })();
   }
 
   // ---------- The story ----------
@@ -445,7 +469,7 @@
       others.forEach(function (x) { setTrail(x, 0); });
       light(null); showCard(null);
       shot = null; setCam(OVERVIEW);
-      if (instant) { document.body.classList.add('spinning'); drawHero(q.has('p') ? parseFloat(q.get('p')) : 0.2); return; }
+      if (instant) { spinMode(true); drawHero(q.has('p') ? parseFloat(q.get('p')) : 0.2); return; }
       setTimeout(function () { $('title').classList.remove('show'); }, C.titleSeconds * C.spinSettleAt * 1000);
       spin(C.titleSeconds, function () { document.body.classList.remove('titling'); holdOn(OVERVIEW, C.mapRevealSeconds + C.flySeconds); });
       return next(i, C.titleSeconds + C.mapRevealSeconds);

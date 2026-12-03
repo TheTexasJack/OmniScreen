@@ -2,6 +2,11 @@
 
 Newest at the top.
 
+## v0.17.1 (2026-12-03)
+
+- Galaxy Map runs smoother.  The star field and the title spin no longer redraw each frame: the stars are drawn once and then only moved, a job the graphics card does almost for free.  The spin turns a half-size copy of the galaxy (it's small on screen then) with its glow baked in.  Glow effects that made the browser redraw every frame are gone (the blur behind the cards and the glow filters on the routes), with the same look kept by cheaper means.  In a test browser with no graphics card, the title spin went from about 19 to about 37 frames a second.
+- `?fps=1` on the page shows a frame counter in the top left corner, to check a TV or computer.
+
 ## v0.17.0 (2026-12-03)
 
 - New page: the Galaxy Map (`galaxy.html`), a store TV guide to every Lancer table.  It stands alone: open it, press F, and it loops forever.  It doesn't touch the table tool.

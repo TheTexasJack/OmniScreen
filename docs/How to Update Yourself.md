@@ -50,6 +50,14 @@ node tools/render-galaxy.js galaxy-map.mp4
 
 It records exactly one loop at 1920 x 1080, 30 frames a second, and the video loops cleanly because both ends are black.  It takes around 15 minutes.  Options: `--fps 24`, `--width 1280 --height 720`.
 
+## If it looks choppy
+
+Add `?fps=1` to the end of the address (https://thetexasjack.github.io/OmniScreen/galaxy.html?fps=1).  A small counter in the top left corner shows frames per second and the worst frame.  Around 60 is smooth, and under 30 looks choppy.
+
+- Use Chrome or Chromium, and make sure hardware acceleration is on (Settings, System, "Use graphics acceleration when available").
+- To check that the graphics card is in use, open `chrome://gpu`.  Most lines should say "Hardware accelerated".  On Linux, they often say "Software only" until acceleration is turned on.
+- If the TV computer still can't keep up, play the MP4 instead.
+
 ## Where everything else lives
 
 - The words on the cards: `js/galaxy-tables.js` (this is the only file a GM needs).

@@ -14,8 +14,8 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 /* Map */
 #map{position:absolute;left:0;top:0}
 #map text{font-family:var(--f-mono)}
-.l-regions,.l-lanes,.l-lines,.l-routes,.l-worlds,.l-ships,.l-missions{transition:opacity 1.6s}
-.titling .l-regions,.titling .l-lanes,.titling .l-lines,.titling .l-routes,.titling .l-worlds,.titling .l-ships,.titling .l-missions{opacity:0}
+.l-twinkle,.l-regions,.l-lanes,.l-lines,.l-routes,.l-worlds,.l-ships,.l-missions{transition:opacity 1.6s}
+.titling .l-twinkle,.titling .l-regions,.titling .l-lanes,.titling .l-lines,.titling .l-routes,.titling .l-worlds,.titling .l-ships,.titling .l-missions{opacity:0}
 .w-dot{stroke:rgba(0,0,0,.6);stroke-width:1.5}
 .w-halo{opacity:.18}
 .w-name{font-size:15px;font-weight:700;letter-spacing:.02em}
@@ -57,8 +57,9 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 .dimmed .route:not(.on){opacity:.12}
 @keyframes rdash{to{stroke-dashoffset:-19}}
 
-.trail{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 1;filter:drop-shadow(0 0 6px currentColor)}
-.head{filter:drop-shadow(0 0 10px #fff);transition:opacity .4s}
+.trail{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 1}
+.trail-glow{fill:none;stroke-width:14;stroke-linecap:round;stroke-dasharray:1 1;opacity:.22}
+.head{stroke:#fff;stroke-width:2;transition:opacity .4s}
 
 /* Mission markers */
 .m-ring{fill:none;stroke-width:3}
@@ -74,13 +75,14 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 .m-tag{transition:opacity .6s}
 .mission.on .m-pulse{animation-duration:1.4s}
 
-/* Title spin */
-#hero{position:absolute;left:0;top:0;display:none}
-.spinning #hero{display:block}
-.spinning .l-far,.spinning .l-near,.spinning .l-twinkle{opacity:0}
+/* Star field: canvases moved by CSS transforms only (cheap: the graphics card does it) */
+#sky{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
+#sky canvas{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity}
+#sky .sky-spin{visibility:hidden}
+#fps{position:absolute;left:12px;top:8px;z-index:30;display:none;font-size:20px;color:#7fff9a;background:rgba(0,0,0,.6);padding:4px 10px}
 
 /* Loop wrap: fade through black */
-#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity var(--fade,1.2s) ease-in-out;z-index:20}
+#fade{position:absolute;will-change:opacity;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity var(--fade,1.2s) ease-in-out;z-index:20}
 #fade.on{opacity:1}
 
 /* HUD */
@@ -96,7 +98,7 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 #chips li.on{color:#fff;border-color:var(--c);box-shadow:0 0 18px -4px var(--c)}
 .titling #brandbox,.titling #chips,.titling #tpl{opacity:0}
 
-#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 1.4s;pointer-events:none}
+#title{position:absolute;will-change:opacity;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 1.4s;pointer-events:none}
 #title.show{opacity:1}
 #title::before{content:'';position:absolute;left:50%;top:50%;width:900px;height:420px;transform:translate(-50%,-50%);
   background:radial-gradient(ellipse at center,rgba(3,5,10,.72) 0%,rgba(3,5,10,.4) 45%,rgba(3,5,10,0) 72%)}
@@ -107,8 +109,8 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 #title.show #title-legal{animation:rise 2.4s 1s cubic-bezier(.2,.7,.2,1) both}
 @keyframes rise{0%{opacity:0;translate:0 24px}100%{opacity:1;translate:0 0}}
 
-#card{position:absolute;right:48px;bottom:56px;width:860px;padding:34px 40px 32px;border-radius:10px;
-  background:linear-gradient(180deg,rgba(10,14,26,.97),rgba(6,9,16,.98));backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.08);border-left:6px solid var(--c);
+#card{position:absolute;will-change:transform,opacity;right:48px;bottom:56px;width:860px;padding:34px 40px 32px;border-radius:10px;
+  background:linear-gradient(180deg,rgba(10,14,26,.97),rgba(6,9,16,.98));border:1px solid rgba(255,255,255,.08);border-left:6px solid var(--c);
   box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px -18px var(--c);opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s cubic-bezier(.2,.7,.2,1)}
 #card.show{opacity:1;transform:none}
 #card .k{font-size:18px;letter-spacing:.32em;color:#c9d2e3}
