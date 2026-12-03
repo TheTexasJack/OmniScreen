@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.14.1 (2026-12-03)
+
+- Control page: the TV preview loads the page at an address with the version in it, so after an update it can't show an old cached copy of the TV.
+
 ## v0.14.0 (2026-12-03)
 
 - Adventure: a new look.  The screen now feels like an RPG that R.O.C.K. is playing: dark wood, brass plaques, parchment cards, and a serif font, with no OmniScreen scanlines.
