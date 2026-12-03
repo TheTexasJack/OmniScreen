@@ -1546,6 +1546,38 @@
     }
     if (t < INTRO_END) player(t, press, clsShown);
   }
+
+  // The player during play: R.O.C.K. in the corner of the town with his tiny controller, reacting to his own game.
+  var ccv = null, cctx = null;
+  function drawCam(t) {
+    var C = CFG.cam, w = C.width, h = C.height;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#3d2615'); g.addColorStop(1, '#1a0f07');
+    ctx.fillStyle = g; ctx.fillRect(4, 4, w - 8, h - 8);
+    var lamp = ctx.createRadialGradient(w * 0.75, h * 0.2, 0, w * 0.75, h * 0.2, w * 0.7);
+    lamp.addColorStop(0, 'rgba(255,200,90,0.35)'); lamp.addColorStop(1, 'rgba(255,200,90,0)');
+    ctx.fillStyle = lamp; ctx.fillRect(4, 4, w - 8, h - 8);
+    ctx.strokeStyle = IC.wood; ctx.lineWidth = 8; ctx.strokeRect(4, 4, w - 8, h - 8);
+    ctx.strokeStyle = IC.brass; ctx.lineWidth = 4; ctx.strokeRect(4, 4, w - 8, h - 8);
+    // How he takes his own game
+    var win = S.phase === 'result' && S.cap && S.cap.tone === 'win', lose = S.phase === 'result' && S.cap && S.cap.tone === 'fail';
+    var rest = S.phase === 'rest', lvl = S.levelFlash > 0 && S.t - S.levelFlash < 2.5;
+    var hop = win || lvl ? Math.abs(Math.sin(t * 9)) * 16 : 0, tilt = lose ? -0.16 : 0, bob = rest ? 0 : Math.sin(t * 2) * 2;
+    var rate = S.phase === 'try' ? 9 : S.phase === 'walk' ? 2.5 : rest ? 0 : 1.2;
+    var press = rate && (t * rate) % 1 < 0.18 ? (Math.floor(t * rate) % 2 ? 1 : 2) : 0;
+    var x = w * 0.52, y = h - 16;
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(x, y, C.rockPx * 0.42, C.rockPx * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.translate(x, y - hop - bob); ctx.rotate(tilt); ctx.scale(-1, 1);
+    drawRockFigure(C.rockPx, S.cls.id, t);
+    ctx.restore();
+    ctx.save(); ctx.translate(x - C.rockPx * 0.17, y - C.rockPx * 0.3 - hop - bob); ctx.scale(C.rockPx / 230, C.rockPx / 230); controller(0, 0, press); ctx.restore();
+    if (rest) for (var z = 0; z < 3; z++) { var ph = (t * 0.5 + z / 3) % 1; ctx.globalAlpha = 1 - ph; itext('z', w * 0.78 + ph * 20, h * 0.45 - ph * 50, 28, '#e8f0ff'); ctx.globalAlpha = 1; }
+    if (win || lvl) itext('!', w * 0.2, h * 0.42 - Math.abs(Math.sin(t * 9)) * 8, 44, IC.hi);
+    if (lose) { ctx.fillStyle = '#7fc8ff'; ctx.beginPath(); ctx.ellipse(w * 0.27, h * 0.5 + (t * 30 % 20), 5, 8, 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = 'rgba(26,15,7,0.85)'; ctx.fillRect(8, 8, w - 16, 34);
+    itext(A.game.player, w / 2, 33, 22, IC.hi);
+  }
   function updateIntro(t) {
     var fadeEnd = INTRO_END + CFG.introFade;
     var mode = t < INTRO_END ? 'on' : t < fadeEnd ? 'fade' : 'off';
@@ -1578,6 +1610,7 @@
     S.catching = false;
     if (S.t > INTRO_END - 0.5) render(S.t);      // the town waits under the title screen
     updateIntro(S.t);
+    if (S.t > INTRO_END - 0.5) withCtx(cctx, function () { drawCam(S.t); });
     if (now - lastHud > 100) { lastHud = now; updateSheet(); }
   }
   function start() { if (!raf) { lastFrame = 0; raf = requestAnimationFrame(frame); } }
@@ -1593,12 +1626,16 @@
     icv = $('advIntro');
     icv.width = STAGE.width; icv.height = STAGE.height;
     ictx = icv.getContext('2d');
+    ccv = $('advCam');
+    ccv.width = CFG.cam.width; ccv.height = CFG.cam.height;
+    cctx = ccv.getContext('2d');
     buildSheet();
     var r = $('advScreen').style;
     r.setProperty('--ag-left', CFG.leftWidth + 'px');
     r.setProperty('--ag-right', CFG.rightWidth + 'px');
     r.setProperty('--ag-top', CFG.topHeight + 'px');
     r.setProperty('--ag-cap', CFG.captionHeight + 'px');
+    r.setProperty('--ag-cam-w', CFG.cam.width + 'px');
   }
 
   // Called by display.js on every state.  screen = the screen actually showing.

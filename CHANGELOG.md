@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.15.0 (2026-12-03)
+
+- Adventure: R.O.C.K. the player stays on screen during play.  He sits in a brass-framed PLAYER 1 box in the bottom right corner of the town, holding his tiny controller.  He mashes the buttons while his hero tries a quest, hops on a win or a level up, slumps and sweats on a fail, and dozes when his hero sleeps.  You're watching R.O.C.K. play R.O.C.K.
+
 ## v0.14.1 (2026-12-03)
 
 - Control page: the TV preview loads the page at an address with the version in it, so after an update it can't show an old cached copy of the TV.
