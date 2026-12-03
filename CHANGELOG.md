@@ -2,6 +2,11 @@
 
 Newest at the top.
 
+## v0.17.2 (2026-12-03)
+
+- Galaxy Map: `?lite=1` stills the small map motion (ships, twinkles, gate blinks, breathing borders, route dashes) while the camera, spin and cards run as usual.  Compare it against the normal page with `?fps=1` to see whether that motion is what makes a browser stutter.
+- The "If it looks choppy" help now covers Firefox, the browser on Nathan's machine.
+
 ## v0.17.1 (2026-12-03)
 
 - Galaxy Map runs smoother.  The star field and the title spin no longer redraw each frame: the stars are drawn once and then only moved, a job the graphics card does almost for free.  The spin turns a half-size copy of the galaxy (it's small on screen then) with its glow baked in.  Glow effects that made the browser redraw every frame are gone (the blur behind the cards and the glow filters on the routes), with the same look kept by cheaper means.  In a test browser with no graphics card, the title spin went from about 19 to about 37 frames a second.

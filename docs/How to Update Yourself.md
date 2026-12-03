@@ -54,9 +54,19 @@ It records exactly one loop at 1920 x 1080, 30 frames a second, and the video lo
 
 Add `?fps=1` to the end of the address (https://thetexasjack.github.io/OmniScreen/galaxy.html?fps=1).  A small counter in the top left corner shows frames per second and the worst frame.  Around 60 is smooth, and under 30 looks choppy.
 
-- Use Chrome or Chromium, and make sure hardware acceleration is on (Settings, System, "Use graphics acceleration when available").
-- To check that the graphics card is in use, open `chrome://gpu`.  Most lines should say "Hardware accelerated".  On Linux, they often say "Software only" until acceleration is turned on.
-- If the TV computer still can't keep up, play the MP4 instead.
+To find the cause, try `?fps=1&lite=1` too.  That stills the small motion on the map (ships, twinkles, gate blinks, breathing borders) and leaves the camera, spin and cards alone.  If the counter jumps a lot higher, that motion is the problem.
+
+**Firefox:**
+
+- Open `about:support` and scroll to **Graphics**.  The **Compositing** line should say `WebRender`.  If it says `WebRender (Software)`, Firefox is drawing everything without the graphics card.
+- To turn the graphics card on: Settings, General, Performance, untick "Use recommended performance settings", then tick "Use hardware acceleration when available".  Restart Firefox and check `about:support` again.
+
+**Chrome or Chromium:**
+
+- Settings, System, "Use graphics acceleration when available".
+- Open `chrome://gpu`.  Most lines should say "Hardware accelerated".
+
+If the TV computer still can't keep up, play the MP4 instead.
 
 ## Where everything else lives
 

@@ -130,3 +130,6 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 
 #tpl{position:absolute;left:48px;bottom:30px;width:640px;display:flex;align-items:center;gap:14px;font-size:11px;line-height:1.4;color:#6f7a90;transition:opacity 1s}
 #tpl img{height:40px;flex:none;opacity:.9}
+/* ?lite=1: still the small map motion, to find what a slow browser chokes on */
+.lite .border,.lite .deadreach,.lite .twinkle,.lite .gate,.lite .route,.lite .m-pulse{animation:none}
+.lite .ship{display:none}

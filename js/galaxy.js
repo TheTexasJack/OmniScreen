@@ -5,6 +5,8 @@
    the lanes, and faction borders breathe.
    Map data: js/galaxy-data.js.  Words: js/galaxy-tables.js.  Numbers: OMS.CONFIG.galaxy in js/config.js.
    URL options: ?hold=N freezes on step N (0 title, 1 start, then each table, then the finale).
+   ?fps=1 shows a frame counter.  ?lite=1 stills the small map motion (ships, twinkles, gates, borders)
+   to test whether that motion is what makes a browser stutter.
    Press F for full screen. */
 (function () {
   'use strict';
@@ -374,6 +376,8 @@
   }
 
   var last = performance.now();
+  var lite = q0.has('lite');
+  if (lite) document.body.classList.add('lite');
   var meter = q0.has('fps') ? $('fps') : null, fpsN = 0, fpsT = performance.now(), fpsLow = 999;
   if (meter) meter.style.display = 'block';
   function frame() {
@@ -384,7 +388,7 @@
       setCam(shot.fn(Math.min(t, shot.secs)));
       if (t >= shot.secs && shot.done) { var d = shot.done; shot.done = null; d(); }
     }
-    moveShips(dt);
+    if (!lite) moveShips(dt);
     if (meter) {
       fpsN++; if (dt > 0) fpsLow = Math.min(fpsLow, 1 / dt);
       if (now - fpsT > 1000) { meter.textContent = Math.round(fpsN * 1000 / (now - fpsT)) + ' fps  (worst frame ' + Math.round(fpsLow) + ')'; fpsN = 0; fpsT = now; fpsLow = 999; }
