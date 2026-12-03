@@ -128,6 +128,33 @@ const SC = CFG.scan || {};
 check(SC.textMinPx > 0 && SC.textMaxPx >= SC.textMinPx, 'scan text sizes are sane');
 for (const k of ['strip', 'data', 'text']) check((C.scan && C.scan[k] || []).length > 0, `scan ${k} fields listed`);
 
+// ---------- Mission map (campaign packs) ----------
+try {
+  vm.runInContext(read('campaigns/remnant/mission-map.js'), ctx, { filename: 'campaigns/remnant/mission-map.js' });
+  check(screenIds.includes('map'), 'screen "map" listed in content');
+  const MM = CFG.missionMap || {};
+  check(MM.flashSeconds > 0 && MM.routeDrawMs > 0 && MM.bandPx > 0, 'mission map timings and sizes set');
+  for (const k of ['here', 'next', 'now', 'progress', 'secret', 'secretPlace', 'done']) check(typeof (C.missionMap || {})[k] === 'string', `mission map word ${k} set`);
+  for (const M of OMS.MISSION_MAPS || []) {
+    check(M.id && M.title && M.art && M.art.w > 0 && M.art.h > 0, `map ${M.id}: has id, title, and art size`);
+    for (const f of [M.art.lines, M.art.hull]) check(fs.existsSync(path.join(ROOT, f)), `map ${M.id}: art ${f} exists`);
+    const zids = M.zones.map((z) => z.id);
+    check(new Set(zids).size === zids.length, `map ${M.id}: zone ids are unique`);
+    for (const z of M.zones) {
+      check(z.code && z.name, `map ${M.id}: zone ${z.id} has a code and name`);
+      check(z.x >= 0 && z.y >= 0 && z.x + z.w <= M.art.w && z.y + z.h <= M.art.h, `map ${M.id}: zone ${z.id} sits on the art`);
+    }
+    check(M.steps.length > 0 && M.startStep >= 0 && M.startStep < M.steps.length, `map ${M.id}: has steps and a valid start`);
+    check(new Set(M.steps.map((x) => x.id)).size === M.steps.length, `map ${M.id}: step ids are unique`);
+    for (const st of M.steps) {
+      check(zids.includes(st.zone), `map ${M.id}: step ${st.id} names a real zone`);
+      check(st.label && st.place, `map ${M.id}: step ${st.id} has a label and place`);
+    }
+    check(!/\u2014/.test(read('campaigns/' + M.id + '/mission-map.js')), `no em dashes in campaigns/${M.id}/mission-map.js`);
+  }
+  check((OMS.MISSION_MAPS || []).length > 0, 'at least one mission map');
+} catch (e) { check(false, `mission map failed to load: ${e.message}`); }
+
 // ---------- Chatter ----------
 const speakers = C.speakers || {};
 for (const k of Object.keys(speakers)) {

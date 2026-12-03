@@ -17,6 +17,7 @@
       { id: 'combat', label: 'COMBAT HUD' },
       { id: 'scan', label: 'PLANETARY SCAN', button: false },   // reached through the planet dropdown on the Screen card
       { id: 'adventure', label: 'ADVENTURE', button: false },   // its own button on the Screen card (words in js/adventure-content.js)
+      { id: 'map', label: 'MISSION MAP', button: false },   // its own card on the control page (map data in campaigns/<name>/mission-map.js)
       { id: 'takeover', label: 'TAKEOVER', button: false }   // reached through FIRE on the Takeover card
     ],
 
@@ -182,6 +183,18 @@
     // ---------- Planetary scan ----------
     // The worlds themselves come from OMNISLATE (js/worlds.js, made by tools/import-worlds.py).
     adventureButton: 'ADVENTURE',
+
+    // ---------- Mission map (the map itself is pack data: campaigns/<name>/mission-map.js) ----------
+    missionMap: {
+      tag: 'MISSION MAP',
+      here: 'YOU ARE HERE',
+      next: 'NEXT',
+      now: 'NOW',
+      progress: 'PROGRESS',
+      secret: '???',
+      secretPlace: 'UNKNOWN',
+      done: 'DONE'
+    },
 
     scan: {
       tag: 'PLANETARY SCAN',

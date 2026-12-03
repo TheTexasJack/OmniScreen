@@ -23,6 +23,9 @@ One static site, two browser windows on the GM laptop.  The laptop screen shows 
 | `js/scan-display.js` | The Planetary Scan screen on the TV: OMNISLATE's wireframe globe (same geometry, so a world looks the same in both), the data panels, and the survey text, which shrinks until it fits |
 | `js/adventure-content.js` | Words for the Adventure idler: classes, places, quests, events, quest giver lines |
 | `js/adventure-display.js` | The Adventure idler on the TV: the isometric town (drawn on a canvas, no image files beyond R.O.C.K.), the simulation, the side panels, and the title screen |
+| `js/missionmap-display.js`, `js/missionmap-control.js` | The Mission Map screen on the TV, and its card on the control page (stepper, jump list, SHOW ON TV, FLASH ON ADVANCE) |
+| `campaigns/<name>/mission-map.js` | A campaign's mission map: art, places, and the planned steps.  REMNANT is `campaigns/remnant/` |
+| `tools/holo-art.py` | Turns black-on-white line art into the line and hull masks the Mission Map uses.  Needs Pillow.  Usage: `python3 tools/holo-art.py <art.png> campaigns/<name>/<prefix>` |
 | `js/stage-fx.js` | TV effects: the screen fade, the HOLD screen, and the R.O.C.K. wipe |
 | `js/barks.js` | Auto chatter lines, by voice and trigger.  Words only |
 | `js/chatter-auto.js` | Control page only.  Turns Foundry snapshot changes into chatter lines (ASK queue, AUTO, OFF).  See [FOUNDRY.md](FOUNDRY.md) |
@@ -67,6 +70,22 @@ Foundry serves this whole folder as the module `omniscreen`, so the pages open a
 ## Planetary scan
 
 `state.scan` holds the world's slug and a counter.  PLANETARY SCAN on the control page sets both and switches to the `scan` screen, so pressing it again replays the reveal even for the same world.  Every world is read at full depth: the GM decides when the table sees it.  To refresh the worlds after editing OMNISLATE, run the import script, then bump the version as usual.
+
+## Mission map
+
+A map-table hologram of the whole mission, for the question "where are we?"  It is a location and progress map, which is different from the tactical map that Foundry owns (D-010).
+
+`state.mmap` holds the map id, the current step, the FLASH ON ADVANCE switch, and the flash timer (`until`, `returnTo`).  ADVANCE, BACK, and a click on any step set `step`.  With FLASH on, a step change switches the TV to `map` and sets `until`.  The control page checks four times a second and goes back to `returnTo` when it runs out, so a reload doesn't lose it.  SHOW ON TV clears `until`, so the map stays up.  Steps before the current one count as done, so a jump forward marks the skipped steps done too.
+
+**A map pack** is one script, `campaigns/<name>/mission-map.js`, that pushes an object onto `OMS.MISSION_MAPS`:
+
+- `art`: two masks made by `tools/holo-art.py` (`lines` and `hull`), and their size `w` and `h` in pixels.  The TV colors them, so one file works with any skin.
+- `hulls`: name tags with a bracket over part of the art (`label`, `x1`, `x2`, `y`).
+- `zones`: the named places.  `id`, `code`, `name`, a box on the art (`x`, `y`, `w`, `h`), and `side` (`top` or `bottom`) for its label.  `lx` moves the label sideways.  Labels in a row push apart on their own.
+- `steps`: the planned route, in order.  `label`, `place`, the `zone` it happens in, and `at`, the point the route line passes through.  `secret: true` shows ??? on the TV until the party reaches it, and keeps its zone from blinking NEXT.
+- `startStep`: where a reset session starts.
+
+All positions are pixels on the art, measured from its top-left corner.  Place names are always shown, because the players need to know where things are to get there.  Name the place, never what waits in it.  Sizes and timings are in `missionMap` in `js/config.js`, and the words are in `missionMap` in `js/content.js`.
 
 ## Chatter and sound
 

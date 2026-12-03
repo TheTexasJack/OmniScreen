@@ -263,6 +263,7 @@
     OMS.combatControl.draw();
     OMS.takeoverControl.draw();
     OMS.autoChatter.draw();
+    OMS.missionMapControl.draw();
   }
 
   // ---------- TV preview ----------
@@ -278,6 +279,7 @@
 
   OMS.combatControl.init({ state: function () { return state; }, commit: commit });
   OMS.takeoverControl.init({ state: function () { return state; }, commit: commit, pushLine: pushLine });
+  OMS.missionMapControl.init({ state: function () { return state; }, commit: commit });
 
   // ---------- Foundry feed ----------
   // The bridge (foundry/bridge.js) runs in the GM's Foundry tab and answers on the same channel.

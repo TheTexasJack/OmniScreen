@@ -2,6 +2,13 @@
 
 Newest at the top.
 
+## v0.16.0 (2026-12-03)
+
+- New screen: the Mission Map.  A map-table hologram of the whole ship that answers "where are we?"  Nathan's own Proxima Prime line art glows on the TV, every place on the ship is boxed and labeled, the route the party has walked is drawn in, and a pulsing YOU ARE HERE marks the current step.  The next place blinks.  A progress strip along the bottom shows every step of the mission, with the current one lit.
+- Control page: a Mission Map card on the right with BACK, ADVANCE, a list of every step to jump to, and SHOW ON TV.  With FLASH ON ADVANCE on, a step change puts the map up for 10 seconds, then hands the TV back to whatever was showing.
+- The map is campaign pack data (`campaigns/remnant/mission-map.js`), so any campaign or module can bring its own.  A step marked secret shows ??? on the TV until the party gets there.  REMNANT's last step is secret.
+- `tools/holo-art.py` turns black-on-white line art into the two masks the map uses.  `tools/stamp.js` now stamps scripts under `campaigns/` too.
+
 ## v0.15.3 (2026-12-03)
 
 - Adventure: the player R.O.C.K. is the same on every screen.  The title screen and character creation use the gameplay cutout in the bottom right corner, with no PLAYER 1 label and no class hat.  His button presses still follow the menus.

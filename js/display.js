@@ -4,7 +4,7 @@
   var OMS = window.OMS, CFG = OMS.CONFIG, C = OMS.CONTENT;
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('stage');
-  var BUILT = { idle: true, brief: true, combat: true, scan: true, adventure: true, takeover: true };   // screens that exist so far
+  var BUILT = { idle: true, brief: true, combat: true, scan: true, map: true, adventure: true, takeover: true };   // screens that exist so far
   // ?preview=1 is the small copy on the control page: silent, no hello, no full screen.
   var PREVIEW = /[?&]preview=1/.test(location.search);
   if (PREVIEW) document.documentElement.classList.add('preview');
@@ -281,6 +281,7 @@
     OMS.drawCombat(s);
     show(baseScreen(s));
     OMS.drawScan(s);
+    OMS.drawMissionMap(s, baseScreen(s) === 'map');
     OMS.drawAdventure(s, baseScreen(s));
     OMS.drawTakeover(s);
     applyPulse();

@@ -26,7 +26,7 @@ for (const page of pages) {
   const before = fs.readFileSync(file, 'utf8');
   const after = before
     .replace(/(<meta name="omniscreen-version" content=")[^"]*(")/, `$1${version}$2`)
-    .replace(/((?:src|href)="(?:js|css)\/[^"?]+)(?:\?v=[^"]*)?(")/g, `$1?v=${version}$2`);
+    .replace(/((?:src|href)="(?:js|css|campaigns)\/[^"?]+)(?:\?v=[^"]*)?(")/g, `$1?v=${version}$2`);
   if (after !== before) {
     fs.writeFileSync(file, after);
     changed++;

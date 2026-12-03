@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.15.3';
+  OMS.VERSION = '0.16.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -207,6 +207,20 @@
       lamps: [[8, 8], [13, 8], [8, 13], [13, 13], [17, 9], [17, 12]],
       ghost: [3, 2],            // Mortimer, who only shows at night
       wanderers: 4              // villagers who stroll about
+    },
+
+    // Mission map (js/missionmap-display.js).  Sizes are in the map art's own pixels unless they say px.
+    missionMap: {
+      bandPx: 100,           // room above and below the ship for the place labels, in art pixels
+      labelGap: 14,          // least space between two labels in a row
+      labelCodePx: 15,       // label text sizes, in art pixels
+      labelNamePx: 20,
+      labelPad: 10,
+      labelRise: 22,         // how far a label sits off the ship
+      routeDrawMs: 1400,     // the route draws to the new step this fast
+      flashSeconds: 10,      // ADVANCE with SHOW ON ADVANCE: the map holds the TV this long, then hands back
+      sweepSeconds: 7,       // the scan bar crosses the ship once in this time
+      pingSeconds: 2.4       // the YOU ARE HERE ring pulses this often
     },
 
     // Combat HUD

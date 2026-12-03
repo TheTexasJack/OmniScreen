@@ -6,6 +6,11 @@
   var OMS = root.OMS = root.OMS || {};
   var CFG = OMS.CONFIG.sync;
 
+  function defaultMap() {
+    var M = (OMS.MISSION_MAPS || [])[0];
+    return { mapId: M ? M.id : '', step: M ? (M.startStep || 0) : 0, flash: true, until: 0, returnTo: 'idle' };
+  }
+
   function defaultState() {
     var S = OMS.CONFIG.session, C = OMS.CONTENT, counters = {}, clocks = {}, k;
     for (k in S.counters) counters[k] = S.counters[k].start;
@@ -24,7 +29,8 @@
       combat: OMS.combat.defaultCombat(),
       foundry: { on: true, write: true },   // take live numbers from the Foundry bridge when it is talking
       scan: { slug: (OMS.WORLDS && OMS.WORLDS[0] && OMS.WORLDS[0].fields.slug) || '', id: 0 },   // planetary scan: which world, and a counter that replays the scan
-      adventure: { id: 0, seed: 1, t: 0 },   // R.O.C.K.'s adventure idler: a new hero each time id changes
+      adventure: { id: 0, seed: 1, t: 0 },
+      mmap: defaultMap(),   // mission map: which map, the current step, and the SHOW ON ADVANCE flash   // R.O.C.K.'s adventure idler: a new hero each time id changes
       pulse: false,
       hold: false,          // TV shows R.O.C.K. on black and draws nothing new until RELEASE
       takeover: { id: 0, type: 'alert', head: '', sub: '', tone: 'amber', backdrop: 'none', who: 'KRAVEN', line: '',
