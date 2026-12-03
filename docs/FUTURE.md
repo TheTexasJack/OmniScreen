@@ -51,6 +51,23 @@ Run the same steps, in order, for every campaign:
 
 **Status.**  Idea.  Depends on packs existing first.
 
+## Public release (not yet, no date)
+
+**Idea.**  Once other Lancer players see the screen, some will push for a full public release on the Lancer forums.  It is not ready for that.  This started as a personal project for Nathan's table, and any release comes only when Nathan decides.
+
+**Why.**  Writing down what a release needs now means it can be built in along the way.  Then it won't turn into a scramble later.
+
+**Needed before any release.**
+
+- The "powered by lancer" third party mark, used the way the license allows (see [LICENSE-LANCER-TPL.md](LICENSE-LANCER-TPL.md)).
+- A full check against the Lancer Third Party License.
+- Campaign packs, so the engine ships without REMNANT baked in.
+- Other items still to be worked out.
+
+**Maybe, much later.**  A demo on an AI forum, such as a Claude or Claude Code community.  This comes after the future design work and Regulators, if it happens at all.
+
+**Status.**  Idea only.  Nothing to build.
+
 ## Next campaign: Regulators
 
 **Idea.**  Nathan's original take on a classic mercenary-company origin story.  It runs after REMNANT ends.
