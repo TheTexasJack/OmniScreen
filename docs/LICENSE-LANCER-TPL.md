@@ -10,6 +10,12 @@ OMNISCREEN follows the Lancer Third Party License from Massif Press.  The licens
 - Never claim to be affiliated with Massif Press or to be an official Lancer product.
 - The acknowledgement and copyright lines are in `README.md` and must stay there.
 
+## The "powered by lancer" assets (still to add)
+
+The license offers two versions of the "powered by lancer" mark.  Neither file is in the repo yet: they would not attach when Nathan tried on 2026-12-03.  They go in when Nathan supplies them, and only from Massif Press's own third party asset page.  Use one of them in the front or back matter of anything that is released (see [FUTURE.md](FUTURE.md#public-release-not-yet-no-date)).
+
+Nathan supplied the text again on 2026-12-03 and it matches the copy below.
+
 ## License text
 
 > We started Lancer borrowing from a number of giants that came before us; we want to be sure to let you do the same. What follows is our short and hopefully comprehensive Third Party License — read it close, and get writing!
