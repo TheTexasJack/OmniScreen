@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.11.3';
+  OMS.VERSION = '0.12.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -86,6 +86,112 @@
       maxMoons: 5,            // moons drawn around the globe
       textMaxPx: 27,          // text panels start at this size and shrink until everything fits
       textMinPx: 17
+    },
+
+    // Adventure idler: R.O.C.K.'s idle RPG (js/adventure-display.js, words in js/adventure-content.js).
+    // The run is simulated in fixed steps from the seed and start time the control page sends,
+    // so the TV and the control-page preview show the same hero.
+    adventure: {
+      panelWidth: 600,          // px, the hero sheet on the right
+      captionHeight: 150,       // px, the story line under the town
+      tileW: 96, tileH: 48,     // one isometric tile in world pixels
+      zoom: 1.25,               // world pixels to stage pixels
+      simHz: 60,                // simulation steps per second
+      maxCatchUpSteps: 20000,   // most steps run in one frame when catching up (a late preview, a hidden tab)
+      previewFps: 15,           // the control-page preview redraws at most this often
+      cameraEase: 0.06,         // how fast the camera follows R.O.C.K. (share of the gap per step)
+      walkTilesPerSec: 1.7,     // R.O.C.K.'s waddle speed
+      rockPx: 56,               // R.O.C.K. sprite width in the town (about villager size)
+      acceptSeconds: 1.5,       // time per quest taken at the board
+      questsPerVisit: [2, 4],   // quests taken per board visit, min and max
+      winShare: 0.14,           // share of quests taken that a rock can surely do; the rest mostly fail
+      trySeconds: 3.6,          // each step of an attempt
+      resultSeconds: 4.8,       // the outcome stays up this long
+      eventSeconds: 5,          // a random event pauses the walk this long
+      eventChancePerSec: 0.07,  // while walking
+      eventCooldownSec: 18,     // at least this long between events
+      rareShare: 0.06,          // share of events picked from the rare (easter egg) list
+      dayMinutes: 8,            // one full day and night
+      dayStart: 0.12,           // a new run starts this far into the day (morning)
+      nightShare: 0.28,         // share of the day that is night
+      nightRestChance: 0.35,    // at night, chance he stops at the tavern between board visits
+      restSeconds: 9,
+      tierUnlock: [1, 3, 6],    // level that unlocks simple, hard, and epic quests
+      xpBase: 20, xpPerLevel: 16,   // XP to the next level = xpBase + xpPerLevel * level
+      xp: { fail: [2, 6], win: [[18, 30], [35, 55], [80, 120]] },   // per outcome; wins by tier
+      gold: { win: [[8, 20], [25, 50], [70, 140]] },
+      levelStats: { main: 2, other: 1, rockness: 1 },   // stat gains per level
+      mossPerMinute: 1,         // MOSS grows on its own
+      logLines: 7,              // quest log lines on the sheet
+      maxParticles: 40, maxBubbles: 4
+    },
+
+    // The town of Mossbottom, in isometric tiles.  Row = y (north to south), column = x (west to east).
+    // Ground: . grass, # road, o plaza, ~ water, = bridge or dock, f field, g graveyard, r rocky, s sand.
+    // Buildings and props block the way.  Each place has a spot (where R.O.C.K. stands) and a giver tile.
+    adventureTown: {
+      ground: [
+        '..........##......~rrr',
+        '.gggggg...##......~rrr',
+        '.gggggg...##......~rrr',
+        '.gggggg...##......~rrr',
+        '.gggggg...##......~rrr',
+        '..........##......~...',
+        '..........##......~...',
+        '..........##......~...',
+        '........oooooo....~...',
+        '........oooooo....~...',
+        '########oooooo####=###',
+        '########oooooo####=###',
+        '........oooooo....~...',
+        '........oooooo....~...',
+        '..........##......~...',
+        '..........##......~...',
+        'sssssss...##......~...',
+        's~~~~ss...##......~...',
+        's~~~~=s...##......~...',
+        's~~~~=s...##ffffff~...',
+        's~~~~ss...##ffffff~...',
+        'sssssss...##ffffff~...'
+      ],
+      // x, y, w (east), d (south), h (wall height px), kind, place, door face (+x or +y side) and door offset
+      buildings: [
+        { x: 4, y: 6, w: 3, d: 3, h: 70, kind: 'tavern', place: 'tavern', door: 'x', at: 1 },
+        { x: 13, y: 4, w: 3, d: 3, h: 60, kind: 'smith', place: 'smith', door: 'y', at: 1 },
+        { x: 14, y: 12, w: 3, d: 2, h: 80, kind: 'hall', place: 'hall', door: 'y', at: 1 },
+        { x: 5, y: 12, w: 3, d: 2, h: 56, kind: 'bakery', place: 'bakery', door: 'x', at: 0 },
+        { x: 1, y: 12, w: 2, d: 2, h: 190, kind: 'tower', place: 'tower', door: 'x', at: 1 },
+        { x: 13, y: 16, w: 3, d: 2, h: 66, kind: 'barn', place: 'farm', door: 'y', at: 1 },
+        { x: 15, y: 1, w: 2, d: 2, h: 76, kind: 'mill', place: 'mill', door: 'y', at: 0 },
+        { x: 19, y: 0, w: 3, d: 3, h: 70, kind: 'cave', place: 'cave', door: 'y', at: 1 },
+        { x: 19, y: 7, w: 2, d: 2, h: 120, kind: 'guard', place: 'gate', door: 'y', at: 1 },
+        { x: 7, y: 16, w: 2, d: 2, h: 50, kind: 'house', place: 'pip', door: 'y', at: 0 },
+        { x: 7, y: 1, w: 2, d: 2, h: 50, kind: 'house' },
+        { x: 1, y: 7, w: 2, d: 2, h: 50, kind: 'house' },
+        { x: 19, y: 15, w: 2, d: 2, h: 50, kind: 'house' }
+      ],
+      places: {
+        board: { spot: [9, 9], prop: [9, 8] },
+        tavern: { spot: [7, 7], giver: [7, 6] },
+        smith: { spot: [14, 7], giver: [15, 7] },
+        hall: { spot: [15, 14], giver: [14, 14] },
+        bakery: { spot: [8, 12], giver: [8, 13] },
+        tower: { spot: [3, 13], giver: [3, 12] },
+        farm: { spot: [14, 18], giver: [13, 18] },
+        mill: { spot: [15, 3], giver: [16, 3] },
+        cave: { spot: [20, 3], giver: [19, 4] },
+        gate: { spot: [20, 9], giver: [19, 9] },
+        well: { spot: [12, 10], giver: [13, 9], prop: [12, 9] },
+        pip: { spot: [7, 18], giver: [8, 18] },
+        graveyard: { spot: [6, 5], giver: [7, 4] },
+        pond: { spot: [6, 18], giver: [5, 18] }
+      },
+      trees: [[0, 0], [9, 1], [8, 5], [16, 9], [17, 14], [0, 14], [4, 15], [9, 20], [17, 20], [21, 19], [21, 13], [0, 5],
+        [13, 2], [21, 15], [9, 15], [3, 9], [16, 16], [6, 15], [0, 19], [12, 14], [17, 6], [2, 5], [20, 21], [14, 0]],
+      headstones: [[2, 2], [4, 2], [2, 4], [4, 4], [3, 3], [5, 3]],
+      lamps: [[8, 8], [13, 8], [8, 13], [13, 13], [17, 9], [17, 12]],
+      ghost: [3, 2],            // Mortimer, who only shows at night
+      wanderers: 4              // villagers who stroll about
     },
 
     // Combat HUD

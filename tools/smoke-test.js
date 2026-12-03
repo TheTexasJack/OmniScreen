@@ -312,6 +312,75 @@ try {
   check(st2.round === 1, 'connect: no combat started means round 1');
 } catch (e) { check(false, `js/foundry-feed.js failed: ${e.message}`); }
 
+// ---------- Adventure idler (js/adventure-content.js, town in config) ----------
+try {
+  vm.runInContext(read('js/adventure-content.js'), ctx, { filename: 'js/adventure-content.js' });
+  const AD = OMS.ADVENTURE || {};
+  const AC = CFG.adventure || {};
+  const TN = CFG.adventureTown || {};
+  check(screenIds.includes('adventure'), 'screen "adventure" listed in content');
+  const statIds = (AD.stats || []).map((x) => x.id);
+  const clsIds = (AD.classes || []).map((x) => x.id);
+  check(clsIds.length === 3 && ['wizard', 'barbarian', 'thief'].every((c) => clsIds.includes(c)), 'adventure: wizard, barbarian, thief');
+  for (const c of AD.classes || []) {
+    check(statIds.includes(c.main) && statIds.every((k) => typeof c.start[k] === 'number'), `adventure class ${c.id}: main stat and start stats`);
+    check((c.flavor || []).length >= 5, `adventure class ${c.id}: flavor lines`);
+  }
+  check((AD.quests || []).length >= 40, `adventure: 40+ quests (${(AD.quests || []).length})`);
+  check(new Set((AD.quests || []).map((q) => q.t)).size === (AD.quests || []).length, 'adventure: quest titles are unique');
+  for (const q of AD.quests || []) {
+    const ok = q.ok === 'win' || q.ok === 'fail' || clsIds.includes(q.ok) || (typeof q.ok === 'number' && q.ok > 0 && q.ok < 1);
+    check(ok, `adventure quest "${q.t}": ok is win, fail, a class, or a chance`);
+    check(AD.places[q.at] && TN.places[q.at] && AD.places[q.at].giver, `adventure quest "${q.t}": place ${q.at} exists with a giver`);
+    check([1, 2, 3].includes(q.tier) && Array.isArray(q.tr) && q.tr.length >= 1, `adventure quest "${q.t}": tier and attempt lines`);
+    if (q.ok !== 'fail') check(typeof q.win === 'string', `adventure quest "${q.t}": win line`);
+    if (q.ok !== 'win') check(typeof q.lose === 'string', `adventure quest "${q.t}": lose line`);
+  }
+  for (let tier = 1; tier <= 3; tier++) check((AD.quests || []).some((q) => q.tier === tier && q.ok === 'win') && (AD.quests || []).some((q) => q.tier === tier && q.ok !== 'win'), `adventure: tier ${tier} has sure wins and others`);
+  const fxKeys = statIds.concat(['gold', 'xp', 'mossZero']);
+  for (const ev of [].concat(AD.events || [], AD.rare || [])) for (const k of Object.keys(ev.fx || {})) check(fxKeys.includes(k), `adventure event fx ${k} is known: ${ev.t.slice(0, 40)}`);
+  // Every string follows the prose rules.
+  const strings = [];
+  (function walk(v) { if (typeof v === 'string') strings.push(v); else if (v && typeof v === 'object') Object.values(v).forEach(walk); })(AD);
+  for (const t of strings) check(!/[^.]\. [^ ]/.test(t.replace(/R\.O\.C\.K\./g, 'ROCK')), `adventure: two spaces after a period: ${t.slice(0, 50)}`);
+  check(!/—/.test(read('js/adventure-content.js')), 'no em dashes in js/adventure-content.js');
+  // Town map: every place spot is reachable from the quest board.
+  const GW = TN.ground[0].length, GH = TN.ground.length;
+  check(TN.ground.every((r) => r.length === GW), 'adventure town rows are the same width');
+  const blockedT = new Set();
+  TN.ground.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '~') blockedT.add(x + ',' + y); }));
+  for (const b of TN.buildings) for (let y = b.y; y < b.y + b.d; y++) for (let x = b.x; x < b.x + b.w; x++) blockedT.add(x + ',' + y);
+  for (const p of [].concat(TN.trees, TN.headstones, TN.lamps)) blockedT.add(p[0] + ',' + p[1]);
+  for (const k of Object.keys(TN.places)) { const p = TN.places[k]; if (p.prop) blockedT.add(p.prop.join(',')); if (p.giver) blockedT.add(p.giver.join(',')); }
+  const seen = new Set([TN.places.board.spot.join(',')]), todo = [TN.places.board.spot];
+  while (todo.length) {
+    const [x, y] = todo.shift();
+    for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+      const key = nx + ',' + ny;
+      if (nx < 0 || ny < 0 || nx >= GW || ny >= GH || seen.has(key) || blockedT.has(key)) continue;
+      seen.add(key); todo.push([nx, ny]);
+    }
+  }
+  for (const k of Object.keys(TN.places)) {
+    check(!blockedT.has(TN.places[k].spot.join(',')) && seen.has(TN.places[k].spot.join(',')), `adventure: ${k} spot is open and reachable from the board`);
+    check(!!AD.places[k], `adventure: place ${k} has words`);
+  }
+  for (const b of TN.buildings) if (b.place) check(!!TN.places[b.place], `adventure building ${b.kind} place ${b.place} exists`);
+  check(AC.winShare > 0 && AC.winShare < 0.5, 'adventure: sure wins are the minority');
+  check(AC.questsPerVisit[0] >= 1 && AC.questsPerVisit[1] >= AC.questsPerVisit[0], 'adventure: quests per visit is sane');
+  // Run the simulation headless for 40 minutes: it must not grow and must keep taking quests.
+  const sctx = { performance: { now: () => 0 }, location: { search: '' }, Image: function () {},
+    document: { getElementById: () => null, createElement: () => ({ getContext: () => ({}) }), documentElement: { style: { setProperty() {} } } } };
+  sctx.window = sctx; sctx.globalThis = sctx;
+  vm.createContext(sctx);
+  for (const f of ['js/config.js', 'js/adventure-content.js', 'js/adventure-display.js']) vm.runInContext(read(f), sctx, { filename: f });
+  const run = sctx.OMS.adventureSim(12345, 40 * 60);
+  check(run.acc > 60 && run.done + run.fail >= run.acc - AC.questsPerVisit[1] - 1, `adventure sim: quests keep flowing in 40 min (${run.acc} taken)`);
+  check(run.done / Math.max(1, run.done + run.fail) < 0.4, `adventure sim: most quests fail (${run.done} of ${run.done + run.fail} done)`);
+  check(run.level >= 5, `adventure sim: number go up (level ${run.level})`);
+  check(run.log <= AC.logLines && run.bubbles <= AC.maxBubbles, 'adventure sim: log and bubbles stay capped');
+} catch (e) { check(false, `adventure checks failed: ${e.message}`); }
+
 // ---------- Pages: version stamp and local links ----------
 const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
 check(pages.includes('display.html') && pages.includes('control.html'), 'display.html and control.html exist');

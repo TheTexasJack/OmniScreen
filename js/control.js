@@ -39,6 +39,15 @@
     commit();
   });
 
+  // Adventure: R.O.C.K.'s idle RPG.  Each press rolls a new hero (seed and start time go to every window).
+  $('advGo').textContent = C.adventureButton;
+  $('advGo').addEventListener('click', function () {
+    var prev = state.adventure || { id: 0 };
+    state.adventure = { id: (prev.id || 0) + 1, seed: Math.floor(Math.random() * 2147483646) + 1, t: Date.now() };
+    state.screen = 'adventure';
+    commit();
+  });
+
   C.briefs.forEach(function (B) {
     var b = document.createElement('button');
     b.type = 'button';

@@ -2,6 +2,14 @@
 
 Newest at the top.
 
+## v0.12.0 (2026-12-03)
+
+- New TV screen: **Adventure**, an idle RPG for when the table is waiting.  R.O.C.K. rolls Wizard, Barbarian, or Thief, waddles around the isometric town of Mossbottom, takes every quest on the board, and finishes only the ones a rock can do.  Angry quest givers, random events, rare easter eggs, a day and night cycle, and a hero sheet where the numbers go up: level, XP, gold, five stats (MOSS grows on its own), and quests accepted against completed.
+- R.O.C.K. is villager sized in the town, with a gold ring at his feet so he's easy to spot.
+- 102 quests in three tiers (hard quests unlock at level 3, epic ones at level 6), 46 events plus 8 rare ones.  About one quest in five gets done.
+- Control page: ADVENTURE button on the Screen card, above the planet dropdown and PLANETARY SCAN, which now share one row.  Pressing ADVENTURE again rolls a new hero.
+- The TV and the control-page preview show the same run.  It only runs while showing, and nothing in it grows over time, so it can run for hours.
+
 ## v0.11.3 (2026-12-02)
 
 - Auto chatter: the Burning icon by itself only makes a burn line when the Burn number is 0.  The icon now follows the number, so one burn used to speak twice.

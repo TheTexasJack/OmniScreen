@@ -21,6 +21,8 @@ One static site, two browser windows on the GM laptop.  The laptop screen shows 
 | `js/takeover-display.js`, `js/takeover-control.js` | Takeovers on the TV (one builder per type in `OMS.takeovers`), and the Takeover card and HOLD button on the control page |
 | `js/worlds.js` | The worlds for the Planetary Scan screen.  Generated from OMNISLATE by `tools/import-worlds.py`, so don't edit it by hand |
 | `js/scan-display.js` | The Planetary Scan screen on the TV: OMNISLATE's wireframe globe (same geometry, so a world looks the same in both), the data panels, and the survey text, which shrinks until it fits |
+| `js/adventure-content.js` | Words for the Adventure idler: classes, places, quests, events, quest giver lines |
+| `js/adventure-display.js` | The Adventure idler on the TV: the isometric town (drawn on a canvas, no image files beyond R.O.C.K.), the simulation, and the hero sheet |
 | `js/stage-fx.js` | TV effects: the screen fade, the HOLD screen, and the R.O.C.K. wipe |
 | `js/barks.js` | Auto chatter lines, by voice and trigger.  Words only |
 | `js/chatter-auto.js` | Control page only.  Turns Foundry snapshot changes into chatter lines (ASK queue, AUTO, OFF).  See [FOUNDRY.md](FOUNDRY.md) |
@@ -88,3 +90,12 @@ python3 -m http.server 8000
 ```
 
 Then open `http://localhost:8000/control.html`.  Both windows must come from the same address, or they can't hear each other.
+
+## Adventure idler
+
+An idle screen for when the table is waiting.  R.O.C.K. rolls a class (Wizard, Barbarian, or Thief), walks the town of Mossbottom, takes every quest on the board, and finishes only the ones a rock can do.  ADVENTURE on the control page sets `state.adventure` to a new id, a random seed, and the start time, then switches to the `adventure` screen.  Pressing it again rolls a new hero.
+
+The run is a fixed-step simulation (`simHz` in config) driven only by that seed, so the TV and the control-page preview show the same hero at the same moment.  A window that opens late, or comes back to the screen after a while, fast-forwards in chunks (`maxCatchUpSteps`).  The simulation only runs while the screen is showing.  Everything that could grow is capped (quest log, bubbles, particles), so it can run all night.
+
+Tuning lives in `adventure` in `js/config.js`: pace, XP and gold, the day length, and `winShare`, the share of quests a rock can surely do.  The town map is `adventureTown` in the same file.  The smoke test checks that every place is reachable and runs 40 minutes of the simulation headless.
+

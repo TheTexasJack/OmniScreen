@@ -10,12 +10,13 @@
     campaign: 'REMNANT',
     ship: 'PCV-EN PROXIMA // PCV-L DEIMOS',
 
-    // The five TV screens, in control-page order.
+    // The TV screens, in control-page order.
     screens: [
       { id: 'idle', label: 'IDLE' },
       { id: 'brief', label: 'MISSION BRIEF' },
       { id: 'combat', label: 'COMBAT HUD' },
       { id: 'scan', label: 'PLANETARY SCAN', button: false },   // reached through the planet dropdown on the Screen card
+      { id: 'adventure', label: 'ADVENTURE', button: false },   // its own button on the Screen card (words in js/adventure-content.js)
       { id: 'takeover', label: 'TAKEOVER', button: false }   // reached through FIRE on the Takeover card
     ],
 
@@ -180,6 +181,8 @@
     // From docs/remnant/sessions/2026-12-05/.  Player-facing only.  Same six fields as the session docs.
     // ---------- Planetary scan ----------
     // The worlds themselves come from OMNISLATE (js/worlds.js, made by tools/import-worlds.py).
+    adventureButton: 'ADVENTURE',
+
     scan: {
       tag: 'PLANETARY SCAN',
       button: 'PLANETARY SCAN',

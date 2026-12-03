@@ -4,7 +4,7 @@
   var OMS = window.OMS, CFG = OMS.CONFIG, C = OMS.CONTENT;
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('stage');
-  var BUILT = { idle: true, brief: true, combat: true, scan: true, takeover: true };   // screens that exist so far
+  var BUILT = { idle: true, brief: true, combat: true, scan: true, adventure: true, takeover: true };   // screens that exist so far
   // ?preview=1 is the small copy on the control page: silent, no hello, no full screen.
   var PREVIEW = /[?&]preview=1/.test(location.search);
   if (PREVIEW) document.documentElement.classList.add('preview');
@@ -49,6 +49,7 @@
   fillAll('.js-title', C.title);
   fillAll('.js-campaign', C.campaign);
   $('scanTag').textContent = C.scan.tag;
+  $('advKicker').textContent = OMS.ADVENTURE.tag;
 
   function tickClock() {
     var d = new Date();
@@ -262,6 +263,7 @@
     var all = stage.querySelectorAll('.screen');
     for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i].getAttribute('data-screen') === target);
     stage.classList.toggle('has-rail', C.chatterScreens.indexOf(name) !== -1);
+    stage.classList.toggle('adv-on', target === 'adventure');
   }
 
   // The screen the TV shows.  An overlay takeover (intrusion, stamp) sits on top of the screen it interrupted.
@@ -279,6 +281,7 @@
     OMS.drawCombat(s);
     show(baseScreen(s));
     OMS.drawScan(s);
+    OMS.drawAdventure(s, baseScreen(s));
     OMS.drawTakeover(s);
     applyPulse();
   }

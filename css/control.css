@@ -118,9 +118,11 @@ body.held .top{border-bottom-color:var(--accent)}
 .tk-num{width:80px;font:inherit;font-size:18px;color:var(--text);background:#000;border:2px solid var(--line);padding:8px}
 #tkFire{min-width:180px;font-weight:700}
 .leet.plain{color:var(--text)} .leet.plain input{accent-color:var(--accent)}
-.scan-row{margin-top:10px}
-.scan-row select{flex:1 1 100%}
-.scan-btn{flex:1 1 180px}
+.adv-row{margin-top:10px}
+.adv-btn{flex:1 1 100%}
+.scan-row{margin-top:10px;flex-wrap:nowrap}
+.scan-row select{flex:1 1 50%;min-width:0}
+.scan-btn{flex:1 1 50%;min-width:0}
 
 /* Combat unit grid: one row per unit, like a spreadsheet.  Click a row, then use the action panel under it. */
 .ugrid-wrap{overflow-x:auto;margin-bottom:10px}
