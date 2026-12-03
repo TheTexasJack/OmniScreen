@@ -4,6 +4,8 @@ A TTRPG screen interface for the Foundry VTT Nathan is building. No build step. 
 
 **Start every session here:** read [docs/HANDOFF.md](docs/HANDOFF.md), then [docs/TASKS.md](docs/TASKS.md), then whatever doc the work needs ([docs/DESIGNS.md](docs/DESIGNS.md) for the next step, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for code, [docs/ASSETS.md](docs/ASSETS.md) for art).
 
+**Future ideas:** [docs/FUTURE.md](docs/FUTURE.md) is the living idea backlog (campaign packs, the next campaign, polish).  Add new ideas there, keep it organized, and move an item to TASKS.md once Nathan approves it.
+
 ## Rules
 
 - **Work orders:** on Nathan's machine (as the `OmniSlate` user in `/srv/OMS/Omnislate`), build only from an approved work order in [docs/requests/](docs/requests/README.md), and fill in its Result.  Never install packages or use sudo; report what's missing instead.  Setup and rules for that machine: [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).

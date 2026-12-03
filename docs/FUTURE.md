@@ -1,0 +1,108 @@
+# Future
+
+A living backlog of ideas for OMNISCREEN after REMNANT.  Nathan and Claude add to it as ideas come up, and Claude keeps it sorted.  Every item here is a draft until Nathan approves it.  When an item gets approved and scheduled, it moves to [TASKS.md](TASKS.md) (and to [DESIGNS.md](DESIGNS.md) once it has a design).
+
+Each item has three parts: the idea, why it matters, and its status.
+
+*Started 2026-12-03.*
+
+## Campaign packs
+
+**Idea.**  Keep the engine generic and put each campaign in its own "pack."  The engine is everything that works for any campaign: the control page grid, the Foundry bridge, the TV screens, takeovers, NPC chatter, the Adventure idler, and R.O.C.K.  A pack is one folder (for example `campaigns/regulators/`) holding everything that belongs to one campaign:
+
+- Factions and their chatter voices
+- Brief and comms text
+- Skin and colors
+- Idle art
+- Special NPC voices (the slot REMNANT fills today)
+- The session list
+
+A dropdown on the control page loads a pack.  REMNANT becomes pack number one.
+
+**Why.**  The next campaign starts from a working screen instead of a copy of REMNANT with names swapped by hand.  Pulling REMNANT out of the core code is cheapest now, before more campaign-specific code piles up.
+
+**Status.**  Proposed, not approved.  No code yet.
+
+### Setup checklist for a new campaign
+
+Run the same steps, in order, for every campaign:
+
+1. **Overview.**  The campaign in a page or two.
+2. **Fight list.**  Every planned fight, in order.
+3. **Fight sheets.**  One per fight: enemies, map idea, the twist, and what winning or losing looks like.
+4. **COMP/CON builds.**  Build every NPC there first.  It doubles as the checklist for Foundry.
+5. **Foundry world.**  Scenes, actors, tokens, and folders (see [FOUNDRY.md](FOUNDRY.md)).
+6. **OMNISCREEN pack.**  Factions, voices, briefs, skin, idle art.
+7. **Rehearsal.**  A dry run on the TV before the first session.
+
+**Status.**  Proposed, not approved.
+
+### Sharing with other GMs
+
+**Idea.**  Another GM takes the engine, writes their own pack, and never touches the engine code.
+
+**Why.**  Packs are what make the screen useful past Nathan's table.
+
+**Cautions.**
+
+- This repo is public, so every pack in it is public too, spoilers included.  That is fine by Nathan.
+- A public pack must follow the Lancer Third Party License: no Massif Press art or text.
+- A public pack must not use names lifted from BattleTech or any other licensed setting.  Original names only.
+
+**Status.**  Idea.  Depends on packs existing first.
+
+## Next campaign: Regulators
+
+**Idea.**  Nathan's original take on a classic mercenary-company origin story.  It runs after REMNANT ends.
+
+**Why.**  It will be the first campaign set up with the checklist above, and the test of whether packs work.
+
+**Status.**  The overview is done and already uses original names.  The fight list and fight sheets are next, in a planning thread of their own.  No rush while REMNANT runs.
+
+**Rule for this file.**  Keep borrowed setting names out of anything committed here.  Use the campaign's own names only.
+
+## Backlog
+
+### Table flow
+
+| Idea | Why | Status |
+| --- | --- | --- |
+| **Session save and restore** | Pick up exactly where the last session stopped: screen, clocks, chatter, combat state | Backlog |
+| **GM hotkeys** | Fire common actions (HOLD, takeovers, next turn) without hunting for buttons mid-fight | Backlog |
+| **Offline mode** | The store network can drop.  The screen should keep running without it | Backlog |
+| **Break screen** | A clear "back in 10" screen for snack and bathroom breaks | Polish |
+| **Recap card** | A short "last time on" card to open a session | Polish |
+| **Damage-prompt alerts** | A nudge on the wall when a hit needs a player's reaction or roll | Polish |
+
+### Screens and moments
+
+| Idea | Why | Status |
+| --- | --- | --- |
+| **Scene takeover** | A 90-second motion comic in the style of 90s mech game cutscenes: panel sequences for big story beats | In discussion, not started |
+| **Adventure camera zoom** | An option to zoom the Adventure idler's camera in on R.O.C.K. if he is hard to spot on the TV | Offered, waiting on Nathan's TV test |
+| **Blender parallax scenes** | Hard-surface scenes rendered as Freestyle line art, with render layers used as parallax depth for backgrounds and scene takeovers | Idea.  Needs Claude Code on Beast |
+
+### Sound and voice
+
+| Idea | Why | Status |
+| --- | --- | --- |
+| **Voiced barks and an SFX bank** | 8 to 10 sound cues for big moments (not one per attack), plus a few voiced barks.  Pre-rendered mp3 files live in the repo.  An API key never goes in this public site.  A later option is a local helper on the laptop that holds the key, the same pattern as LM Studio | Tabled |
+| **D33ZNu75 chatter presets** | Autofill presets that make this NPC extra annoying: L33T trash talk, brain-rot slang, chain-mail copypasta.  The draft lines stay in the private project files, not in this repo | Noted only |
+
+### Ideas from the REMNANT table
+
+The Jolly Roger tracker and the work-order queue are written up in [DIRECTION.md](DIRECTION.md#ideas-from-the-remnant-table).
+
+### Nathan's machine
+
+| Idea | Why | Status |
+| --- | --- | --- |
+| **Foundry shortcut in the Mint menu** | Launch Foundry on Beast without the terminal | Backlog |
+| **Claude Code on Beast** | "Work hands" for Blender and local helpers.  Follows the Gnomeworks setup when needed (see [ENVIRONMENT.md](ENVIRONMENT.md)) | Not set up |
+
+## How to add to this file
+
+- Put a new idea in the section where it fits, or start a section if none fits.
+- Keep each item short: the idea, why, and status.
+- Status words: **Idea**, **Proposed**, **Backlog**, **Polish**, **Tabled**, **In discussion**, **Approved** (then move it to TASKS.md).
+- No secret campaign plot, no passwords or keys, no Massif Press art or text, and no names from other licensed settings.
