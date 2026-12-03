@@ -97,6 +97,7 @@ Run the same steps, in order, for every campaign:
 | --- | --- | --- |
 | **Scene takeover** | A 90-second motion comic in the style of 90s mech game cutscenes: panel sequences for big story beats | In discussion, not started |
 | **Adventure camera zoom** | Zoom the Adventure idler's camera in on R.O.C.K. so he is easy to spot | Built in v0.12.1 (zoom 1.5, see-through, lit at night) |
+| **Nested mission maps** | The Mission Map holds one map per campaign today (an image, labeled zones, and a step order in `campaigns/<name>/mission-map.js`).  Nesting would let a step open a child map, for example planet, then region, then site | Idea.  REMNANT doesn't need it.  Build it when a campaign does |
 | **Blender parallax scenes** | Hard-surface scenes rendered as Freestyle line art, with render layers used as parallax depth for backgrounds and scene takeovers | Idea.  Needs Claude Code on Beast |
 
 ### Sound and voice
