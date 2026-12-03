@@ -130,7 +130,7 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 #card.show .tag{animation-delay:.25s}
 @keyframes cardin{0%{opacity:0;transform:translateX(-18px)}100%{opacity:1;transform:none}}
 
-#tpl{position:absolute;left:34px;bottom:20px;width:680px;padding:8px 14px;border-radius:6px;background:linear-gradient(90deg,rgba(5,7,13,.92),rgba(5,7,13,.8) 75%,rgba(5,7,13,0));z-index:5;display:flex;align-items:center;gap:14px;font-size:11px;line-height:1.4;color:#6f7a90;transition:opacity 1s}
+#tpl{position:absolute;left:34px;bottom:20px;width:680px;padding:8px 14px;border-radius:6px;background:linear-gradient(90deg,rgba(5,7,13,.92),rgba(5,7,13,.88) 94%,rgba(5,7,13,0));z-index:5;display:flex;align-items:center;gap:14px;font-size:11px;line-height:1.4;color:#6f7a90;transition:opacity 1s}
 #tpl img{height:40px;flex:none;opacity:.9}
 /* ?lite=1: still the small map motion, to find what a slow browser chokes on */
 .lite .border,.lite .deadreach,.lite .twinkle,.lite .gate,.lite .route,.lite .m-pulse{animation:none}

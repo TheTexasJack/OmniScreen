@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.18.2 (2026-12-03)
+
+- Galaxy Map: the dark backing behind the license small print now covers the whole line, so a zoomed-in label can't show through its right end.
+
 ## v0.18.1 (2026-12-03)
 
 - Galaxy Map: the closing overview slides up and left (`finaleShift` in `js/config.js`), so the "Story so far" card no longer covers the Errans Inter Astra mission tag.
