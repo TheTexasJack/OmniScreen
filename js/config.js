@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.18.2';
+  OMS.VERSION = '0.18.3';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -38,6 +38,7 @@
       bulgeStars: 16000,         // particles in the core
       arms: 4,
       armPitchDeg: 20,           // how tightly the arms wind
+      armWinding: -1,            // which way the arms curl: -1 makes them trail behind the clockwise title spin, like a real galaxy
       armSpread: 0.16,           // arm thickness, as a share of radius
       galaxyRadius: 880,
       glow: 0.85,                // strength of the soft bloom on the spiral arms

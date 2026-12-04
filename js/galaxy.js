@@ -111,7 +111,7 @@
     for (var i = 0; i < C.stars; i++) {
       var arm = i % C.arms, u = R0();
       var rad = R * (0.16 + 0.84 * Math.pow(u, 0.85));
-      var th = arm * 2 * Math.PI / C.arms + Math.log(rad / (R * 0.16)) / tanP;
+      var th = arm * 2 * Math.PI / C.arms + C.armWinding * Math.log(rad / (R * 0.16)) / tanP;
       var spread = C.armSpread * rad * 0.45;
       var x = cx + rad * Math.cos(th) + gauss(R0) * spread, y = cy + rad * Math.sin(th) + gauss(R0) * spread;
       if (R0() < 0.14) { var a2 = R0() * 2 * Math.PI, d2 = R * Math.sqrt(R0()); x = cx + d2 * Math.cos(a2); y = cy + d2 * Math.sin(a2); }

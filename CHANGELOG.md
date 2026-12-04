@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.18.3 (2026-12-04)
+
+- Galaxy Map: the galaxy is mirrored so its arms trail behind the opening spin, the way a real galaxy turns.  The spin direction is unchanged.  `armWinding` in `js/config.js` flips it back.
+
 ## v0.18.2 (2026-12-03)
 
 - Galaxy Map: the dark backing behind the license small print now covers the whole line, so a zoomed-in label can't show through its right end.
