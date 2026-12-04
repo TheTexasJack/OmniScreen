@@ -22,7 +22,10 @@
     // Opening title card, then the closing beat before the loop starts over.
     // The intro shows the Powered by Lancer mark with this acknowledgement (Nathan's wording).  The footer uses it too.
     title: { legal: 'This map is not an official Lancer product; it is a third party work, and is not affiliated with Massif Press.  The Stoned Gnome Lancer Map is published via the Lancer Third Party License.  Lancer is copyright Massif Press.' },
-    finale: { kicker: 'THE STORY SO FAR', game: 'Between a rock and a hard place, someone always needs a smack.', tagline: 'From the ashes of Halas, two Lances fix the galaxy one mech at a time.' },
+    finale: { kicker: 'ALL TABLES',
+      game: 'The Story So Far',
+      tagline: 'Between a R.O.C.K. and a hard place, someone always needs a smack.',
+      stakes: 'From the ashes of Halas, two Lances fix the galaxy one mech at a time.' },
 
     tables: [
       { id: 'halas',

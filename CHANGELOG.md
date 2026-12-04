@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.18.6 (2026-12-04)
+
+- Galaxy Map: the closing card now matches the table cards.  ALL TABLES sits up top, "The Story So Far" is the title, the R.O.C.K. line is the tagline, and the Halas line sits under it in the smaller stakes text.  The closing card can now carry a `stakes` line in `js/galaxy-tables.js`.
+
 ## v0.18.5 (2026-12-04)
 
 - Galaxy Map: Nathan's final card wording for Halas Academy, Errans Inter Astra, The Glasshouse Protocol, and the closing card.

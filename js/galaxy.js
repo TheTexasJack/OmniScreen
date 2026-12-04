@@ -349,7 +349,7 @@
       fill('g', w.game);
       fill('at', x ? x.place.toUpperCase() : '');
       fill('tag', w.tagline);
-      fill('stakes', x && w.stakes);
+      fill('stakes', w.stakes);
       var last = card.querySelector('.last');
       last.style.display = x && w.lastSession ? '' : 'none';
       last.querySelector('span').textContent = x ? w.lastSession || '' : '';
