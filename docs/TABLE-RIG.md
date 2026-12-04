@@ -2,7 +2,7 @@
 
 How the gaming table is wired for a session, and how to set it up the first time.  One Foundry license, one Foundry server.  Do the steps in order.  Each step ends with a check, so you know it worked before moving on.
 
-*Draft started 2026-12-04.  Steps are added as Nathan works through them.*
+*Draft started 2026-12-04.  Steps are filled in as Nathan works through them.  Written so far: the checks and step 1.*
 
 ## The hardware
 
@@ -10,7 +10,7 @@ How the gaming table is wired for a session, and how to set it up the first time
 | --- | --- | --- |
 | **GM laptop** | Asus ROG Zephyrus G15 (GA502IV), Linux Mint 22.3, 16 GB | The Foundry server, your Foundry GM tab, the OMNISCREEN control page, and the OMNISCREEN TV window |
 | **Big TV** | 65 inch TV, HDMI second monitor on the laptop | The OMNISCREEN TV window, fullscreen |
-| **Cheese Block** | Beelink Mini S12 (Intel N95), 16 GB, 500 GB, under the table | One browser window, logged in to Foundry as the **Table** player |
+| **Cheese Block** | Beelink Mini S12 (Intel N95), Linux Mint, 16 GB, 500 GB, under the table | One browser window, logged in to Foundry as the **Table** player |
 | **Table monitors** | Two Kado 15.6 inch portable monitors, 1920 x 1080 each, side by side | The Cheese Block's browser, stretched across both as one 3840 x 1080 picture |
 
 **Beast is the master copy.**  You prep on Beast and copy the Foundry Data folder to the laptop before a session.
@@ -31,11 +31,38 @@ How the gaming table is wired for a session, and how to set it up the first time
 
 1. **Laptop video:** plug the TV into the laptop's HDMI port at home and make sure Mint shows a second screen (Mint menu > **Display**).  On this laptop the HDMI port may be wired to the NVIDIA card, so if the TV stays black, open **Driver Manager** and make sure the recommended NVIDIA driver is installed.
 2. **Ethernet ports:** look for an Ethernet jack on the laptop and on the Cheese Block (the Beelink has one).  If the laptop has none, a USB Ethernet adapter works.
-3. **Cheese Block OS:** Beelink ships these with Windows 11.  This guide assumes the Cheese Block runs Linux Mint, because spanning one browser window across two monitors is much easier on Mint.  See step 5.
+3. **Kado power:** on HDMI the table monitors still need power through their USB-C port.  Plan a power strip or USB charger under the table.
+
+Both the laptop and the Cheese Block run Linux Mint (confirmed 2026-12-04), so every step below uses the same menus on both.
 
 ## Step 1: Install Foundry on the laptop
 
-*To be written once the checks above are done.*  Same as Beast: Foundry v13 build 13.351, Linux portable version, unpacked to `~/foundryvtt`, your license key entered on first launch.  Don't take the v14 update.
+Same version as Beast: **v13, build 13.351**.  The world and the Lancer system were built on that build, so the laptop has to match.  Don't take the v14 update.
+
+1. On the laptop, open Firefox and log in at https://foundryvtt.com.  Click your name, then **Purchased Licenses**.
+2. Under the download section, pick **Version 13**, build **13.351**, operating system **Linux**, and download the zip.  Use the same choice you made on Beast.
+3. Open the Terminal (Ctrl+Alt+T) and make the folder, the same place as on Beast:
+
+   ```
+   mkdir -p ~/foundryvtt
+   ```
+
+4. Unzip the download into it.  If the file landed in Downloads, this line does it (the `*` matches the version in the file name):
+
+   ```
+   unzip ~/Downloads/FoundryVTT-*.zip -d ~/foundryvtt
+   ```
+
+5. Start Foundry:
+
+   ```
+   ~/foundryvtt/foundryvtt
+   ```
+
+6. Foundry asks for your license key.  Copy it from the same **Purchased Licenses** page and accept the agreement.  One license can be installed on more than one computer you own.  Just don't run Foundry on Beast and the laptop at the same time.
+7. Close Foundry for now.  Don't make a world or install a system on the laptop, because step 2 brings everything over from Beast.
+
+**Check:** Foundry opens on the laptop, takes the key, and shows the setup screen with no worlds.  The version number at the bottom says 13.351.
 
 ## Step 2: Copy the Data folder from Beast
 
