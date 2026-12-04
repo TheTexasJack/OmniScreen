@@ -2,6 +2,11 @@
 
 Newest at the top.
 
+## v0.18.4 (2026-12-04)
+
+- Galaxy Map: new card wording from Nathan after the store test.  The first card is now Halas Academy (the name the other table uses).  Errans Inter Astra and The Glasshouse Protocol have new taglines, and Errans has new stakes.  Glasshouse has a new last session and 2 of 6 deployments done.  The closing card has a new title and line.
+- The closing view sits further left so the taller closing card leaves every mission tag in the clear.
+
 ## v0.18.3 (2026-12-04)
 
 - Galaxy Map: the galaxy is mirrored so its arms trail behind the opening spin, the way a real galaxy turns.  The spin direction is unchanged.  `armWinding` in `js/config.js` flips it back.

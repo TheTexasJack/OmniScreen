@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.18.3';
+  OMS.VERSION = '0.18.4';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -13,7 +13,7 @@
     // Galaxy Map (galaxy.html): the store TV guide.  Map units are the 1932 px atlas frame.
     galaxy: {
       overviewBox: [180, 300, 1640, 1600],  // x, y, w, h of the whole-galaxy view (fit to the screen)
-      finaleShift: [120, 70],    // map units the closing overview slides right and down, so the card clears the mission tags
+      finaleShift: [560, 70],    // map units the closing overview slides right and down, so the card clears the mission tags
       focusWidth: 1120,          // map units across when the camera is on one place
       focusAnchor: [0.32, 0.42], // where the place sits on screen (share of width, height); the card takes the bottom right
       routeZoomOut: 1.5,         // camera widens this much mid-route
