@@ -2,7 +2,7 @@
 
 How the gaming table is wired for a session, and how to set it up the first time.  One Foundry license, one Foundry server.  Do the steps in order.  Each step ends with a check, so you know it worked before moving on.
 
-*Draft started 2026-12-04.  Steps are filled in as Nathan works through them.  Written so far: step 1.  Hardware was proven with Roll20 at Jarrett's table, so this guide only covers what Foundry adds.*
+*Draft started 2026-12-04.  Steps are filled in as Nathan works through them.  Written so far: steps 1 and 3.  Hardware was proven with Roll20 at Jarrett's table, so this guide only covers what Foundry adds.*
 
 ## The hardware
 
@@ -18,7 +18,7 @@ How the gaming table is wired for a session, and how to set it up the first time
 ## How it fits together
 
 ```
-          65" TV  <--HDMI--  GM LAPTOP  --Ethernet--  travel router  --Ethernet--  CHEESE BLOCK  --2x HDMI-->  table monitors
+          65" TV  <--HDMI--  GM LAPTOP  --Ethernet--  Asus router  --Ethernet--  CHEESE BLOCK  --2x HDMI-->  table monitors
                              Foundry server                                        browser: Table player
                              GM tab + control page                                 http://<laptop>:30000
 ```
@@ -72,9 +72,18 @@ Same version as Beast: **v13, build 13.351**.  The world and the Lancer system w
 
 **Watch out:** the world changes during a session (damage, heat, who is wrecked).  Those changes live on the laptop.  Copy the laptop's Data folder back to Beast after each session, before you prep again, or the next copy from Beast wipes them out.
 
-## Step 3: Network
+## Step 3: Network (your old Asus router)
 
-*To be written.*  Recommended: a small travel router, with the laptop and the Cheese Block both plugged into it by cable.  Store Wi-Fi often blocks devices from seeing each other, and a cable can't drop in the middle of a fight.  The router gives the laptop a fixed address, so the Cheese Block's bookmark never changes.
+The table gets its own little network: your older Asus home router, with the laptop and the Cheese Block both plugged into it by cable.  It doesn't need the internet, so nothing plugs into its WAN (internet) port.  A travel router would work too, but most only have one LAN port.
+
+Do this at home once, and it works the same at the store.
+
+1. Plug the router into power.  Cable the laptop into a LAN port and the Cheese Block into another LAN port.
+2. On the laptop, open Firefox to the router's page (usually `http://192.168.50.1` or `http://router.asus.com`, it's printed on the sticker underneath) and log in.
+3. Give the laptop a fixed address: **LAN** > **DHCP Server** > **Manually Assigned IP**.  Pick the laptop from the list, keep the address it offers, press the **+** and then **Apply**.  Write that address down.  It's the laptop's address from now on.
+4. **Keep the laptop's internet (optional).**  If the laptop is also on store Wi-Fi, Mint may try to reach the internet through the router cable and find nothing.  To stop that: Mint menu > **Network**, click the gear on the **Wired** connection, **IPv4** tab, tick **Use this connection only for resources on its network**, **Apply**.  Do the same on the Cheese Block if you want it online too.  Foundry itself doesn't need the internet during a session.
+
+**Check:** on the Cheese Block, open Firefox and go to `http://<laptop address>:30000` with Foundry running on the laptop.  You should see Foundry's login screen.  If you do, the store's Wi-Fi no longer matters.
 
 ## Step 4: Table user on the Cheese Block
 
