@@ -2,7 +2,7 @@
 
 How the gaming table is wired for a session, and how to set it up the first time.  One Foundry license, one Foundry server.  Do the steps in order.  Each step ends with a check, so you know it worked before moving on.
 
-*Draft started 2026-12-04.  Steps are filled in as Nathan works through them.  Written so far: the checks and step 1.*
+*Draft started 2026-12-04.  Steps are filled in as Nathan works through them.  Written so far: step 1.  Hardware was proven with Roll20 at Jarrett's table, so this guide only covers what Foundry adds.*
 
 ## The hardware
 
@@ -27,13 +27,15 @@ How the gaming table is wired for a session, and how to set it up the first time
 - The Cheese Block doesn't need OMNISCREEN.  It is a plain Foundry player that happens to sit under the table.
 - Foundry doesn't need the internet during a session.  It only needs the laptop and the Cheese Block to see each other.
 
-## Before you start: three things to check
+## What is already proven, and what is new
 
-1. **Laptop video:** plug the TV into the laptop's HDMI port at home and make sure Mint shows a second screen (Mint menu > **Display**).  On this laptop the HDMI port may be wired to the NVIDIA card, so if the TV stays black, open **Driver Manager** and make sure the recommended NVIDIA driver is installed.
-2. **Ethernet ports:** look for an Ethernet jack on the laptop and on the Cheese Block (the Beelink has one).  If the laptop has none, a USB Ethernet adapter works.
-3. **Kado power:** on HDMI the table monitors still need power through their USB-C port.  Plan a power strip or USB charger under the table.
+The hardware already works: the TV on the laptop, the Cheese Block spanning both table monitors, and power under the table were all tested at Jarrett's table with Roll20.  Both the laptop and the Cheese Block run Linux Mint.
 
-Both the laptop and the Cheese Block run Linux Mint (confirmed 2026-12-04), so every step below uses the same menus on both.
+What is new with Foundry:
+
+- **Foundry runs on the laptop.**  Roll20 lived on the internet.  Foundry lives on your laptop, so the laptop has to be on and running Foundry for the table to work.
+- **The Cheese Block talks to the laptop directly.**  With Roll20, both machines only needed the internet.  With Foundry, the Cheese Block has to reach the laptop over the store network.  This is the one part that has never been tested, and store Wi-Fi often blocks it (step 3).
+- **The Table view is a Foundry player login** in the same spanned browser window you used for Roll20.
 
 ## Step 1: Install Foundry on the laptop
 
@@ -78,9 +80,9 @@ Same version as Beast: **v13, build 13.351**.  The world and the Lancer system w
 
 *To be written.*  Browser to `http://<laptop address>:30000`, log in as **Table**.  Press **Esc** once it loads, because Foundry selects every token Table owns.
 
-## Step 5: Stretch the table view across both monitors
+## Step 5: The table view across both monitors
 
-*To be written.*  Browser fullscreen (F11) only fills one monitor.  On Mint the two monitors become one wide desktop, and the browser window is opened at 3840 x 1080 with no border.
+*To be written.*  Use the same spanned browser window that worked for Roll20, pointed at Foundry instead.  Then set Foundry's own display options for the table (hide the sidebar, scale, performance mode for the N95).
 
 ## Step 6: Laptop for the session
 
