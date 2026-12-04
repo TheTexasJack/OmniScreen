@@ -22,13 +22,13 @@
     // Opening title card, then the closing beat before the loop starts over.
     // The intro shows the Powered by Lancer mark with this acknowledgement (Nathan's wording).  The footer uses it too.
     title: { legal: 'This map is not an official Lancer product; it is a third party work, and is not affiliated with Massif Press.  The Stoned Gnome Lancer Map is published via the Lancer Third Party License.  Lancer is copyright Massif Press.' },
-    finale: { kicker: 'THE STORY SO FAR', game: 'No matter where you go, someone always needs a smack!', tagline: 'Out of the fires of destruction comes two groups, solving the galaxy\'s problems, one mech at a time.' },
+    finale: { kicker: 'THE STORY SO FAR', game: 'Between a rock and a hard place, someone always needs a smack.', tagline: 'From the ashes of Halas, two Lances fix the galaxy one mech at a time.' },
 
     tables: [
       { id: 'halas',
         kicker: 'WHERE IT BEGAN',
         game: 'Halas Academy',
-        tagline: 'Destroyed, two class groups set out for answers',
+        tagline: 'With the academy destroyed, one class splits in two.  Both roads lead to answers.',
         stakes: 'Both tables started here, at Halas Academy, out near the Cascade Line.',
         lastSession: '' },
 
@@ -36,8 +36,8 @@
         game: 'Errans Inter Astra',
         gm: 'Nathan',
         // Wording from Nathan, 2026-12-04.
-        tagline: 'A lost ship in time appears from the void of space.',
-        stakes: 'A pulsing wave echoes through blinkspace.  A massive, capital derelict hangs off Magnus.  Secure it and save the crew.',
+        tagline: 'A lost ship out of time.  A pulse echoes through space.',
+        stakes: 'A capital derelict drifts off Magnus.  Save the ship, save the crew.',
         lastSession: 'The Lance boarded the derelict and walked into a pirate ambush, mines and all.',
         crew: [] },
 
@@ -45,9 +45,9 @@
         game: 'The Glasshouse Protocol',
         gm: 'Jarrett',
         // Wording from Nathan, 2026-12-04 (store feedback).
-        tagline: 'Abduction and contracts with no refunds.',
+        tagline: 'Abducted.  Under contract.  No refunds.',
         stakes: 'Halas graduates signed to Mirrorsmoke as the Landsharks, bound for the Dawnline Shore.',
-        lastSession: 'The lance investigates a weapons factory, as enemies displace factory workers.',
+        lastSession: 'The Lance hits a weapons factory where the enemy has displaced the workers.',
         progress: { label: 'DEPLOYMENTS', done: 2, total: 6 },
         crew: [] }
     ]

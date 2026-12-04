@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.18.5 (2026-12-04)
+
+- Galaxy Map: Nathan's final card wording for Halas Academy, Errans Inter Astra, The Glasshouse Protocol, and the closing card.
+
 ## v0.18.4 (2026-12-04)
 
 - Galaxy Map: new card wording from Nathan after the store test.  The first card is now Halas Academy (the name the other table uses).  Errans Inter Astra and The Glasshouse Protocol have new taglines, and Errans has new stakes.  Glasshouse has a new last session and 2 of 6 deployments done.  The closing card has a new title and line.
