@@ -137,7 +137,7 @@ Then press F5 in the Foundry tab.  The control page shows UPDATE READY on its ow
 
 ## Moving to the laptop
 
-The module lives in Foundry's Data folder, so copying the Data folder to the laptop copies the bridge too.  Same steps on the laptop: Foundry GM, control page, and TV window, all in one browser, at `http://localhost:30000`.
+The module lives in Foundry's Data folder, so copying the Data folder to the laptop copies the bridge too.  Same steps on the laptop: Foundry GM, control page, and TV window, all in one browser, at `http://localhost:30000`.  Full table setup (laptop, TV, Cheese Block, network): [TABLE-RIG.md](TABLE-RIG.md).
 
 ## For developers
 
