@@ -49,6 +49,8 @@
     var f = el('div', 'card-foot'), n = K.elev(u), pr = K.proto(u);
     if (pr !== 'off') f.appendChild(el('span', 'proto ' + pr, 'P'));
     f.appendChild(conds(u));
+    // Lancers show armor once the GM sets it (enemies show it in their stat grid).
+    if (u.side === 'party' && K.isArmorSet(u)) f.appendChild(el('span', 'elev armor', 'ARMOR: ' + K.armor(u)));
     f.appendChild(el('span', 'elev' + (n !== OMS.CONFIG.combat.elevDefault ? ' up' : ''), 'EL: ' + n));
     return f;
   }

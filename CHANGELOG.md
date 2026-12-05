@@ -2,6 +2,12 @@
 
 Newest at the top.
 
+## v0.31.0 (2026-12-05)
+
+- ARMOR on the control page.  Pick a unit and use the new ARMOR stepper in the action panel.  The grid has an ARMOR column.  A star marks armor you set yourself.
+- Enemies start from their stat block's armor, and the ARMOR on their TV card follows your number.  Lancers start at 0 and show "ARMOR: n" next to EL on their TV card once you set it.
+- RESET MAX also puts armor back to the stat block.  Armor stays in OMNISCREEN and is not sent to Foundry (Lancer works it out from the frame and gear).  Party cards keep it through CONNECT TO FOUNDRY.
+
 ## v0.30.0 (2026-12-05)
 
 - The P light, for tracking protocols: a "P" in the bottom left corner of every Lancer, deployable, and enemy card on the TV combat HUD, in green, yellow, or red.  Every unit starts green.

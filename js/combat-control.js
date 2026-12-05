@@ -96,10 +96,10 @@
     return C.combat.levels[u.reveal] + (u.live ? ' + LIVE' : u.snap ? ' (R' + u.snap.round + ')' : '');
   }
 
-  var COLS = ['NAME', 'TYPE', 'HP', 'TEMP', 'HEAT', 'STRUCT', 'STRESS', 'EL', 'P', 'STATUS', 'TURN', 'REVEAL', 'FOUNDRY'];
+  var COLS = ['NAME', 'TYPE', 'HP', 'TEMP', 'HEAT', 'STRUCT', 'STRESS', 'ARMOR', 'EL', 'P', 'STATUS', 'TURN', 'REVEAL', 'FOUNDRY'];
   function buildGridRow(u) {
     var uid = u.uid, tr = el('tr', 'g-' + u.side), cells = {};
-    ['name', 'type', 'hp', 'temp', 'heat', 'structure', 'stress', 'elev', 'proto', 'status', 'turn', 'reveal'].forEach(function (k) {
+    ['name', 'type', 'hp', 'temp', 'heat', 'structure', 'stress', 'armor', 'elev', 'proto', 'status', 'turn', 'reveal'].forEach(function (k) {
       cells[k] = el('td', 'c-' + k);
       tr.appendChild(cells[k]);
     });
@@ -117,6 +117,8 @@
         cells[k].classList.toggle('is-base', K.isBase(x, k));
       });
       cells.elev.textContent = K.elev(x);
+      cells.armor.textContent = K.armor(x) + (K.isArmorSet(x) ? '*' : '');
+      cells.armor.classList.toggle('is-base', K.isArmorSet(x));
       var px = K.proto(x);
       cells.proto.textContent = px === 'off' ? '-' : 'P';
       cells.proto.className = 'c-proto ' + px;
@@ -279,6 +281,16 @@
       r1.appendChild(w);
       if (k === 'hp') r1.appendChild(tempStepper());
     });
+    // Armor: the GM's own number, never sent to Foundry.  RESET MAX puts the stat block's armor back.
+    var wa = el('span', 'mini'), ao = el('output');
+    wa.appendChild(el('span', 'mini-k', 'ARMOR'));
+    function arStep(u, by) { u.armor = clamp(K.armor(u) + by, 0, CFG.combat.armorMax); }
+    wa.appendChild(btn('-', 'sm', act(function (u) { arStep(u, -1); })));
+    wa.appendChild(ao);
+    wa.appendChild(btn('+', 'sm', act(function (u) { arStep(u, 1); })));
+    P.armor = ao;
+    r1.appendChild(wa);
+
     // Elevation: OMNISCREEN only, never sent to Foundry.
     var we = el('span', 'mini'), eo = el('output');
     we.appendChild(el('span', 'mini-k', 'EL'));
@@ -323,6 +335,7 @@
     });
     rMax.appendChild(btn('RESET MAX', 'sm', act(function (u) {
       ['hp', 'heat', 'structure', 'stress'].forEach(function (k) { if (K.isBase(u, k)) K.setBase(u, k, 0); });
+      delete u.armor;
     })));
     P.baseHint = el('span', 'hint');
     rMax.appendChild(P.baseHint);
@@ -460,6 +473,7 @@
     var m = maxes(u);
     Object.keys(P.steps).forEach(function (k) { P.steps[k].textContent = u[k] + '/' + m[k]; });
     P.elev.textContent = K.elev(u);
+    P.armor.textContent = K.armor(u) + (K.isArmorSet(u) ? '*' : '');
     Object.keys(P.proto).forEach(function (k) { P.proto[k].classList.toggle('on', K.proto(u) === k); });
     P.temp.textContent = u.overshield || 0;
     // Deployables: HP and elevation only.
@@ -471,8 +485,8 @@
       if (document.activeElement !== P.base[k]) P.base[k].value = m[k];
       P.base[k].classList.toggle('on', K.isBase(u, k));
     });
-    P.baseHint.textContent = ['hp', 'heat', 'structure', 'stress'].some(function (k) { return K.isBase(u, k); })
-      ? '* = your own max.  It wins over the roster and Foundry until you RESET it.'
+    P.baseHint.textContent = ['hp', 'heat', 'structure', 'stress'].some(function (k) { return K.isBase(u, k); }) || K.isArmorSet(u)
+      ? '* = your own number (max or armor).  It wins over the roster and Foundry until you RESET MAX.'
       : 'Type a new max and press Enter.';
     var fc = u.fcond || [];
     C.conditions.forEach(function (c) {

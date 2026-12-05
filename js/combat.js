@@ -90,6 +90,14 @@
     // The P (protocol) light: green, yellow, red, or off.  The GM's call per unit, never sent to Foundry.
     proto: function (u) { return u.proto || OMS.CONFIG.combat.protoDefault; },
 
+    // Armor: the GM's own number (u.armor) wins, then the stat block (enemies) or 0 (Lancers).
+    // Never sent to Foundry: Lancer works armor out from the frame and gear.
+    armor: function (u) {
+      if (typeof u.armor === 'number') return u.armor;
+      return u.side === 'enemy' ? (Number(this.enemyData(u).stats.armor) || 0) : 0;
+    },
+    isArmorSet: function (u) { return typeof u.armor === 'number'; },
+
     // Is this max the GM's own number (not the roster's or Foundry's)?
     isBase: function (u, k) { return !!(u.base && u.base[k] > 0); },
 
@@ -178,6 +186,7 @@
       }
       if (f.k === 'skills') return { text: d.skills.map(function (n) { return (n > 0 ? '+' : '') + n; }).join(' '), stamp: null };
       if (f.k === 'weapons' || f.k === 'systems') return { text: (d[f.k] || []).join('  //  ') || '-', stamp: null };
+      if (f.k === 'armor') return { text: String(this.armor(u)), stamp: null };
       return { text: String(d.stats[f.k]), stamp: null };
     },
 
