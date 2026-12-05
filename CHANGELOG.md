@@ -2,6 +2,12 @@
 
 Newest at the top.
 
+## v0.27.0 (2026-12-05)
+
+- ADD LANCER, under ADD ENEMY in SET UP BY HAND.  The list shows the roster Lancers missing from the board (for example after CONNECT TO FOUNDRY on a scene where one isn't placed), plus NEW LANCER (BLANK).  A blank Lancer starts at 10 HP, heat cap 6, 4 structure, 4 stress, and you name it and set its max with the boxes in the action panel.
+- REMOVE now works on Lancers too.  It moved to the top row of the action panel, next to MITOSIS.
+- There was never an add-Lancer button before this: the Lancers always came from the roster or from Foundry.
+
 ## v0.26.0 (2026-12-05)
 
 - Elevation on every Lancer and enemy.  Each card on the TV combat HUD shows "EL: 1" in its bottom right corner.  It starts at 1 and goes up to 13.  Anything above 1 shows brighter.

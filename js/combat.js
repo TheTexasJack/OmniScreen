@@ -44,6 +44,21 @@
       Object.keys(cb.show).forEach(function (k) { cb.show[k] = enc.clocks.indexOf(k) !== -1; });
     },
 
+    // Add a Lancer by hand: one from the roster (ref), or a blank one (ref '') the GM fills in
+    // with the name, MECH, and MAX boxes.
+    addParty: function (cb, ref) {
+      var P = byId(R.party, ref), u;
+      if (P) { u = partyUnit(P); u.uid = 'p' + cb.nextId++ + '-' + P.id; }
+      else {
+        var D = OMS.CONFIG.combat.newLancer;
+        u = { uid: 'p' + cb.nextId++, side: 'party', ref: '', label: D.label, acted: false,
+          hp: D.hp, heat: 0, structure: D.structure, stress: D.stress, cond: [], mitosis: false, nameSet: true,
+          base: { hp: D.hp, heat: D.heatcap, structure: D.structure, stress: D.stress } };
+      }
+      cb.units.push(u);
+      return u;
+    },
+
     addEnemy: function (cb, ref, label) {
       cb.units.push(enemyUnit({ ref: ref, label: label }, cb.nextId++));
     },

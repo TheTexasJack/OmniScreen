@@ -233,6 +233,15 @@
     P.mito = btn(L.mitosis, 'sm', act(function (u) { u.mitosis = !u.mitosis; }));
     r1.appendChild(P.acted);
     r1.appendChild(P.mito);
+    // REMOVE works on Lancers and enemies.  ADD LANCER or ADD ENEMY brings a card back.
+    r1.appendChild(btn('REMOVE', 'sm danger', function () {
+      var u = selected();
+      if (!u || !window.confirm('Remove ' + u.label + ' from the board?')) return;
+      var cb = S().combat;
+      cb.units = cb.units.filter(function (x) { return x.uid !== u.uid; });
+      sel = null;
+      api.commit();
+    }));
     P.steps = {};
     [['hp', 'HP'], ['heat', 'HEAT'], ['structure', 'STR'], ['stress', 'STRESS']].forEach(function (d) {
       var k = d[0], w = el('span', 'mini'), out = el('output');
@@ -355,14 +364,6 @@
     r3.appendChild(P.dead);
     P.hide = btn('HIDE FROM TV', 'sm', act(function (u) { u.hidden = !u.hidden; }));
     r3.appendChild(P.hide);
-    r3.appendChild(btn('REMOVE', 'sm danger', function () {
-      var u = selected();
-      if (!u || !window.confirm('Remove ' + u.label + ' from the fight?')) return;
-      var cb = S().combat;
-      cb.units = cb.units.filter(function (x) { return x.uid !== u.uid; });
-      sel = null;
-      api.commit();
-    }));
     P.enemy.appendChild(r3);
     P.intel = el('input', 'intel');
     P.intel.type = 'text';
@@ -387,7 +388,24 @@
     box.appendChild(P.enemy);
   }
 
+  // The ADD LANCER picker: roster Lancers missing from the board first, then a blank one.
+  var partySig = '';
+  function drawPartyPick() {
+    var box = $('cbAddPartyRef');
+    if (!box) return;
+    var on = {};
+    S().combat.units.forEach(function (u) { if (u.side === 'party' && u.ref) on[u.ref] = true; });
+    var missing = R.party.filter(function (P) { return !on[P.id]; });
+    var sig = missing.map(function (P) { return P.id; }).join(',');
+    if (sig === partySig && box.options.length) return;
+    partySig = sig;
+    box.textContent = '';
+    missing.forEach(function (P) { var o = el('option', null, P.callsign + ' // ' + P.frame); o.value = P.id; box.appendChild(o); });
+    var o = el('option', null, 'NEW LANCER (BLANK)'); o.value = ''; box.appendChild(o);
+  }
+
   function drawPanel() {
+    drawPartyPick();
     var u = selected();
     $('cbPanel').classList.toggle('none', !u);
     if (!u) { P.who.textContent = 'Click a row in the grid to pick a unit.'; return; }
@@ -592,6 +610,13 @@
         var cb = S().combat, n = cb.units.filter(function (u) { return u.side === 'enemy'; }).length + 1;
         var ref = $('cbAddRef').value;
         K.addEnemy(cb, ref, ref === 'mitosis' ? 'MITOSIS' : 'P' + n);
+        api.commit();
+      });
+
+      // ADD LANCER: roster Lancers not on the board, or a blank one.
+      $('cbAddParty').addEventListener('click', function () {
+        var u = K.addParty(S().combat, $('cbAddPartyRef').value);
+        sel = u.uid;
         api.commit();
       });
 
