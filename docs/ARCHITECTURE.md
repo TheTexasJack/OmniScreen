@@ -25,6 +25,7 @@ One static site, two browser windows on the GM laptop.  The laptop screen shows 
 | `js/adventure-display.js` | The Adventure idler on the TV: the isometric town (drawn on a canvas, no image files beyond R.O.C.K.), the simulation, the side panels, and the title screen |
 | `js/missionmap-display.js`, `js/missionmap-control.js` | The Mission Map screen on the TV, and its card on the control page (stepper, step dropdown, SHOW ON TV, FLASH ON ADVANCE) |
 | `campaigns/<name>/mission-map.js` | A campaign's mission map: art, places, and the planned steps.  REMNANT is `campaigns/remnant/` |
+| `booty.html`, `js/booty.js`, `js/booty-content.js`, `css/booty.css` | BOOTY OR BUST!, the pirate game show.  A standalone test page for now (see below) |
 | `tools/holo-art.py` | Turns black-on-white line art into the line and hull masks the Mission Map uses.  Needs Pillow.  Usage: `python3 tools/holo-art.py <art.png> campaigns/<name>/<prefix>` |
 | `js/stage-fx.js` | TV effects: the screen fade, the HOLD screen, and the R.O.C.K. wipe |
 | `js/barks.js` | Auto chatter lines, by voice and trigger.  Words only |
@@ -127,4 +128,16 @@ Tuning lives in `adventure` in `js/config.js`: pace, XP and gold, the day length
 The screen is laid out like an RPG: the character sheet on the left (`leftWidth`), the town in the middle with the story caption under it, and inventory, companions, and journal on the right (`rightWidth`).  The panels are DOM, rebuilt only when a counter changes.  Item and critter icons are painted once into small canvases (`ICON` and `PET_ICON` in `js/adventure-display.js`).  Each run opens on a title screen and a short character creation drawn on a canvas over everything (`intro` in config, words in `game` in `js/adventure-content.js`).  The town waits until it ends.  During play the player R.O.C.K. sits over the bottom right corner of the journal, VTuber style (`cam` in config), reacting to the run.
 
 The smoke test checks that every place is reachable and runs 40 minutes of the simulation headless.
+
+## BOOTY OR BUST! (style test)
+
+`booty.html` is a standalone page: an original pirate obstacle course game show in the loud style of a TV variety show.  It is a style test, with no button on the control page yet.  v0.19.0 plays one scripted cut on a loop: a title card, the event card for Hull Hopper, three contestants (one falls, one wins, one drifts off), a freeze frame, three slow replays, and a results card.
+
+Everything is drawn on one canvas by `js/booty.js`, with no image files.  The course is a pure function of world time (`goonAt`, `plateTilt`), so a replay is the same world drawn again at another time, speed, and camera.  Contestants are built from random parts and names from a seed (`seed` in config).  The big outlined captions ("telops") come from `telop()` and `stamp()`.  The font is Dela Gothic One (`assets/fonts/`, SIL Open Font License, license file beside it).
+
+Numbers: `booty` in `js/config.js`.  Words, names, and the announcer's subtitles: `js/booty-content.js`.  Press F for fullscreen and sound, R to restart.  `?t=18.5` shows one still frame.
+
+Sound: the page plays announcer clips from `assets/audio/booty/` at the times in `booty.audio`.  A missing clip is skipped, so the show also runs silent.  Clips are pre-rendered mp3 files.  Never put an API key in this repo.
+
+Rule for this public repo: the show, its look, and every game name are original.  Never use another show's name, logo, or game names.
 

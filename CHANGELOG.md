@@ -2,6 +2,13 @@
 
 Newest at the top.
 
+## v0.19.0 (2026-12-04)
+
+- New test page: BOOTY OR BUST! (`booty.html`), a pirate game show in the style of a loud TV variety show.  This is a style test for Nathan to judge, with no button on the control page yet.  It plays a title card, the Hull Hopper event card, three contestants, a freeze frame with a red circle, three slow replays, and a results card, then loops (about 46 seconds).
+- All drawn in code on one canvas.  Contestants are built from random parts with name tags.  Big stamped captions, snap zooms, speed lines, an impact flash, and screen shake.
+- Silent for now, with the announcer's lines as subtitles.  The page already plays announcer clips from `assets/audio/booty/` when they exist.
+- Added the Dela Gothic One font (SIL Open Font License) in `assets/fonts/`.
+
 ## v0.18.6 (2026-12-04)
 
 - Galaxy Map: the closing card now matches the table cards.  ALL TABLES sits up top, "The Story So Far" is the title, the R.O.C.K. line is the tagline, and the Halas line sits under it in the smaller stakes text.  The closing card can now carry a `stakes` line in `js/galaxy-tables.js`.

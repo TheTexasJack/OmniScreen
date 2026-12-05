@@ -1,0 +1,4 @@
+/* BOOTY OR BUST!  One canvas on the same fixed 1920x1080 stage as the table display. */
+@font-face{font-family:"Dela Gothic One";src:url("../assets/fonts/dela-gothic-one-latin-400-normal.woff2") format("woff2");font-display:block}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
+#show{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;display:block}

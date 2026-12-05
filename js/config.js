@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.18.6';
+  OMS.VERSION = '0.19.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -254,6 +254,59 @@
     },
 
     // Mission map (js/missionmap-display.js).  Sizes are in the map art's own pixels unless they say px.
+    // BOOTY OR BUST! (booty.html): the pirate game show.  Style test: one scripted cut of Hull Hopper.
+    // Show times are seconds on the show clock.  World times are seconds on the course clock (replays rewind it).
+    booty: {
+      seed: 1207,                // picks the three contestants (looks and names)
+      introSeconds: 5.6,         // title card
+      eventSeconds: 6.3,         // "tonight's event" card
+      logoStampAt: [3.4, 4.1, 4.7],   // when BOOTY, OR, BUST! slam onto the title card
+      eventStampAt: 1.7,         // when the event name slams onto its card
+      ruleAt: [2.9, 4.1],        // when the two rule lines pop in
+      endSeconds: 6,             // closing card
+      plates: 6,                 // hull plates between the decks
+      deckWidth: 300,            // px, each deck
+      deckY: 660,                // px, the top of the decks and plates
+      plateWidth: 150, plateHeight: 30,
+      plateBob: 9,               // px the plates drift up and down
+      hopArc: 120,               // px height of a hop
+      gravity: 2600,             // px per second squared when a goon falls
+      chibiScale: 1.15,
+      // The three runs.  from/to: when the goon is on the course.  t0: first hop.  stopAt: last plate reached.
+      runs: [
+        { fate: 'fall',  from: 0,    to: 10, t0: 0.3,  hop: 0.55, pause: 0.35, stopAt: 4, wobble: 2.05 },
+        { fate: 'win',   from: 11.5, to: 19, t0: 12,   hop: 0.42, pause: 0.12 },
+        { fate: 'drift', from: 19.5, to: 27, t0: 20.2, hop: 0.55, pause: 0.3,  stopAt: 2, driftX: 95, driftY: 150 }
+      ],
+      live1: { until: 7.3, freezeAt: 5.45, freezeSeconds: 1.3 },   // world times; the freeze frame holds the show
+      punchIn: [[2.1, 1.35], [2.6, 1.75], [3.6, 2.1]],             // world time, zoom: the snap zooms on run one
+      freezeZoom: 2.5,
+      fallZoom: 1.05,
+      replays: [                 // world time from and to, speed, zoom, tilt in degrees, px the camera looks below, follow (0 = stay on the plate, 1 = stay on the goon)
+        { from: 5.0,  to: 6.3,  speed: 0.5,  zoom: 1.5, tilt: 0,  below: 160, follow: 0 },
+        { from: 5.35, to: 6.25, speed: 0.4,  zoom: 2.2, tilt: 11, below: 40,  follow: 0.6 },
+        { from: 5.5,  to: 6.2,  speed: 0.25, zoom: 3.4, tilt: -6, below: 0,   follow: 1 }
+      ],
+      live2: { from: 12, to: 18, zoom: 1.5 },
+      live3: { from: 20, to: 26 },
+      winAt: 3.9,                // seconds into run two when HE MADE IT lands
+      goneAt: 2.9,               // seconds into run three when the "gone" caption lands
+      shake: { bust: 34, stamp: 16, seconds: 0.45 },   // px
+      flashSeconds: 0.3,
+      stampSeconds: 0.16,        // how long a telop takes to slam down
+      speedLines: 46, speedLineFps: 14,
+      stars: 260,
+      coins: 26,
+      wipe: { x: 1740, y: 880, r: 118 },   // the crew cam circle
+      captionY: 1010,
+      // Announcer mp3s (assets/audio/booty/).  Missing files are skipped, so the show also runs silent.
+      audio: [
+        { at: 0.1,  file: 'welcome' }, { at: 6.1, file: 'event' }, { at: 12.1, file: 'contestant' },
+        { at: 15.6, file: 'ohno' }, { at: 18.7, file: 'bust' }, { at: 20.6, file: 'again' },
+        { at: 32.1, file: 'madeit' }, { at: 37.1, file: 'gone' }, { at: 40.6, file: 'next' }
+      ]
+    },
+
     missionMap: {
       bandPx: 100,           // room above and below the ship for the place labels, in art pixels
       labelGap: 14,          // least space between two labels in a row

@@ -10,3 +10,5 @@ Art, icons, and media: where they live and the rules for them.  R.O.C.K. is the 
 | Blinkspace pulse | `assets/audio/pulse.mp3` | Nathan's audio.  Made to loop cleanly.  Manual only |
 | PDX console backgrounds | `reference/remnant/pdx/` | Nathan's art.  Reference for warning takeovers later |
 | REM and RHANT heads | `assets/icons/` | Copies of `reference/remnant/icons/`.  64 x 64 pixel art, scaled with hard pixel edges |
+| Dela Gothic One font | `assets/fonts/dela-gothic-one-latin-400-normal.woff2` | The heavy caption font for BOOTY OR BUST!.  SIL Open Font License, license text in `assets/fonts/DelaGothicOne-OFL.txt`.  Latin letters only |
+| BOOTY OR BUST! announcer clips | `assets/audio/booty/` | Not in the repo yet.  Pre-rendered ElevenLabs mp3 files, named in `booty.audio` in `js/config.js` |

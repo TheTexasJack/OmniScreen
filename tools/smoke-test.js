@@ -449,6 +449,23 @@ try {
   for (const f of ['js/galaxy-data.js', 'js/galaxy-tables.js', 'js/galaxy.js', 'worlds/worlds.md']) check(!/\u2014/.test(read(f)), `no em dashes in ${f}`);
 } catch (e) { check(false, `galaxy checks failed: ${e.message}`); }
 
+// ---------- BOOTY OR BUST! (game show page) ----------
+try {
+  const g = {}; g.globalThis = g; vm.createContext(g);
+  for (const f of ['js/config.js', 'js/booty-content.js']) vm.runInContext(read(f), g, { filename: f });
+  const BC = g.OMS.CONFIG.booty, BW = g.OMS.BOOTY;
+  check(BC && BC.plates > 0 && BC.runs.length === 3 && BC.replays.length > 0, 'booty numbers live in config');
+  check(BW.names.length >= BC.runs.length, 'booty has a name for every contestant');
+  check(BC.runs.every((r) => !r.stopAt || r.stopAt <= BC.plates), 'booty runs stop on a plate that exists');
+  check(BW.captions.every((c, i) => c.to > c.at && (i === 0 || c.at >= BW.captions[i - 1].to)), 'booty captions are in order and never overlap');
+  check(BW.telop.takes.length === BC.replays.length, 'booty has one telop per replay take');
+  for (const f of ['js/booty-content.js', 'js/booty.js']) {
+    check(!/—/.test(read(f)), `no em dashes in ${f}`);
+    check(!/takeshi|castle/i.test(read(f)), `${f} names no other show`);
+  }
+  for (const c of BC.audio) check(/^[a-z]+$/.test(c.file), `booty audio cue ${c.file} is a plain file name`);
+} catch (e) { check(false, `booty checks failed: ${e.message}`); }
+
 // ---------- Pages: version stamp and local links ----------
 const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
 check(pages.includes('display.html') && pages.includes('control.html'), 'display.html and control.html exist');
