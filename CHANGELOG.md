@@ -2,6 +2,13 @@
 
 Newest at the top.
 
+## v0.25.0 (2026-12-05)
+
+- NPC chatter works without Foundry.  New row on the NPC chatter card: PICK A LINE.  Choose who speaks (any card on the board, TACNET, or REMNANT), what just happened (got hit, big hit, killed target, fight starts, and so on), and who it's about, then press GET LINE.  The line waits in the list with SEND, SWAP, and X, same as the Foundry lines.
+- The speaker's voice follows the card: pirates sound like pirates, Kraven like Kraven, a Lancer with an AI speaks as that AI (the name from the AI row), and a Lancer without one speaks as TACNET.  The VOICE box can force another voice, like HITCHHIKER for a horror.
+- Lines use the names on the board, so renamed callsigns and enemy names show up in the text.
+- Lines you pick wait until you send or drop them.  Foundry lines in ASK mode still go stale after a minute.  Switching AUTO CHATTER to AUTO or OFF keeps the lines you picked.
+
 ## v0.24.0 (2026-12-05)
 
 - Control page: the AI row can be set on any card now, linked to Foundry or not.  Before, the AI dropdown and name box were locked until a card followed Foundry, so the dropdown sat on AUTO.  Type the AI's name and press Enter, or pick HAS AI or NO AI.  The line under it says who the unit speaks as.  RESET AI goes back to AUTO (the roster's AI name, or what Foundry finds on the sheet).

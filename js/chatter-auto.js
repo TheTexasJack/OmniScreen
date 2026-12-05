@@ -259,7 +259,100 @@
       li.appendChild(btn('X', 'sm danger', function () { queue = queue.filter(function (x) { return x !== q; }); drawQueue(); }));
       box.appendChild(li);
     });
-    if (!queue.length) box.appendChild(el('li', 'ac-empty hint', mode() === 'ask' ? 'Lines from Foundry wait here for you to send.' : ''));
+    if (!queue.length) box.appendChild(el('li', 'ac-empty hint', 'Lines wait here for you to send: from Foundry in ASK mode, and from PICK A LINE any time.'));
+  }
+
+  // ---------- PICK A LINE: the same lines by hand, no Foundry needed ----------
+  // The GM picks who speaks, what happened, and (optionally) who it's about.  The line waits in the queue
+  // with SEND, SWAP, and X like any other.  Names, AI names, and frames come from the cards on the board.
+  var MC = C.manualChatter || { moments: [], voices: [] };
+  function cards() { return ((S().combat && S().combat.units) || []).filter(function (u) { return !(u.side === 'enemy' && u.destroyed); }); }
+  function cardBy(uid) { var us = (S().combat && S().combat.units) || []; for (var i = 0; i < us.length; i++) if (us[i].uid === uid) return us[i]; return null; }
+  function cardAi(u) {
+    var set = u.ai || (u.fkey && (S().ai || {})[u.fkey]) || {};
+    if (set.mode === 'off') return '';
+    var P = null;
+    if (u.side === 'party') OMS.ROSTER.party.forEach(function (x) { if (x.id === u.ref) P = x; });
+    return norm(set.name) || (P && P.ai) || (set.mode === 'on' ? u.label + ' // COMP/CON' : '');
+  }
+  function cardFrame(u) {
+    if (u.side === 'party') { var f = OMS.combat.frameText(u).split(' // '); return f[f.length - 1] || u.label; }
+    return OMS.combat.enemyData(u).cls || u.label;
+  }
+  function cardVoice(u) {
+    if (u.side === 'party') return cardAi(u) ? 'ai' : 'tac';
+    if (/D33Z/.test(norm(u.label))) return 'd33z';
+    var f = OMS.combat.enemyData(u).faction;
+    return f === 'kraven' ? 'merc' : f === 'horror' ? 'horror' : 'pirate';
+  }
+  // Who speaks, in what voice, with what name tag.
+  function manualWho(whoId, voice) {
+    if (whoId === '*tac') return { v: 'tac', as: null, me: 'TACNET' };
+    if (whoId === '*remnant') return { v: 'remnant', as: null, me: '' };
+    var u = cardBy(whoId);
+    if (!u) return null;
+    var v = voice || cardVoice(u), me = u.label;
+    if (v === 'ai') { var ai = cardAi(u) || (u.label + ' // COMP/CON'); return { v: 'ai', as: ai, me: ai }; }
+    if (v === 'pirate') return { v: v, as: me + ' ☠', me: me };
+    if (v === 'merc') return { v: v, as: 'HK // ' + me, me: me };
+    if (v === 'horror') return { v: v, as: me, me: me };
+    if (v === 'tac') return { v: v, as: null, me: 'TACNET' };
+    return { v: v, as: null, me: me };
+  }
+  function manualLine(whoId, trig, aboutId, voice) {
+    var who = manualWho(whoId, voice);
+    if (!who) return null;
+    var b = bank(who.v, trig);
+    if (!b) return { error: 'No ' + trig + ' lines for that voice.  Try another moment or voice.' };
+    var me = cardBy(whoId), them = cardBy(aboutId), all = cards();
+    var mySide = me ? me.side : 'party';
+    var other = all.filter(function (u) { return u.side !== mySide; });
+    var conds = them ? OMS.combat.conditions(them) : [];
+    var vars = { them: them ? them.label : '', frame: them ? cardFrame(them) : '', cond: conds[conds.length - 1] || '',
+      count: other.length || '', one: other.length ? cardFrame(pick(other)) : '', wo: wo(), me: who.me || '' };
+    var spec = { who: SPEAKER[who.v], as: who.as, v: who.v, trig: trig, vars: vars };
+    spec.text = fill(lineFrom(b), vars);
+    return spec;
+  }
+  function opt(sel, value, text) { var o = el('option', null, text); o.value = value; sel.appendChild(o); }
+  var pickSig = '';
+  function drawPick() {
+    var who = $('acWho'), about = $('acAbout');
+    if (!who) return;
+    var list = cards(), sig = JSON.stringify(list.map(function (u) { return [u.uid, u.label, u.side]; }));
+    if (sig === pickSig) return;
+    pickSig = sig;
+    var w = who.value, a = about.value;
+    who.textContent = ''; about.textContent = '';
+    list.forEach(function (u) {
+      var tag = u.side === 'party' ? (cardAi(u) ? u.label + ' (AI: ' + cardAi(u) + ')' : u.label + ' (TACNET)') : u.label;
+      opt(who, u.uid, tag);
+    });
+    opt(who, '*tac', 'TACNET');
+    opt(who, '*remnant', 'REMNANT');
+    opt(about, '', 'ABOUT: NOBODY');
+    list.forEach(function (u) { opt(about, u.uid, 'ABOUT: ' + u.label); });
+    if (w && [].some.call(who.options, function (o) { return o.value === w; })) who.value = w;
+    if (a && [].some.call(about.options, function (o) { return o.value === a; })) about.value = a;
+  }
+  function initPick() {
+    var mo = $('acMoment'), vo = $('acVoice');
+    if (!mo) return;
+    MC.moments.forEach(function (d) { opt(mo, d[0], d[1]); });
+    MC.voices.forEach(function (d) { opt(vo, d[0], d[1]); });
+    $('acGet').addEventListener('click', function () {
+      var spec = manualLine($('acWho').value, mo.value, $('acAbout').value, vo.value);
+      if (!spec) return;
+      if (spec.error) { $('acStatus').textContent = spec.error; return; }
+      spec.id = nextQ++;
+      spec.at = Date.now();
+      spec.manual = true;
+      queue.unshift(spec);
+      while (queue.length > CFG.queueMax) queue.pop();
+      drawQueue();
+    });
+    // A new speaker resets the voice to AUTO, so the speaker's own voice is the default.
+    $('acWho').addEventListener('change', function () { vo.value = ''; });
   }
 
   OMS.autoChatter = {
@@ -268,15 +361,16 @@
       document.querySelectorAll('[data-acmode]').forEach(function (b) {
         b.addEventListener('click', function () {
           S().chatter.mode = b.getAttribute('data-acmode');
-          if (S().chatter.mode !== 'ask') queue = [];
+          if (S().chatter.mode !== 'ask') queue = queue.filter(function (q) { return q.manual; });
           api.commit();
         });
       });
       setInterval(function () {
         var cut = Date.now() - CFG.queueExpireSeconds * 1000, n = queue.length;
-        queue = queue.filter(function (q) { return q.at > cut; });
+        queue = queue.filter(function (q) { return q.manual || q.at > cut; });
         if (queue.length !== n) drawQueue();
       }, 1000);
+      initPick();
       drawQueue();
     },
 
@@ -296,7 +390,8 @@
       var m = mode();
       document.querySelectorAll('[data-acmode]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-acmode') === m); });
       var st = $('acStatus');
-      if (st) st.textContent = !heard ? 'Needs the Foundry feed: open this page from Foundry and connect.'
+      drawPick();
+      if (st) st.textContent = !heard ? 'No Foundry feed, so no automatic lines.  PICK A LINE below works without it.'
         : m === 'off' ? 'Off.  Foundry events make no lines.'
         : m === 'auto' ? 'Lines go straight to the TV, one every ' + CFG.cooldownSeconds + ' seconds at most.'
         : 'Lines wait below.  SEND puts one on the TV.';
@@ -304,7 +399,7 @@
     },
 
     // For the smoke test.
-    _test: { detect: detect, index: index, speak: speak, fill: fill, bank: bank,
+    _test: { manualLine: manualLine, detect: detect, index: index, speak: speak, fill: fill, bank: bank,
       use: function (a) { api = a; prev = null; lastAt = 0; queue = []; recent = {}; },
       feed: function (snap) { OMS.autoChatter.feed(snap); }, queue: function () { return queue; } }
   };

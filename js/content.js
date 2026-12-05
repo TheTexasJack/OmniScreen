@@ -63,6 +63,16 @@
     chatterScreens: ['idle', 'combat'],   // screens that show the column
 
     // Who can speak in the column.  icon is a 64 px pixel head, or none.  static: shows as broken static.
+    // PICK A LINE on the NPC chatter card: auto chatter lines by hand, no Foundry needed.
+    manualChatter: {
+      moments: [['hit', 'GOT HIT'], ['bigHit', 'BIG HIT'], ['lowHp', 'LOW HP'], ['structure', 'LOST STRUCTURE'],
+        ['heat', 'RUNNING HOT'], ['stress', 'LOST STRESS'], ['meltdown', 'MELTDOWN'], ['burn', 'ON FIRE'], ['cond', 'NEW CONDITION'],
+        ['taunt', 'GLOATS AT TARGET'], ['kill', 'KILLED TARGET'], ['allyDown', 'FRIEND DOWN'],
+        ['contact', 'FIGHT STARTS'], ['newContact', 'NEW CONTACT'], ['turn', 'TAKES A TURN'], ['round', 'NEW ROUND']],
+      voices: [['', 'VOICE: AUTO'], ['pirate', 'PIRATE'], ['merc', 'KRAVEN'], ['horror', 'HITCHHIKER'], ['d33z', 'D33ZNU75'],
+        ['ai', 'AI (COMP/CON or NHP)'], ['tac', 'TACNET'], ['remnant', 'REMNANT']]
+    },
+
     speakers: {
       REM: { tag: 'REM', icon: 'assets/icons/rem_head_64.png', cls: 'rem' },
       RHANT: { tag: 'RHANT', icon: 'assets/icons/rhant_head_64.png', cls: 'rhant' },
