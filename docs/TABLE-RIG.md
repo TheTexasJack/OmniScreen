@@ -2,7 +2,7 @@
 
 How the gaming table is wired for a session, and how to set it up the first time.  One Foundry license, one Foundry server.  Do the steps in order.  Each step ends with a check, so you know it worked before moving on.
 
-*Draft started 2026-12-04.  Steps are filled in as Nathan works through them.  Written so far: steps 1 and 3.  Hardware was proven with Roll20 at Jarrett's table, so this guide only covers what Foundry adds.*
+*Draft started 2026-12-04.  Steps are filled in as Nathan works through them.  Written so far: steps 1 and 3.  Status on 2026-12-05: setup still pending.  Nathan is building the REMNANT scenes and NPCs on Beast first, then the Data folder goes to the laptop.  Hardware was proven with Roll20 at Jarrett's table, so this guide only covers what Foundry adds.*
 
 ## The hardware
 

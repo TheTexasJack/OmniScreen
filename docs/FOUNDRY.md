@@ -90,11 +90,11 @@ CONNECT TO FOUNDRY links every card for you.  The picker is for fixing one card 
 - **NONE (by hand):** Foundry never touches this card.
 - **A token's name:** the card follows that token.  Player mechs stay linked across scenes.
 
-A linked card takes from Foundry: HP, heat, structure, stress, their maximums, ACTED, the active turn, DESTROYED (defeated in the tracker), the round, and conditions.  You still own reveal levels, LOCK ON, PANOPTICON, LIVE, intel, field overrides, and MITOSIS.  ## Writing back to Foundry
+A linked card takes from Foundry: HP, heat, structure, stress, their maximums (unless you set your own MAX), TEMP HP (overshield), ACTED, the active turn, DESTROYED (defeated in the tracker), the round, and conditions.  You still own reveal levels, LOCK ON, PANOPTICON, LIVE, intel, field overrides, and MITOSIS.  ## Writing back to Foundry
 
-The **WRITE TO FOUNDRY** button sits next to FOUNDRY FEED (ON by default, Nathan approved 2026-12-02).  While it's ON, these changes on a linked unit are made in Foundry too: HP, heat, structure, and stress (the +/- buttons), conditions (including LOCK ON), and ACTED (sets the combatant's activations to 0, or back to full).  The grid shows the change at once, and Foundry's next snapshot agrees.  Foundry shows its usual floating numbers on the token.
+The **WRITE TO FOUNDRY** button sits next to FOUNDRY FEED (ON by default, Nathan approved 2026-12-02).  While it's ON, these changes on a linked unit are made in Foundry too: HP, heat, structure, and stress (the +/- buttons), TEMP HP (the sheet's overshield, v0.29.0), conditions (including LOCK ON), and ACTED (sets the combatant's activations to 0, or back to full).  The grid shows the change at once, and Foundry's next snapshot agrees.  Foundry shows its usual floating numbers on the token.
 
-OMNISCREEN-only things never go to Foundry: reveal level, PANOPTICON, LIVE, RE-STAMP, intel, rename, field overrides, MITOSIS, DESTROYED, and HIDE FROM TV.
+OMNISCREEN-only things never go to Foundry: reveal level, PANOPTICON, LIVE, RE-STAMP, intel, rename (callsign and mech), AI name, MAX, ARMOR, elevation (EL), the P light, field overrides, MITOSIS, DESTROYED, and HIDE FROM TV.  Deployables added with ADD TO PARTY live only in OMNISCREEN too.
 
 Turn it OFF and Foundry is the only source again: a number you change on the control page is put back by Foundry within a few seconds.  To run one card by hand, set its picker to NONE.
 

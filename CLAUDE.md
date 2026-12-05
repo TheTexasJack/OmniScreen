@@ -1,8 +1,10 @@
-# OmniScreen: notes for Claude (v0.2, 2026-12-01)
+# OmniScreen: notes for Claude (v0.3, 2026-12-05)
 
 A TTRPG screen interface for the Foundry VTT Nathan is building. No build step.  Live on GitHub Pages from `main`.
 
 **Start every session here:** read [docs/HANDOFF.md](docs/HANDOFF.md), then [docs/TASKS.md](docs/TASKS.md), then whatever doc the work needs ([docs/DESIGNS.md](docs/DESIGNS.md) for the next step, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for code, [docs/ASSETS.md](docs/ASSETS.md) for art).
+
+**Table hardware:** [docs/TABLE-RIG.md](docs/TABLE-RIG.md).  **Foundry install and bridge:** [docs/FOUNDRY.md](docs/FOUNDRY.md).
 
 **Future ideas:** [docs/FUTURE.md](docs/FUTURE.md) is the living idea backlog (campaign packs, the next campaign, polish).  Add new ideas there, keep it organized, and move an item to TASKS.md once Nathan approves it.
 
@@ -15,10 +17,17 @@ A TTRPG screen interface for the Foundry VTT Nathan is building. No build step. 
 - **Every number lives in `js/config.js`.**
 - Ideas are drafts until Nathan approves them.  He wants honest pushback, and his words followed exactly.
 
-## Not built yet (2026-12-01)
+## Where things stand (2026-12-05, v0.34.0)
+
+- v1 is complete and in use.  The repo is also the Foundry module `omniscreen`, and Nathan runs the local copy inside Foundry v13 on Beast.  Details: [docs/HANDOFF.md](docs/HANDOFF.md).
+- The Saturday 5 December deadline is solved.  Work is design improvement, one approved step at a time.
+- BOOTY OR BUST! (`booty.html`) has ended.  Leave it as it is, and don't build on it unless Nathan restarts it.  A restart is a fresh start.
+- Doc-only changes skip the version, stamp, and smoke-test steps.
+
+## Not built yet
 
 - Claude Code is not set up on Nathan's machine.  It will follow the Gnomeworks setup if and when it is needed.  See [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
-- `js/config.js`, `tools/stamp.js`, and `tools/smoke-test.js` exist as of v0.1.0 (stack: D-008).  Doc-only changes still skip the version, stamp, and smoke-test steps.
+- The table rig (Foundry on the GM laptop, the Cheese Block) is still being set up: [docs/TABLE-RIG.md](docs/TABLE-RIG.md).
 - DESIGNS and ENVIRONMENT are stubs.  Fill them in as the work reaches them.
 
 ## Carried over from v0.1

@@ -72,6 +72,18 @@ The control page can be the stale one too, and then the TV matches it and nothin
 
 Foundry serves this whole folder as the module `omniscreen`, so the pages open at `http://localhost:30000/modules/omniscreen/` and share an address with the GM's Foundry tab.  The bridge in that tab posts a snapshot of the combat tracker (hidden combatants and hidden tokens left out) on the `omniscreen` channel.  The control page merges it into `state.combat` for every card linked to a Foundry combatant (`u.fkey`), then publishes as usual.  The TV never hears Foundry directly.  `state.foundry.on` is the FOUNDRY FEED switch.  Install, test, and linking rules: [FOUNDRY.md](FOUNDRY.md).  A card can also carry the GM's own max values (`u.base`, the MAX row): they win over Foundry's and the roster's max and are never written to Foundry.  Party cards can also carry the GM's own callsign (`u.label` with `u.nameSet`) and mech name (`u.mech`), local only and kept through Connect.
 
+Other card fields added in v0.24 to v0.34, all local unless noted, and kept on party cards through Connect:
+
+| Field | What | Notes |
+| --- | --- | --- |
+| `u.ai` | AI mode (AUTO, HAS AI, NO AI) and name | Signs the AI's chatter lines.  RESET AI clears it |
+| `u.elev` | Elevation, EL 1 to 13 | `combat.elevDefault` in config.  Not read from or written to Foundry tokens |
+| `u.deploy` | Marks a player deployable (ADD TO PARTY > DEPLOYABLE) | HP, TEMP, EL, and conditions only.  Slim strip on the TV.  Not counted in LANCERS ACTED |
+| `u.overshield` | TEMP HP | Synced both ways with Lancer's `system.overshield`.  The HP stepper does not drain it |
+| `u.proto` | The P light: green, yellow, red, or off | `protoDefault` in config.  Nathan's meaning: green available, yellow active, red used |
+| `u.armor` | GM's armor number | Enemies start from the stat block, Lancers from 0.  RESET MAX clears it |
+| `u.live` | LIVE: the TV follows the control page instead of a snapshot | On by default for every enemy (`combat.liveDefault`, v0.34.0).  With LIVE on, HP, heat, and structure show from CONTACT |
+
 ## Planetary scan
 
 `state.scan` holds the world's slug and a counter.  PLANETARY SCAN on the control page sets both and switches to the `scan` screen, so pressing it again replays the reveal even for the same world.  Every world is read at full depth: the GM decides when the table sees it.  To refresh the worlds after editing OMNISLATE, run the import script, then bump the version as usual.

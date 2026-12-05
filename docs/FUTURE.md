@@ -4,7 +4,7 @@ A living backlog of ideas for OMNISCREEN after REMNANT.  Nathan and Claude add t
 
 Each item has three parts: the idea, why it matters, and its status.
 
-*Started 2026-12-03.*
+*Started 2026-12-03.  Updated 2026-12-05 (v0.34.0).*
 
 ## Campaign packs
 
@@ -21,7 +21,7 @@ A dropdown on the control page loads a pack.  REMNANT becomes pack number one.
 
 **Why.**  The next campaign starts from a working screen instead of a copy of REMNANT with names swapped by hand.  Pulling REMNANT out of the core code is cheapest now, before more campaign-specific code piles up.
 
-**Status.**  Proposed, not approved.  No code yet.
+**Status.**  Nathan agreed to this plan for Regulators.  Not scheduled, no code yet.  The Mission Map already uses the pack format (`campaigns/<name>/mission-map.js`).
 
 ### Setup checklist for a new campaign
 
@@ -35,7 +35,7 @@ Run the same steps, in order, for every campaign:
 6. **OMNISCREEN pack.**  Factions, voices, briefs, skin, idle art.
 7. **Rehearsal.**  A dry run on the TV before the first session.
 
-**Status.**  Proposed, not approved.
+**Status.**  Agreed with the pack plan.  Regulators is the first campaign to use it.
 
 ### Sharing with other GMs
 
@@ -74,7 +74,7 @@ Run the same steps, in order, for every campaign:
 
 **Why.**  It will be the first campaign set up with the checklist above, and the test of whether packs work.
 
-**Status.**  The overview is done and already uses original names.  The fight list and fight sheets are next, in a planning thread of their own.  No rush while REMNANT runs.
+**Status.**  The overview is done and already uses original names.  The fight list and fight sheets are next, in a planning thread of their own.  No rush while REMNANT runs.  It will be set up as a campaign pack.
 
 **Rule for this file.**  Keep borrowed setting names out of anything committed here.  Use the campaign's own names only.
 
@@ -90,6 +90,16 @@ Run the same steps, in order, for every campaign:
 | **Break screen** | A clear "back in 10" screen for snack and bathroom breaks | Polish |
 | **Recap card** | A short "last time on" card to open a session | Polish |
 | **Damage-prompt alerts** | A nudge on the wall when a hit needs a player's reaction or roll | Polish |
+
+### Combat HUD follow-ups
+
+Spotted while building v0.22 to v0.34.  Also listed in [TASKS.md](TASKS.md#noted-follow-ups-not-requested-yet).
+
+| Idea | Why | Status |
+| --- | --- | --- |
+| **TEMP HP takes damage first** | Lancer's overshield soaks damage before HP.  Today the HP stepper ignores TEMP and the GM steps it down by hand | Idea, not requested |
+| **Elevation synced with Foundry** | EL lives only in OMNISCREEN.  Foundry tokens have their own elevation, so the two can drift | Idea, not requested |
+| **Labels on the P buttons** | The protocol buttons are bare G, Y, R, OFF.  Nathan's meaning: green available, yellow active, red used | Idea, not requested |
 
 ### Screens and moments
 
@@ -109,15 +119,15 @@ Run the same steps, in order, for every campaign:
 
 ### BOOTY OR BUST!
 
-The game show style test (`booty.html`).  Its main line of work is step 13 in [TASKS.md](TASKS.md).  These are the loose ideas around it.
+**Ended 2026-12-05.**  Nathan ended this effort and will start over from scratch some day.  The last build (`booty.html`, v0.21.0) stays in the repo as it is, and the art and voices are kept.  The ideas below belong to the ended version.  They are a record only and don't carry over to a restart unless Nathan says so.
 
 | Idea | Why | Status |
 | --- | --- | --- |
 | **A new cast every loop** | The show plays three of the eight contestants.  Picking a different three on each loop would put all eight entrances on screen over time, and no two loops would match | Idea.  Needs lines that do not name a contestant, or a name clip for each |
-| **Riffs on Miss Maybelle** | D33ZNu75 and Hoshino take shots at her, and she wins every exchange.  The cut has two quiet stretches with room for it: about 2.5 seconds before the plate tips, and about 6 seconds while the second contestant runs | Planned for the next script |
+| **Riffs on Miss Maybelle** | D33ZNu75 and Hoshino take shots at her, and she wins every exchange.  The cut has two quiet stretches with room for it: about 2.5 seconds before the plate tips, and about 6 seconds while the second contestant runs | Was planned for the next script, ended with the effort |
 | **A second outfit for D33ZNu75** | His art came in two outfits.  The spare could be his look for a second game, or a costume change between loops | Idea |
 | **Sound effects** | Hops, the bust, the splash into the clouds, and a sting for the stamps, under the hosts' voices | Idea.  Same rule as the voices: pre-rendered files only |
-| **From a scripted cut to a real game** | The cut is scripted today: the same three results every loop.  A real game would roll each run, and the hosts would call it from a bank of lines | Idea.  Wait for Nathan's verdict on the style |
+| **From a scripted cut to a real game** | The cut is scripted today: the same three results every loop.  A real game would roll each run, and the hosts would call it from a bank of lines | Idea, ended with the effort |
 
 ### Ideas from the REMNANT table
 
