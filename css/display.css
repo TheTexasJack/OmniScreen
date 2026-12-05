@@ -176,6 +176,12 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 .card-foot .conds{flex:1}
 .elev{font-size:20px;letter-spacing:.1em;color:var(--dim);white-space:nowrap}
 .elev.up{color:var(--white)}
+/* P = protocol light, bottom left of a card */
+.proto{font-size:20px;font-weight:700;width:1.5em;height:1.5em;line-height:1.5em;text-align:center;color:#000;flex:none}
+.proto.green{background:#4cff7a}
+.proto.yellow{background:#ffd23f}
+.proto.red{background:#ff4a4a}
+.ec .proto{font-size:1.25em}
 .ec .elev{font-size:1.25em}
 .chip{font-size:16px;letter-spacing:.1em;padding:2px 8px;border:2px solid var(--accent);color:var(--accent)}
 .chip.lock{border-color:var(--alert);color:var(--alert)}

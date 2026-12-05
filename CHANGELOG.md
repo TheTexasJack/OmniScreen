@@ -2,6 +2,12 @@
 
 Newest at the top.
 
+## v0.30.0 (2026-12-05)
+
+- The P light, for tracking protocols: a "P" in the bottom left corner of every Lancer, deployable, and enemy card on the TV combat HUD, in green, yellow, or red.  Every unit starts green.
+- Control page: pick a unit and use the P buttons (G, Y, R, OFF) in the action panel.  OFF hides the P for a unit with no protocols.  The grid has a P column in the same color.
+- What each color means is the GM's call.  It stays in OMNISCREEN and is not sent to Foundry.  Party cards keep it through CONNECT TO FOUNDRY.
+
 ## v0.29.0 (2026-12-05)
 
 - TEMP HP (Lancer's overshield) on every unit.  On the TV it sits in white right under HP: its own row on Lancer and deployable cards, and a line under the HP number on enemy cards (shown when HP is revealed, and from the snapshot when LIVE is off).

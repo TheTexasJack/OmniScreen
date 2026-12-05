@@ -178,3 +178,10 @@ body.held .top{border-bottom-color:var(--accent)}
 /* TEMP HP stepper and grid column, in white */
 .mini.temp output{color:#fff}
 .ugrid td.c-temp{text-align:right;color:#fff}
+/* P (protocol) light: picker in the action panel and the grid column */
+.proto-pick button{width:auto;padding:0 8px}
+.proto-pick .p-green.on{background:#4cff7a;color:#000}
+.proto-pick .p-yellow.on{background:#ffd23f;color:#000}
+.proto-pick .p-red.on{background:#ff4a4a;color:#000}
+.ugrid td.c-proto{text-align:center;font-weight:700}
+.ugrid td.c-proto.green{color:#4cff7a} .ugrid td.c-proto.yellow{color:#ffd23f} .ugrid td.c-proto.red{color:#ff4a4a}

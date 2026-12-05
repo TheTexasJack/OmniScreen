@@ -44,9 +44,10 @@
     return w;
   }
 
-  // Bottom row of a card: conditions on the left, elevation in the bottom right.
+  // Bottom row of a card: the P (protocol) light bottom left, conditions, elevation bottom right.
   function foot(u) {
-    var f = el('div', 'card-foot'), n = K.elev(u);
+    var f = el('div', 'card-foot'), n = K.elev(u), pr = K.proto(u);
+    if (pr !== 'off') f.appendChild(el('span', 'proto ' + pr, 'P'));
     f.appendChild(conds(u));
     f.appendChild(el('span', 'elev' + (n !== OMS.CONFIG.combat.elevDefault ? ' up' : ''), 'EL: ' + n));
     return f;

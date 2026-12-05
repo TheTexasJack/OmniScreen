@@ -96,10 +96,10 @@
     return C.combat.levels[u.reveal] + (u.live ? ' + LIVE' : u.snap ? ' (R' + u.snap.round + ')' : '');
   }
 
-  var COLS = ['NAME', 'TYPE', 'HP', 'TEMP', 'HEAT', 'STRUCT', 'STRESS', 'EL', 'STATUS', 'TURN', 'REVEAL', 'FOUNDRY'];
+  var COLS = ['NAME', 'TYPE', 'HP', 'TEMP', 'HEAT', 'STRUCT', 'STRESS', 'EL', 'P', 'STATUS', 'TURN', 'REVEAL', 'FOUNDRY'];
   function buildGridRow(u) {
     var uid = u.uid, tr = el('tr', 'g-' + u.side), cells = {};
-    ['name', 'type', 'hp', 'temp', 'heat', 'structure', 'stress', 'elev', 'status', 'turn', 'reveal'].forEach(function (k) {
+    ['name', 'type', 'hp', 'temp', 'heat', 'structure', 'stress', 'elev', 'proto', 'status', 'turn', 'reveal'].forEach(function (k) {
       cells[k] = el('td', 'c-' + k);
       tr.appendChild(cells[k]);
     });
@@ -117,6 +117,9 @@
         cells[k].classList.toggle('is-base', K.isBase(x, k));
       });
       cells.elev.textContent = K.elev(x);
+      var px = K.proto(x);
+      cells.proto.textContent = px === 'off' ? '-' : 'P';
+      cells.proto.className = 'c-proto ' + px;
       cells.temp.textContent = x.overshield || 0;
       cells.status.textContent = statusText(x);
       cells.turn.textContent = turnText(x);
@@ -285,6 +288,15 @@
     we.appendChild(btn('+', 'sm', act(function (u) { elStep(u, 1); })));
     P.elev = eo;
     r1.appendChild(we);
+    // P: the protocol light on the TV card.  Local only.
+    var wp = el('span', 'mini proto-pick');
+    wp.appendChild(el('span', 'mini-k', 'P'));
+    P.proto = {};
+    [['green', 'G'], ['yellow', 'Y'], ['red', 'R'], ['off', 'OFF']].forEach(function (d) {
+      P.proto[d[0]] = btn(d[1], 'sm p-' + d[0], act(function (u) { u.proto = d[0]; }));
+      wp.appendChild(P.proto[d[0]]);
+    });
+    r1.appendChild(wp);
     box.appendChild(r1);
 
     // MAX: the GM's own max for each number.  Blank (or 0) goes back to Foundry's or the roster's max.
@@ -448,6 +460,7 @@
     var m = maxes(u);
     Object.keys(P.steps).forEach(function (k) { P.steps[k].textContent = u[k] + '/' + m[k]; });
     P.elev.textContent = K.elev(u);
+    Object.keys(P.proto).forEach(function (k) { P.proto[k].classList.toggle('on', K.proto(u) === k); });
     P.temp.textContent = u.overshield || 0;
     // Deployables: HP and elevation only.
     var dep = !!u.deploy;
