@@ -54,13 +54,28 @@
 
     enemyData: function (u) { return R.enemies[u.ref] || u.data || UNKNOWN; },
 
-    // Max values for a card.  Foundry's numbers win when the unit is linked (js/foundry-feed.js), then the roster.
+    // Max values for a card.  The GM's own max (u.base, set on the control page) wins, then Foundry's numbers
+    // when the unit is linked (js/foundry-feed.js), then the roster.
     maxes: function (u) {
-      var m = u.max || {}, b;
+      var m = u.max || {}, g = u.base || {}, b;
       if (u.side === 'party') { var P = this.partyData(u); b = { hp: P.hp, heat: P.heatcap, structure: P.structure, stress: P.stress }; }
       else { var D = this.enemyData(u); b = { hp: D.stats.hp, heat: D.stats.heatcap, structure: D.stats.structure, stress: D.stats.stress }; }
-      ['hp', 'heat', 'structure', 'stress'].forEach(function (k) { if (m[k] > 0) b[k] = m[k]; });
+      ['hp', 'heat', 'structure', 'stress'].forEach(function (k) { if (m[k] > 0) b[k] = m[k]; if (g[k] > 0) b[k] = g[k]; });
       return b;
+    },
+
+    // Is this max the GM's own number (not the roster's or Foundry's)?
+    isBase: function (u, k) { return !!(u.base && u.base[k] > 0); },
+
+    // Set or clear (n = 0 or blank) the GM's own max.  A value that sat at the old max moves to the new one,
+    // and a value above the new max comes down to it.
+    setBase: function (u, k, n) {
+      var old = this.maxes(u)[k];
+      n = Math.floor(Number(n) || 0);
+      if (n > 0) { u.base = u.base || {}; u.base[k] = n; }
+      else if (u.base) { delete u.base[k]; if (!Object.keys(u.base).length) delete u.base; }
+      var now = this.maxes(u)[k];
+      if (u[k] === old || u[k] > now) u[k] = now;
     },
 
     // Conditions to draw: the GM's, plus any the Foundry feed reports.

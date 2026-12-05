@@ -110,7 +110,10 @@
       var m = maxes(x);
       cells.name.textContent = x.label;
       cells.type.textContent = typeText(x);
-      ['hp', 'heat', 'structure', 'stress'].forEach(function (k) { cells[k].textContent = x[k] + '/' + m[k]; });
+      ['hp', 'heat', 'structure', 'stress'].forEach(function (k) {
+        cells[k].textContent = x[k] + '/' + m[k] + (K.isBase(x, k) ? '*' : '');
+        cells[k].classList.toggle('is-base', K.isBase(x, k));
+      });
       cells.status.textContent = statusText(x);
       cells.turn.textContent = turnText(x);
       cells.reveal.textContent = revealText(x);
@@ -218,6 +221,34 @@
       r1.appendChild(w);
     });
     box.appendChild(r1);
+
+    // MAX: the GM's own max for each number.  Blank (or 0) goes back to Foundry's or the roster's max.
+    // It stays on the control page: Lancer works out max HP and the rest from the frame and talents,
+    // so a max written into Foundry would not stick.
+    var rMax = el('div', 'row wrap ap-max');
+    rMax.appendChild(el('span', 'ap-k', 'MAX'));
+    P.base = {};
+    [['hp', 'HP'], ['heat', 'HEAT'], ['structure', 'STR'], ['stress', 'STRESS']].forEach(function (d) {
+      var k = d[0], w = el('span', 'mini'), inp = el('input', 'base-in');
+      w.appendChild(el('span', 'mini-k', d[1]));
+      inp.type = 'number';
+      inp.min = '0';
+      inp.max = String(CFG.combat.baseMax);
+      inp.title = 'Max ' + d[1] + '.  Clear it to go back to the roster or Foundry number.';
+      inp.addEventListener('change', act(function (u) {
+        var v = inp.value.trim() === '' ? 0 : clamp(Math.floor(Number(inp.value) || 0), 0, CFG.combat.baseMax);
+        K.setBase(u, k, v);
+      }));
+      w.appendChild(inp);
+      P.base[k] = inp;
+      rMax.appendChild(w);
+    });
+    rMax.appendChild(btn('RESET MAX', 'sm', act(function (u) {
+      ['hp', 'heat', 'structure', 'stress'].forEach(function (k) { if (K.isBase(u, k)) K.setBase(u, k, 0); });
+    })));
+    P.baseHint = el('span', 'hint');
+    rMax.appendChild(P.baseHint);
+    box.appendChild(rMax);
 
     P.conds = {};
     C.conditionGroups.forEach(function (g) {
@@ -333,6 +364,13 @@
     P.mito.classList.toggle('on', !!u.mitosis);
     var m = maxes(u);
     Object.keys(P.steps).forEach(function (k) { P.steps[k].textContent = u[k] + '/' + m[k]; });
+    Object.keys(P.base).forEach(function (k) {
+      if (document.activeElement !== P.base[k]) P.base[k].value = m[k];
+      P.base[k].classList.toggle('on', K.isBase(u, k));
+    });
+    P.baseHint.textContent = ['hp', 'heat', 'structure', 'stress'].some(function (k) { return K.isBase(u, k); })
+      ? '* = your own max.  It wins over the roster and Foundry until you RESET it.'
+      : 'Type a new max and press Enter.';
     var fc = u.fcond || [];
     C.conditions.forEach(function (c) {
       P.conds[c].classList.toggle('on', hasCond(u, c));

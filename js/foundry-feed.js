@@ -6,7 +6,7 @@
      ''        = NONE: hand-driven, Foundry never touches it
      'a:...'   = a linked actor (player mechs), stays linked across scenes
      't:...'   = one token (enemies)
-   A linked unit takes HP, heat, structure, stress, max values, ACTED, the active turn, and conditions
+   A linked unit takes HP, heat, structure, stress, max values (unless the GM set their own MAX), ACTED, the active turn, and conditions
    from Foundry.  Reveal levels, snapshots, LIVE, intel, overrides, and MITOSIS stay with the GM. */
 (function (root) {
   'use strict';
@@ -131,7 +131,9 @@
     // CONNECT TO FOUNDRY: throw away the cards on the board and make one for every mech and NPC
     // Foundry sent, each linked from the start.  Party cards keep their roster callsign when the name matches.
     connect: function (state, snap) {
-      var R = OMS.ROSTER, cb = state.combat, units = [], used = {};
+      var R = OMS.ROSTER, cb = state.combat, units = [], used = {}, bases = {};
+      // The GM's own max values on party cards survive the rebuild.
+      cb.units.forEach(function (u) { if (u.side === 'party' && u.ref && u.base) bases[u.ref] = u.base; });
       function uniq(label) {
         var l = label, i = 2;
         while (used[l]) l = label + ' ' + i++;
@@ -159,6 +161,7 @@
           if (!best) u.data = enemyBlock(c);
         }
         u.fkey = c.key;
+        if (party && best && bases[best.id]) u.base = bases[best.id];
         units.push(u);
       });
       // Party first, then the rest, in Foundry's order.

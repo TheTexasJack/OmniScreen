@@ -2,6 +2,12 @@
 
 Newest at the top.
 
+## v0.22.0 (2026-12-05)
+
+- Control page: the GM can now change a unit's max HP, heat cap, structure, and stress.  Pick a unit, then type a new number in the MAX row under the steppers and press Enter.  The grid marks your own max with a star.  RESET MAX (or clearing the box) goes back to the roster or Foundry number.
+- A number that sat at the old max moves up or down with it (Alpha at 7/7 becomes 9/9), and a number above a lowered max comes down to it.
+- Your max stays on the control page and is not written to Foundry: the Lancer system works out max HP and the rest from the frame and talents, so a max written there would not stick.  It wins over Foundry's max until you reset it, and party cards keep it through CONNECT TO FOUNDRY.
+
 ## v0.21.0 (2026-12-05)
 
 - BOOTY OR BUST!: the full cast is in.  All eight contestants are now cutout puppets with art by Mara: Leaky Pete, Scurvy Dave, Soggy Bill, Half-Tank Hattie, Mad Mags, One-Boot Greg, Tin-Ear Tina, and Gutrot Gus.  Dave and Bill play runs two and three.  The title card lines up all eight.
