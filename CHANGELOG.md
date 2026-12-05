@@ -2,6 +2,13 @@
 
 Newest at the top.
 
+## v0.29.0 (2026-12-05)
+
+- TEMP HP (Lancer's overshield) on every unit.  On the TV it sits in white right under HP: its own row on Lancer and deployable cards, and a line under the HP number on enemy cards (shown when HP is revealed, and from the snapshot when LIVE is off).
+- Control page: a TEMP stepper right next to HP in the action panel, and a TEMP column in the grid.
+- Foundry: TEMP HP follows the sheet's overshield.  On a linked unit with WRITE TO FOUNDRY on, the stepper changes the overshield in Foundry, and Foundry's overshield shows here.  This needs the updated bridge (F5 in Foundry after the pull).
+- The HP stepper doesn't take damage out of TEMP first.  Step TEMP down yourself.
+
 ## v0.28.0 (2026-12-05)
 
 - Player deployables: turrets, drones, and the like.  ADD LANCER is now ADD TO PARTY, and its list has DEPLOYABLE (TURRET, DRONE).  A deployable starts as TURRET 1 with 5 HP.  Rename it and set its max HP in the action panel.

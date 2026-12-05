@@ -21,6 +21,14 @@
     w.appendChild(el('span', 'bar-v', cur + '/' + max));
     return w;
   }
+  // TEMP HP (overshield), white, right under the HP bar.
+  function tempRow(u) {
+    var w = el('div', 'bar-row temp');
+    w.appendChild(el('span', 'bar-k', L.temp));
+    w.appendChild(el('span'));
+    w.appendChild(el('span', 'bar-v', String(K.temp(u))));
+    return w;
+  }
   function pips(label, cur, max, cls) {
     var w = el('div', 'pip-row ' + (cls || ''));
     w.appendChild(el('span', 'bar-k', label));
@@ -52,6 +60,7 @@
     c.appendChild(top);
     c.appendChild(el('div', 'pc-frame', L.deployable || 'DEPLOYABLE'));
     c.appendChild(bar('HP', u.hp, K.maxes(u).hp, 'hp'));
+    c.appendChild(tempRow(u));
     c.appendChild(foot(u));
     return c;
   }
@@ -67,6 +76,7 @@
     c.appendChild(top);
     c.appendChild(el('div', 'pc-frame', K.frameText(u)));
     c.appendChild(bar('HP', u.hp, M.hp, 'hp'));
+    c.appendChild(tempRow(u));
     c.appendChild(bar('HEAT', u.heat, M.heat, 'heat'));
     var pr = el('div', 'pc-pips');
     pr.appendChild(pips('STRUCT', u.structure, M.structure, 'st'));
@@ -101,6 +111,7 @@
           var cell = el('div', 'ec-cell' + (f.dyn ? ' dyn' : '') + (f.k === 'skills' ? ' skills' : ''));
           cell.appendChild(el('span', 'ec-k', f.label));
           cell.appendChild(el('span', 'ec-v', v.text));
+          if (f.k === 'hp') cell.appendChild(el('span', 'ec-temp', L.temp + ' ' + K.temp(u)));
           grid.appendChild(cell);
         }
       });

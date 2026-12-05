@@ -96,10 +96,10 @@
     return C.combat.levels[u.reveal] + (u.live ? ' + LIVE' : u.snap ? ' (R' + u.snap.round + ')' : '');
   }
 
-  var COLS = ['NAME', 'TYPE', 'HP', 'HEAT', 'STRUCT', 'STRESS', 'EL', 'STATUS', 'TURN', 'REVEAL', 'FOUNDRY'];
+  var COLS = ['NAME', 'TYPE', 'HP', 'TEMP', 'HEAT', 'STRUCT', 'STRESS', 'EL', 'STATUS', 'TURN', 'REVEAL', 'FOUNDRY'];
   function buildGridRow(u) {
     var uid = u.uid, tr = el('tr', 'g-' + u.side), cells = {};
-    ['name', 'type', 'hp', 'heat', 'structure', 'stress', 'elev', 'status', 'turn', 'reveal'].forEach(function (k) {
+    ['name', 'type', 'hp', 'temp', 'heat', 'structure', 'stress', 'elev', 'status', 'turn', 'reveal'].forEach(function (k) {
       cells[k] = el('td', 'c-' + k);
       tr.appendChild(cells[k]);
     });
@@ -117,6 +117,7 @@
         cells[k].classList.toggle('is-base', K.isBase(x, k));
       });
       cells.elev.textContent = K.elev(x);
+      cells.temp.textContent = x.overshield || 0;
       cells.status.textContent = statusText(x);
       cells.turn.textContent = turnText(x);
       cells.reveal.textContent = revealText(x);
@@ -183,6 +184,21 @@
     if (t) u.ftier = t; else delete u.ftier;
   }
   function hasCond(u, c) { return K.conditions(u).indexOf(c) !== -1; }
+
+  // TEMP HP (Lancer overshield), next to HP.  On a linked unit it goes to Foundry's overshield.
+  function tempStepper() {
+    var w = el('span', 'mini temp'), out = el('output');
+    w.appendChild(el('span', 'mini-k', 'TEMP'));
+    function step(u, by) {
+      u.overshield = clamp((u.overshield || 0) + by, 0, CFG.combat.tempMax);
+      if (writes(u)) write(u, 'overshield', { stat: 'overshield', value: u.overshield });
+    }
+    w.appendChild(btn('-', 'sm', act(function (u) { step(u, -1); })));
+    w.appendChild(out);
+    w.appendChild(btn('+', 'sm', act(function (u) { step(u, 1); })));
+    P.temp = out;
+    return w;
+  }
 
   function act(fn) { return function () { var u = selected(); if (!u) return; fn(u); api.commit(); }; }
 
@@ -258,6 +274,7 @@
       P.steps[k] = out;
       (P.stepW = P.stepW || {})[k] = w;
       r1.appendChild(w);
+      if (k === 'hp') r1.appendChild(tempStepper());
     });
     // Elevation: OMNISCREEN only, never sent to Foundry.
     var we = el('span', 'mini'), eo = el('output');
@@ -431,6 +448,7 @@
     var m = maxes(u);
     Object.keys(P.steps).forEach(function (k) { P.steps[k].textContent = u[k] + '/' + m[k]; });
     P.elev.textContent = K.elev(u);
+    P.temp.textContent = u.overshield || 0;
     // Deployables: HP and elevation only.
     var dep = !!u.deploy;
     ['heat', 'structure', 'stress'].forEach(function (k) { P.stepW[k].hidden = dep; P.baseW[k].hidden = dep; });

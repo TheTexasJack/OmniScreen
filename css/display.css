@@ -159,6 +159,9 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 .bar-k{font-size:17px;letter-spacing:.14em;color:var(--dim)}
 .bar-track{height:16px;border:2px solid var(--line);background:#000}
 .bar-fill{height:100%;background:var(--line-hi);transition:width .4s}
+/* TEMP HP (overshield) under the HP bar, in white */
+.bar-row.temp .bar-k,.bar-row.temp .bar-v{color:var(--white)}
+.ec-temp{display:block;color:var(--white);font-size:.8125em;letter-spacing:.1em}
 .bar-row.heat .bar-fill{background:var(--accent)}
 .bar-v{font-size:24px;text-align:right;color:var(--text)}
 .pc-pips{display:flex;flex-direction:column;gap:6px}

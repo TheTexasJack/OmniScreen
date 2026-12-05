@@ -135,7 +135,10 @@
     },
 
     // Take a snapshot of the numbers that change in play, stamped with the round.
-    stamp: function (u, round) { u.snap = { hp: u.hp, heat: u.heat, structure: u.structure, round: round }; },
+    stamp: function (u, round) { u.snap = { hp: u.hp, overshield: u.overshield || 0, heat: u.heat, structure: u.structure, round: round }; },
+
+    // TEMP HP (Lancer overshield) the TV shows: live, or from the snapshot when LIVE is off.
+    temp: function (u) { var src = (u.side === 'enemy' && !u.live && u.snap) ? u.snap : u; return src.overshield || 0; },
 
     // The Lock On condition only.  Any pilot can do this.
     lockOn: function (u) {

@@ -256,6 +256,7 @@
       round: 'ROUND',
       lancers: 'LANCERS',
       deployable: 'DEPLOYABLE',
+      temp: 'TEMP',
       hostiles: 'HOSTILES',
       acted: 'ACTED',
       ready: 'READY',

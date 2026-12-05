@@ -108,6 +108,8 @@
           if (!keep(u, k)) u[k] = c[k].value;
         });
         u.max = m;
+        // Overshield = TEMP HP.  An older bridge doesn't send it, and then the GM's number stays.
+        if (c.overshield && !keep(u, 'overshield')) u.overshield = c.overshield.value;
         var tracked = c.inTracker !== false && snap.inCombat;
         u.active = !!c.active && tracked;
         if (c.act && tracked && !keep(u, 'acted')) OMS.combat.markActed(cb, u, c.act.value <= 0 && !u.active);
