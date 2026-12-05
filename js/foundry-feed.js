@@ -174,6 +174,8 @@
         }
         units.push(u);
       });
+      // Deployables added by hand aren't in Foundry's feed: they stay on the board.
+      cb.units.forEach(function (u) { if (u.deploy) units.push(u); });
       // Party first, then the rest, in Foundry's order.
       cb.units = units.filter(function (u) { return u.side === 'party'; }).concat(units.filter(function (u) { return u.side === 'enemy'; }));
       cb.encounterId = null;

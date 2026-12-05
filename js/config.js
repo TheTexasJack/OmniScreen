@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.27.0';
+  OMS.VERSION = '0.28.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -537,7 +537,9 @@
       elevMin: 1,
       elevMax: 13,
       // ADD LANCER with NEW (BLANK): starting name and max values, all editable on the control page
-      newLancer: { label: 'NEW LANCER', hp: 10, heatcap: 6, structure: 4, stress: 4 },             // highest MAX the GM can type for HP, heat, structure, or stress on the control page
+      newLancer: { label: 'NEW LANCER', hp: 10, heatcap: 6, structure: 4, stress: 4 },
+      // ADD TO PARTY with DEPLOYABLE: a player's turret or drone.  HP and elevation only.
+      newDeployable: { label: 'TURRET', hp: 5 },             // highest MAX the GM can type for HP, heat, structure, or stress on the control page
       hideOnHud: ['SYS'],      // chatter speakers hidden on the HUD unless the GM turns them back on
       enemyColumns: 3,         // enemy cards per row when there are more than enemyColumnsMax
       enemyColumnsMax: 4,      // up to this many enemies sit in one row

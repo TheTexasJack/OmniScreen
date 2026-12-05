@@ -44,7 +44,20 @@
     return f;
   }
 
+  // A player deployable: name, HP, conditions, elevation.  No turn badge, heat, or pips.
+  function deployCard(u) {
+    var c = el('div', 'pc deploy');
+    var top = el('div', 'pc-top');
+    top.appendChild(el('b', null, u.label));
+    c.appendChild(top);
+    c.appendChild(el('div', 'pc-frame', L.deployable || 'DEPLOYABLE'));
+    c.appendChild(bar('HP', u.hp, K.maxes(u).hp, 'hp'));
+    c.appendChild(foot(u));
+    return c;
+  }
+
   function partyCard(u) {
+    if (u.deploy) return deployCard(u);
     var P = K.partyData(u);
     var M = K.maxes(u);
     var c = el('div', 'pc' + (u.acted ? ' acted' : '') + (u.active ? ' active' : ''));
@@ -152,6 +165,7 @@
     $('cbRoundLbl').textContent = L.round;
     $('cbRound').textContent = s.round;
     var party = cb.units.filter(function (u) { return u.side === 'party'; });
+    var lancers = party.filter(function (u) { return !u.deploy; });   // deployables don't take turns
     var foes = cb.units.filter(function (u) { return u.side === 'enemy' && !u.hidden; });
     var liveFoes = foes.filter(function (u) { return !u.destroyed; });
     var tally = $('cbTally');
@@ -164,7 +178,7 @@
       x.appendChild(el('span', 'ec-k', L.acted));
       tally.appendChild(x);
     }
-    t(L.lancers, party);
+    t(L.lancers, lancers);
     t(L.hostiles, liveFoes);
 
     var pBox = $('cbParty');

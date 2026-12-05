@@ -73,6 +73,7 @@
     return us.filter(function (u) { return u.side === 'party'; }).concat(us.filter(function (u) { return u.side === 'enemy'; }));
   }
   function typeText(u) {
+    if (u.deploy) return 'DEPLOYABLE';
     if (u.side === 'party') return K.frameText(u);
     var D = K.enemyData(u);
     return D.cls + ' // ' + D.template + ' // T' + K.tier(u);
@@ -84,6 +85,7 @@
     return c.join(', ') || '-';
   }
   function turnText(u) {
+    if (u.deploy) return '-';
     if (u.side === 'enemy' && u.destroyed) return L.destroyed;
     if (u.active) return L.active;
     if (u.acted) return L.acted + (u.actOrder ? ' #' + u.actOrder : '');
@@ -111,7 +113,7 @@
       cells.name.textContent = x.label;
       cells.type.textContent = typeText(x);
       ['hp', 'heat', 'structure', 'stress'].forEach(function (k) {
-        cells[k].textContent = x[k] + '/' + m[k] + (K.isBase(x, k) ? '*' : '');
+        cells[k].textContent = x.deploy && k !== 'hp' ? '-' : x[k] + '/' + m[k] + (K.isBase(x, k) && !x.deploy ? '*' : '');
         cells[k].classList.toggle('is-base', K.isBase(x, k));
       });
       cells.elev.textContent = K.elev(x);
@@ -254,6 +256,7 @@
       w.appendChild(out);
       w.appendChild(btn('+', 'sm', act(function (u) { step(u, 1); })));
       P.steps[k] = out;
+      (P.stepW = P.stepW || {})[k] = w;
       r1.appendChild(w);
     });
     // Elevation: OMNISCREEN only, never sent to Foundry.
@@ -286,6 +289,7 @@
       }));
       w.appendChild(inp);
       P.base[k] = inp;
+      (P.baseW = P.baseW || {})[k] = w;
       rMax.appendChild(w);
     });
     rMax.appendChild(btn('RESET MAX', 'sm', act(function (u) {
@@ -402,6 +406,7 @@
     box.textContent = '';
     missing.forEach(function (P) { var o = el('option', null, P.callsign + ' // ' + P.frame); o.value = P.id; box.appendChild(o); });
     var o = el('option', null, 'NEW LANCER (BLANK)'); o.value = ''; box.appendChild(o);
+    o = el('option', null, 'DEPLOYABLE (TURRET, DRONE)'); o.value = '*deploy'; box.appendChild(o);
   }
 
   function drawPanel() {
@@ -410,7 +415,7 @@
     $('cbPanel').classList.toggle('none', !u);
     if (!u) { P.who.textContent = 'Click a row in the grid to pick a unit.'; return; }
     var isE = u.side === 'enemy';
-    P.who.textContent = (isE ? 'ENEMY: ' : 'LANCER: ') + u.label;
+    P.who.textContent = (isE ? 'ENEMY: ' : u.deploy ? 'DEPLOYABLE: ' : 'LANCER: ') + u.label;
     P.who.className = 'ap-who ' + u.side;
     P.name.title = isE ? 'Name on the TV' : 'Pilot callsign on the TV';
     if (document.activeElement !== P.name) P.name.value = u.label;
@@ -426,6 +431,11 @@
     var m = maxes(u);
     Object.keys(P.steps).forEach(function (k) { P.steps[k].textContent = u[k] + '/' + m[k]; });
     P.elev.textContent = K.elev(u);
+    // Deployables: HP and elevation only.
+    var dep = !!u.deploy;
+    ['heat', 'structure', 'stress'].forEach(function (k) { P.stepW[k].hidden = dep; P.baseW[k].hidden = dep; });
+    P.acted.hidden = P.mito.hidden = dep;
+    if (dep) P.mechW.hidden = true;
     Object.keys(P.base).forEach(function (k) {
       if (document.activeElement !== P.base[k]) P.base[k].value = m[k];
       P.base[k].classList.toggle('on', K.isBase(u, k));

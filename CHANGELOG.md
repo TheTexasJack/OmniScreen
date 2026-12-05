@@ -2,6 +2,13 @@
 
 Newest at the top.
 
+## v0.28.0 (2026-12-05)
+
+- Player deployables: turrets, drones, and the like.  ADD LANCER is now ADD TO PARTY, and its list has DEPLOYABLE (TURRET, DRONE).  A deployable starts as TURRET 1 with 5 HP.  Rename it and set its max HP in the action panel.
+- On the TV a deployable is a short party card: name, DEPLOYABLE, an HP bar, conditions, and EL.  No heat, structure, stress, or turn badge, and it doesn't count in LANCERS ACTED.
+- The action panel shows only HP, EL, and the name for a deployable.  REMOVE takes it off the board.  Deployables stay on the board through CONNECT TO FOUNDRY.
+- Fix: the MECH box and RESET NAMES (v0.23.0) showed on enemies too.  They are Lancer only now.
+
 ## v0.27.0 (2026-12-05)
 
 - ADD LANCER, under ADD ENEMY in SET UP BY HAND.  The list shows the roster Lancers missing from the board (for example after CONNECT TO FOUNDRY on a scene where one isn't placed), plus NEW LANCER (BLANK).  A blank Lancer starts at 10 HP, heat cap 6, 4 structure, 4 stress, and you name it and set its max with the boxes in the action panel.

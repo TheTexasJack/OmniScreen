@@ -48,7 +48,12 @@
     // with the name, MECH, and MAX boxes.
     addParty: function (cb, ref) {
       var P = byId(R.party, ref), u;
-      if (P) { u = partyUnit(P); u.uid = 'p' + cb.nextId++ + '-' + P.id; }
+      if (ref === '*deploy') {
+        // A player deployable (turret, drone): HP and elevation, no heat, structure, or stress, never takes a turn.
+        var T = OMS.CONFIG.combat.newDeployable, n = cb.units.filter(function (x) { return x.deploy; }).length + 1;
+        u = { uid: 'd' + cb.nextId++, side: 'party', deploy: true, ref: '', label: T.label + ' ' + n, acted: false,
+          hp: T.hp, heat: 0, structure: 0, stress: 0, cond: [], mitosis: false, nameSet: true, base: { hp: T.hp } };
+      } else if (P) { u = partyUnit(P); u.uid = 'p' + cb.nextId++ + '-' + P.id; }
       else {
         var D = OMS.CONFIG.combat.newLancer;
         u = { uid: 'p' + cb.nextId++, side: 'party', ref: '', label: D.label, acted: false,

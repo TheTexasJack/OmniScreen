@@ -255,6 +255,7 @@
     combat: {
       round: 'ROUND',
       lancers: 'LANCERS',
+      deployable: 'DEPLOYABLE',
       hostiles: 'HOSTILES',
       acted: 'ACTED',
       ready: 'READY',

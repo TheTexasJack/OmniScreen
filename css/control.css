@@ -173,3 +173,5 @@ body.held .top{border-bottom-color:var(--accent)}
 /* Party names: lit when the GM's own name replaces the roster's or Foundry's. */
 .ap-head .ap-mech .uname{width:200px}
 .ap-head .uname.on{border-color:var(--line-hi)}
+/* The hidden attribute always hides, even on elements with their own display (like .mini). */
+[hidden]{display:none!important}
