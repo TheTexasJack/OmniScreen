@@ -110,6 +110,8 @@
       else if (u.base) { delete u.base[k]; if (!Object.keys(u.base).length) delete u.base; }
       var now = this.maxes(u)[k];
       if (u[k] === old || u[k] > now) u[k] = now;
+      // A frozen TV snapshot (LIVE off) gets the same fix, so the TV never shows the old max's numbers.
+      if (u.snap && typeof u.snap[k] === 'number' && (u.snap[k] === old || u.snap[k] > now)) u.snap[k] = now;
     },
 
     // Conditions to draw: the GM's, plus any the Foundry feed reports.

@@ -2,6 +2,11 @@
 
 Newest at the top.
 
+## v0.33.0 (2026-12-05)
+
+- Fix: changing or resetting an enemy's MAX now also fixes its frozen TV snapshot (LIVE off), so the TV no longer shows numbers from the old max, like 14/9.
+- Reminder: with LIVE off, an enemy's HP, heat, and structure on the TV are a snapshot stamped AS OF R#.  HP changes on the control page reach the TV after LIVE: ON or RE-STAMP.
+
 ## v0.32.0 (2026-12-05)
 
 - Deployables on the TV are now one slim line each, in a strip under the Lancer cards: P light, name, HP, TEMP (when above 0), conditions, armor (when set), and EL.  Before, each one took a full card row and pushed the enemies down.  Three turrets now move the enemy row down by about a line of text.
