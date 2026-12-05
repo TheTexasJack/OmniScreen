@@ -36,6 +36,13 @@
       nextKicker: 'NEXT TIME',
       nextName: 'ASTEROID ALLEY'
     },
+    // The rehearsal page (booty.html?actor=<name>): one actor goes through every move.
+    rehearsal: {
+      title: 'REHEARSAL',
+      wide: 'SHOW SIZE',
+      faces: 'EVERY FACE',
+      moves: { strut: 'THE BOSS STRUT', hop: 'HOP AND LAND', teeter: 'TEETER', fall: 'THE FALL', slow: 'THE FALL, SLOW', win: 'WINNER', drift: 'FLOATING OFF' }
+    },
     // What the announcer says, shown as subtitles.  at and to are show seconds.
     captions: [
       { at: 0.1,  to: 3.3,  text: 'Welcome, you beautiful bilge rats, to...' },

@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.19.1';
+  OMS.VERSION = '0.20.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -272,9 +272,47 @@
       hopArc: 120,               // px height of a hop
       gravity: 2600,             // px per second squared when a goon falls
       chibiScale: 1.15,
+      // Cutout puppets: an actor drawn from flat parts (js/booty-actors.js, made by tools/slice-actors.py).
+      // A run that names an actor shows the puppet.  With no actor, or if the art does not load, the show
+      // draws the code-drawn pirate.
+      puppet: {
+        levels: 4,                 // an actor's image is kept at full size and 3 smaller sizes, each half the one before
+        sharp: 0.2,                // 0 to 1: when to switch to a smaller copy.  Higher is softer; lower is crisper but can shimmer
+        edge: 0.07,                // a puppet turned edge-on still shows this share of its width: paper has a thickness
+        shadow: [0.007, 0.011],    // each part's shadow falls this far right and down, as a share of the actor's height
+        shadowAlpha: 0.3, shadowColor: '#170b2e',
+        squash: 0.2, stretch: 1.05,   // the squash on a landing, and the stretch in the air
+        flutter: 5.2,              // radians per second: how fast a falling puppet turns edge-on and back
+        flutterAfter: 0.12,        // seconds into the fall before the flutter starts
+        flutterSnap: 0.4,          // 1: turns evenly.  Less: snaps through edge-on, so the face shows longer
+        floatHappy: 1.1,           // seconds a drifting puppet enjoys the ride before the doubt sets in
+        spinEvery: 3,              // a winner spins like a card on every third victory jump
+        // The faces every actor's head sheet needs, in any order.  The moves ask for them by name.
+        headFaces: ['smug', 'excited', 'angry', 'side-eye', 'surprised', 'scream', 'dizzy', 'stunned', 'laugh', 'furious', 'cry', 'sick'],
+        // The code-drawn pirate's six faces, by the names on the actor's head sheet.
+        faces: { grin: 'smug', joy: 'laugh', worry: 'stunned', panic: 'surprised', scream: 'scream', blank: 'side-eye' },
+        results: { fall: 'dizzy', win: 'laugh', drift: 'cry' }   // the face on the results card, by how the run ended
+      },
+      // Swaggers: how a contestant walks out before the first hop.  A run needs at least `seconds` between
+      // from and t0 to fit one.  Angles are radians.
+      swagger: {
+        boss: {                    // the boss strut: chest out, elbows wide, a bounce on every step
+          seconds: 5,              // the whole entrance: the walk, then the stop at the mark
+          stopSeconds: 1.35,       // at the mark: the twirl, the flex, and down into the ready stance
+          twirlSeconds: 0.4, readySeconds: 0.22,
+          steps: 8,                // steps in the walk
+          from: 520,               // px left of the mark where the walk starts
+          rock: 0.15,              // how far the body rocks from foot to foot
+          bounce: 0.045,           // how high each step bounces, as a share of the actor's height
+          arm: [0.9, 0.5],         // upper arms: the middle of the swing, and the swing
+          fore: [-0.8, 0.45],      // forearms, bent in at the elbow: the middle, and the swing
+          kick: 0.42               // the lifted leg swings this far out
+        }
+      },
       // The three runs.  from/to: when the goon is on the course.  t0: first hop.  stopAt: last plate reached.
+      // actor: the cutout puppet that plays this run (a name in js/booty-actors.js).
       runs: [
-        { fate: 'fall',  from: 0,    to: 10, t0: 0.3,  hop: 0.55, pause: 0.35, stopAt: 4, wobble: 2.05 },
+        { fate: 'fall',  from: 0,    to: 10, t0: 0.3,  hop: 0.55, pause: 0.35, stopAt: 4, wobble: 2.05, actor: 'leaky-pete' },
         { fate: 'win',   from: 11.5, to: 19, t0: 12,   hop: 0.42, pause: 0.12 },
         { fate: 'drift', from: 19.5, to: 27, t0: 20.2, hop: 0.55, pause: 0.3,  stopAt: 2, driftX: 95, driftY: 150 }
       ],
@@ -337,6 +375,28 @@
         wideZoom: 1.04,            // wide shots sit a touch closer than the full course
         follow: 0.2,               // share of the goon's travel the camera glides in a wide shot
         overscan: 280              // px the camera may look past each end of the course
+      },
+      // The rehearsal (booty.html?actor=leaky-pete): one actor goes through every move, for checking new art.
+      // runs: the same three fates as the show.  shots: what to show, in order.  from and to are world times.
+      rehearsal: {
+        runs: [
+          { fate: 'fall',  from: 0,  to: 14, t0: 5.4,  hop: 0.55, pause: 0.35, stopAt: 4, wobble: 2.05, swagger: 'boss' },
+          { fate: 'win',   from: 20, to: 28, t0: 20.3, hop: 0.42, pause: 0.12 },
+          { fate: 'drift', from: 30, to: 39, t0: 30.3, hop: 0.55, pause: 0.3,  stopAt: 2, driftX: 60, driftY: 105 }
+        ],
+        shots: [                   // move: the label.  zoom: the close camera.  speed: 1 is live.  stay: the camera holds still.
+                                   // down: px the camera looks below the actor.  followY: 0 to 1, how closely the camera follows him up and down
+          { move: 'strut',  run: 0, from: 0.3,   to: 5.4,   zoom: 1.9 },
+          { move: 'hop',    run: 0, from: 5.4,   to: 8.65,  zoom: 1.9 },
+          { move: 'teeter', run: 0, from: 8.65,  to: 10.7,  zoom: 2.3 },
+          { move: 'fall',   run: 0, from: 10.7,  to: 11.9,  zoom: 1.25, stay: 1, down: 150 },
+          { move: 'slow',   run: 0, from: 10.55, to: 11.45, zoom: 3,   speed: 0.3, followY: 1 },
+          { move: 'win',    run: 1, from: 22.9,  to: 26.9,  zoom: 1.9 },
+          { move: 'drift',  run: 2, from: 31.2,  to: 37.4,  zoom: 1.7, followY: 1 }
+        ],
+        faceSeconds: 0.75,         // the closing card holds each face this long
+        inset: [1380, 36, 504, 400],   // the piece of the wide shot in the corner, at the size the show uses: x, y, width, height
+        strip: [28, 196, 70, 74]   // the column of faces down the left edge: x, y of the first, head height, step
       },
       captionY: 1010,
       fpsGapMs: 400,             // booty.html?fps=1: a gap this long between frames means the tab was hidden, so the count starts over

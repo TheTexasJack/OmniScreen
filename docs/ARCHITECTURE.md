@@ -26,6 +26,9 @@ One static site, two browser windows on the GM laptop.  The laptop screen shows 
 | `js/missionmap-display.js`, `js/missionmap-control.js` | The Mission Map screen on the TV, and its card on the control page (stepper, step dropdown, SHOW ON TV, FLASH ON ADVANCE) |
 | `campaigns/<name>/mission-map.js` | A campaign's mission map: art, places, and the planned steps.  REMNANT is `campaigns/remnant/` |
 | `booty.html`, `js/booty.js`, `js/booty-content.js`, `css/booty.css` | BOOTY OR BUST!, the pirate game show.  A standalone test page for now (see below) |
+| `js/booty-puppet.js` | BOOTY OR BUST! cutout puppets: loads an actor's packed image, turns what a contestant is doing into a pose, and draws the parts on their hinges |
+| `js/booty-actors.js`, `assets/booty/actors/` | Each actor's puppet data and packed image.  Both are made by `tools/slice-actors.py`, so don't edit them by hand |
+| `tools/actors/<actor>.json`, `tools/slice-actors.py` | An actor's file (which piece on the art sheets is which part, and where it hinges), and the tool that cuts the sheets into a puppet.  Needs Pillow.  Usage: `python3 tools/slice-actors.py <actor> <folder with the sheets>` |
 | `tools/holo-art.py` | Turns black-on-white line art into the line and hull masks the Mission Map uses.  Needs Pillow.  Usage: `python3 tools/holo-art.py <art.png> campaigns/<name>/<prefix>` |
 | `js/stage-fx.js` | TV effects: the screen fade, the HOLD screen, and the R.O.C.K. wipe |
 | `js/barks.js` | Auto chatter lines, by voice and trigger.  Words only |
@@ -133,7 +136,7 @@ The smoke test checks that every place is reachable and runs 40 minutes of the s
 
 `booty.html` is a standalone page: an original pirate obstacle course game show in the loud style of a TV variety show.  It is a style test, with no button on the control page yet.  v0.19.0 plays one scripted cut on a loop: a title card, the event card for Hull Hopper, three contestants (one falls, one wins, one drifts off), a freeze frame, three slow replays, and a results card.
 
-Everything is drawn on one canvas by `js/booty.js`, with no image files.  The course and the sky are a pure function of world time (`goonAt`, `plateTilt`), so a replay is the same world drawn again at another time, speed, and camera.  Contestants are built from random parts and names from a seed (`seed` in config).  The big outlined captions ("telops") come from `telop()` and `stamp()`.  The font is Dela Gothic One (`assets/fonts/`, SIL Open Font License, license file beside it).
+Everything is drawn on one canvas by `js/booty.js`.  The cutout actors are the only image files (see the next section).  The course and the sky are a pure function of world time (`goonAt`, `plateTilt`), so a replay is the same world drawn again at another time, speed, and camera.  Contestants without art are built from random code-drawn parts and names from a seed (`seed` in config).  The big outlined captions ("telops") come from `telop()` and `stamp()`.  The font is Dela Gothic One (`assets/fonts/`, SIL Open Font License, license file beside it).
 
 The sky (v0.19.1): the arena floats over a gas giant's cloud sea at dusk.  Every piece of sky has a depth.  0 is fixed to the screen, 1 is the course, and more than 1 sits in front of the course.  `layer()` draws one depth: far pieces move and grow less than the course when the camera moves and zooms, and that difference is the parallax.  From far to near: the far sky (stars, the planet's ring, two moons), loose clouds, crowd airships with searchlights, six cloud banks with marker buoys, and thin wisps in front of everything.  A falling goon drops into the first cloud bank at depth 1 or more with a puff (`splash`, `poof`).  The sky runs on world time like the course, so a replay shows the same clouds in the same place.  Wide shots glide a little with the goon (`wide()`), which is why the decks run on past the screen edges.
 
@@ -144,4 +147,22 @@ Numbers: `booty` in `js/config.js` (the sky is `booty.sky`).  Words, names, and 
 Sound: the page plays announcer clips from `assets/audio/booty/` at the times in `booty.audio`.  A missing clip is skipped, so the show also runs silent.  Clips are pre-rendered mp3 files.  Never put an API key in this repo.
 
 Rule for this public repo: the show, its look, and every game name are original.  Never use another show's name, logo, or game names.
+
+## BOOTY OR BUST! cutout puppets (v0.20.0)
+
+A contestant with art is a paper cutout puppet: flat parts on hinges, moved by the code.  Leaky Pete is the first.  The art brief is [BOOTY-ACTORS.md](BOOTY-ACTORS.md).
+
+**From art to puppet.**  An actor arrives as two sheets from the artist: twelve heads (one per face) and the body in loose pieces.  The sheets stay out of the repo.  `tools/actors/<actor>.json` says which piece is which part, where each part hinges on its parent, and where its own children hinge, all as pixel points read off the sheet.  `tools/slice-actors.py` finds every piece by the empty space around it, lines the twelve heads up with each other, packs everything into one WebP image, and writes the actor's entry in `js/booty-actors.js`.  `--pieces` and `--preview` save pictures for checking the result.
+
+**Drawing.**  `OMS.PUPPET.draw()` draws the parts back to front, in the actor's `order`.  The hips are the root.  Each part turns about its hinge and carries its children with it.  A pose is a small record: an angle for every hinge, the face, the look of each hand (fist or open), and five whole-body moves: `rot` (a tumble about the middle), `turn` (the paper turning, from 1 to edge-on to the mirror side at -1), `tilt` (rocking about the feet), `sx` and `sy` (squash from the feet), and `lift`.  Angle signs: for arms, legs, hands, and boots a plus angle swings away from the body.  For the head, torso, and hips a plus angle leans toward screen right.  Every part casts a small offset shadow, which is what makes it read as paper.  The image is loaded once and kept at four sizes, each half the last, and each part is drawn from the size nearest to what the camera needs, so a small actor in a wide shot stays crisp.
+
+**Acting.**  `OMS.PUPPET.act(o, t)` turns the record the show already keeps for every contestant (`goonAt()` in `js/booty.js`: position, lean, in the air or landed, face, arms) into a pose.  `goonAt()` also names the move (`act`: wait, hop, stand, teeter, fall, cheer, float, strut) and how far along it is (`p`).  The show's six face names map to the actor's twelve heads in `booty.puppet.faces`, and the results card picks its face from `booty.puppet.results`.  The code-drawn contestants ignore the extra fields.
+
+**Putting an actor in the show.**  Add `actor: '<name>'` to a run in `booty.runs`.  That contestant takes the actor's name and art.  If the image fails to load, the code-drawn contestant plays the run instead, so the show never stops for missing art.
+
+**Entrances.**  A run can name a `swagger` from `booty.swagger`.  The contestant then makes an entrance before the run, if the run's lead-in (`t0 - from`) is long enough for it.  The boss strut is the first.  The show cut has no lead-in that long yet, so for now it shows only in the rehearsal.
+
+**The rehearsal reel.**  `booty.html?actor=<name>` runs one actor through every move on the real course with a close camera: the entrance, hops, the teeter, the fall (live, then slow), a win, and floating off.  It ends with a card that steps through every face.  A corner inset shows the same moment at the size of a wide shot in the show, and a strip down the left edge marks the face in use.  Shots and timings are in `booty.rehearsal`.  It plays no sound.
+
+Numbers: `booty.puppet`, `booty.swagger`, and `booty.rehearsal` in `js/config.js`.  The smoke test checks every actor: the image exists, every part is drawn once and hangs from a real parent, and there is a head for each of the twelve faces.
 

@@ -459,7 +459,7 @@ try {
   check(BC.runs.every((r) => !r.stopAt || r.stopAt <= BC.plates), 'booty runs stop on a plate that exists');
   check(BW.captions.every((c, i) => c.to > c.at && (i === 0 || c.at >= BW.captions[i - 1].to)), 'booty captions are in order and never overlap');
   check(BW.telop.takes.length === BC.replays.length, 'booty has one telop per replay take');
-  for (const f of ['js/booty-content.js', 'js/booty.js']) {
+  for (const f of ['js/booty-content.js', 'js/booty.js', 'js/booty-puppet.js', 'js/booty-actors.js', 'tools/slice-actors.py', 'docs/BOOTY-ACTORS.md'].concat(fs.readdirSync(path.join(ROOT, 'tools/actors')).map((n) => 'tools/actors/' + n))) {
     check(!/—/.test(read(f)), `no em dashes in ${f}`);
     check(!/takeshi|castle/i.test(read(f)), `${f} names no other show`);
   }
@@ -480,6 +480,36 @@ try {
     check(SK.spare[0] >= needX && SK.spare[1] >= needY, `booty far sky has room for the steepest replay tilt (needs ${Math.ceil(needX)} by ${Math.ceil(needY)} px of spare sky)`);
   }
   check(!/window\.SKIP/.test(read('js/booty.js')), 'booty.js carries no profiling hook');
+  // cutout puppets (v0.20.0)
+  vm.runInContext(read('js/booty-actors.js'), g, { filename: 'js/booty-actors.js' });
+  const ACT = g.OMS.BOOTY_ACTORS, PU = BC.puppet;
+  check(ACT && Object.keys(ACT).length > 0, 'booty has at least one cutout actor');
+  check(PU && PU.levels >= 1 && PU.edge > 0 && PU.edge < 0.5 && PU.headFaces.length > 0, 'booty puppet numbers live in config');
+  for (const f of Object.values(PU.faces).concat(Object.values(PU.results))) check(PU.headFaces.includes(f), `the ${f} face the show uses is on the list every head sheet needs`);
+  for (const [id, A] of Object.entries(ACT)) {
+    check(fs.existsSync(path.join(ROOT, A.image)), `actor ${id}: ${A.image} exists`);
+    check(fs.existsSync(path.join(ROOT, 'tools/actors', id + '.json')), `actor ${id}: its actor file is in tools/actors`);
+    const names = Object.keys(A.parts);
+    check(A.order.length === names.length && names.every((n) => A.order.includes(n)), `actor ${id}: every part is drawn exactly once`);
+    check(names.every((n) => !A.parts[n].parent || A.parts[A.parts[n].parent]), `actor ${id}: every part hangs from a part that exists`);
+    check(names.filter((n) => !A.parts[n].parent).length === 1, `actor ${id}: has exactly one root part`);
+    check(names.every((n) => A.parts[n].looks[A.parts[n].look]), `actor ${id}: every part has its resting look`);
+    check(names.every((n) => Object.values(A.parts[n].looks).every((l) => l.rect[0] >= 0 && l.rect[1] >= 0 && l.rect[0] + l.rect[2] <= A.size[0] && l.rect[1] + l.rect[3] <= A.size[1])), `actor ${id}: every piece sits inside the packed image`);
+    check(A.parts.head && A.faces.every((f) => A.parts.head.looks[f]), `actor ${id}: has a head for every face it names`);
+    for (const f of PU.headFaces) check(A.faces.includes(f), `actor ${id}: has the ${f} face`);
+    check(A.tall > 0 && A.height > 0 && A.stand > 0 && A.middle > 0 && A.middle < 1, `actor ${id}: has its sizes`);
+    check(/^[A-Z][A-Z '-]+$/.test(A.name), `actor ${id}: has a show name`);
+  }
+  for (const r of BC.runs.concat(BC.rehearsal.runs)) {
+    check(!r.actor || ACT[r.actor], `booty run actor ${r.actor} is a cutout actor`);
+    check(!r.swagger || (BC.swagger[r.swagger] && r.t0 - r.from >= BC.swagger[r.swagger].seconds), `booty run swagger ${r.swagger} exists and fits before the first hop`);
+  }
+  for (const [k, w] of Object.entries(BC.swagger)) check(w.seconds > w.stopSeconds && w.stopSeconds > w.twirlSeconds + w.readySeconds && w.steps > 0, `booty swagger ${k} has time for its walk and its stop`);
+  const RH = BC.rehearsal;
+  check(RH.runs.length === 3 && RH.runs.every((r, i) => r.fate === BC.runs[i].fate), 'booty rehearsal has the same three fates as the show');
+  for (const sh of RH.shots) check(RH.runs[sh.run] && sh.to > sh.from && sh.from >= RH.runs[sh.run].from && sh.to <= RH.runs[sh.run].to && sh.zoom >= 1 && BW.rehearsal.moves[sh.move], `booty rehearsal shot ${sh.move} is valid and has a label`);
+  check(RH.inset.length === 4 && RH.strip.length === 4 && RH.inset[0] + RH.inset[2] <= ST.width && RH.inset[1] + RH.inset[3] <= ST.height, 'booty rehearsal corner picture fits the screen');
+  check(/booty-actors\.js[^]*booty-puppet\.js[^]*booty\.js/.test(read('booty.html')), 'booty.html loads the actors, then the puppets, then the show');
 } catch (e) { check(false, `booty checks failed: ${e.message}`); }
 
 // ---------- Pages: version stamp and local links ----------

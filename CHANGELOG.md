@@ -2,6 +2,16 @@
 
 Newest at the top.
 
+## v0.20.0 (2026-12-05)
+
+- BOOTY OR BUST!: the first cutout puppet.  Leaky Pete, drawn by Mara, now plays run one as a flat paper puppet: fifteen loose pieces of art on hinges, and a head with twelve swappable faces.  He throws his arms up on every hop, squashes on the landing, windmills on the tipping plate, and flutters like a sheet of paper on the way down.  Each piece casts a small paper shadow.  A puppet can also win and float off, and the rehearsal reel shows both.
+- The other two contestants are still drawn in code.  If an actor's image is missing, the code-drawn contestant plays the run, so the show never stops for missing art.
+- New: the rehearsal reel, `booty.html?actor=leaky-pete`.  One actor goes through every move up close on the real course, with a corner inset at show size and a strip that marks the face in use.  It ends on a card with all twelve faces.  About 34 seconds.
+- First entrance: the boss strut.  Chest out, arms swinging, a side-eye at the camera, then a paper twirl and a flex at the mark.  It shows in the rehearsal reel.  The show cut has no room for it yet, and it joins the cut when the timing is redone for the host voices.
+- New tool: `tools/slice-actors.py` cuts an actor's two art sheets into a puppet.  It finds each piece by the empty space around it, lines the twelve heads up with each other, and packs everything into one image.  The actor's file in `tools/actors/` says which piece is which part and where it hinges.
+- The show's cameras, the freeze frame circle, and the name tags now fit an actor of any height.
+- Docs: the actor brief is at v0.3.  It covers the two sheets an actor needs, what the pilot taught us, the twelve standard faces, and a table of entrances.
+
 ## v0.19.1 (2026-12-05)
 
 - BOOTY OR BUST!: a new background with depth.  The arena now floats over a gas giant's cloud sea at dusk, under stars, the planet's ring, and two moons.  Loose clouds, crowd airships with searchlights, six cloud banks with blinking marker buoys, and thin wisps up front all sit at different depths, so they slide and grow at different rates when the camera moves (parallax).
