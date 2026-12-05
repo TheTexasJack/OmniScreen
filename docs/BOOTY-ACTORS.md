@@ -1,8 +1,26 @@
-# BOOTY OR BUST! actor art brief (v0.1, 2026-12-04)
+# BOOTY OR BUST! actor art brief (v0.2, 2026-12-05)
 
 For Nathan and Mara.  This lists the drawings each contestant ("actor") needs, the rules that let them drop straight into the show, and prompts ready to paste.
 
 **Status: draft.**  Run the pilot first (one actor, two images).  The rest of the cast waits until Nathan likes the pilot on screen.
+
+## Update (2026-12-04, late): paper cutout puppets
+
+Nathan and Mara are taking the actors in a new direction: flat paper cutout puppets.  Each actor is a set of flat parts, and the code moves the parts.  A puppet can hop, squash, flip over, and spin edge-on like a sheet of paper turning in the air.  The look is our own.
+
+Nathan is working out the details with Mara directly.  The cast below stays the same.  The pose sheets in this brief are the earlier plan.  They stay here for the record and as a fallback.
+
+What the show needs when the art comes as parts:
+
+- **Each part on its own layer or in its own file,** with a transparent background: head, body, one arm, one leg, and the hat or signature item.  The code mirrors the arm and the leg for the other side.
+- **Face swaps.**  The faces carry the comedy.  Five or six faces on the same head is ideal: grin, worry, panic, scream, joy, and a blank stare.
+- **A little extra at the joints.**  Draw the top of an arm, the top of a leg, and the neck a bit longer than what shows, so no gap opens when a part turns.
+- **All parts of one actor at the same scale,** flat, facing right, with the thick outline and flat colors from rule 2 below.
+- **Portraits still apply.**  DOOM and HERO are full drawings, as described below.
+
+The code-drawn pirates in the style test are already built this way: legs, arms, body, head, face, and hat, each moved by the code.  Drawn parts replace the code-drawn ones on the same rig.
+
+Name part files `<actor>-<part>.png`, for example `leaky-pete-head.png`, `leaky-pete-arm.png`, and `leaky-pete-face-panic.png`.  One image holding several parts also works when the parts sit apart with clear empty space between them.
 
 ## The short version
 
@@ -108,7 +126,59 @@ These are suggestions.  Nathan decides the cast.
 | One-Boot Greg | Lanky | One heavy magboot, one bare foot |
 | Half-Tank Hattie | Wide shoulders | Giant air tank on her back, gauge at half |
 
-Guest stars come later, one game at a time: the Captain, the Void Kraken, and a title card for the hosts.  They are outside this brief.
+Guest stars come later, one game at a time: the Captain and the Void Kraken.  They are outside this brief.
+
+## The host booth (added 2026-12-05)
+
+The show has three hosts.  They are heard in every game, so they are drawn small and simple: one cutout bust each (head and shoulders, hands where a face needs them), with four faces.
+
+Where the hosts show:
+
+- **The corner bubble.**  Variety shows keep the hosts in a small window in the corner, reacting to the footage.  Ours shows the bust of whoever is talking.  With three voices and one of them in Japanese, the face tells the room who is speaking.
+- **The intro card.**  All three behind a beat-up commentary desk.
+
+Size: a bust is about 240 px across in the corner bubble and up to 500 px tall on the intro card.  Draw as large as the image allows.
+
+All three are original characters.  Their voices are stock or designed voices, and none of them is a real person or a character from another show.  The looks below are suggestions, and Nathan decides.
+
+| Host | Who they are | Look (suggestion) | Four faces |
+| --- | --- | --- | --- |
+| Hoshino | The MC.  Speaks only Japanese, fast and loud.  The one professional in the booth | A dapper pirate in a sequin jacket and bow tie, slick hair, one gold tooth, a hand mic | 1. Announcer shout, mouth huge.  2. Horror, hands on cheeks.  3. Deadpan side-eye, mid sigh.  4. Pure joy, fist up |
+| D33ZNu75 | The pirate boss from REMNANT, here as a loud co-host.  Swears, understands nothing, and is sure the MC agrees with him | Nathan sets his look, since he comes from the campaign.  A streamer headset is the one thing to add | 1. Cocky smirk.  2. Blank confusion.  3. Hype scream.  4. Sulking, arms crossed |
+| Miss Maybelle | A Texas woman who takes no guff.  Mad that anything is bigger than Texas.  She wins every exchange | Big hair under a wide cattleman hat with a skull pin, bolo tie, bandana, arms crossed | 1. Unimpressed, one eyebrow up.  2. Smug grin, eyes shut.  3. Hopping mad, jabbing a finger.  4. Sweet fake smile |
+
+The rules for every image above apply here too: thick navy outline, flat colors, transparent background, three-quarter view facing right, and no text or numbers.  The code adds name tags, question marks, and sweat drops.
+
+Images to make: four.  One sheet per host, and one desk.
+
+- **Host sheet.**  One square image.  The same bust four times in a grid, 2 across and 2 down, one face each, with clear empty space around every bust.  The head is the same size in all four.
+- **The desk.**  One wide image of a beat-up commentary desk seen from the front: three mismatched microphones, hull plate patches, tape, and scorch marks.  No characters and no text.  Transparent background.
+
+When the hosts come as cutout parts, the same notes as the actors apply: one bust layer per host, plus the four faces as swaps.
+
+Pilot: one host sheet.  Miss Maybelle is a good first pick, because her four faces are the furthest apart.
+
+### Prompt 5: host sheet
+
+```
+Draw a character expression sheet for a 2D animated comedy game show.
+
+CHARACTER: [describe the host: build, costume, colors, signature item, personality]
+
+LAYOUT: One square image, as large as you can make it.  Four head-and-shoulders busts of the SAME character in a grid, 2 across and 2 down.  One bust per cell, centered, with clear empty space around every bust.  Nothing touches or overlaps.  Keep the head the same size in all four.
+
+FACES, left to right, top row then bottom row:
+1. [face 1]
+2. [face 2]
+3. [face 3]
+4. [face 4]
+
+STYLE: Chibi proportions with a big head and a big expressive face.  Thick dark navy outline of even weight.  Flat bright colors with one shadow tone at most.  No gradients, no textures, no glow.  Exaggerated anime comedy expressions.  Three-quarter view facing right.  Same costume and colors in all four.
+
+BACKGROUND: Transparent.  If you cannot make it truly transparent, use flat solid magenta #FF00FF and keep magenta and pink off the character.
+
+DO NOT DRAW: furniture, loose props, motion lines, sparkles, text, letters, numbers, borders, grid lines, or labels.  Original design only.
+```
 
 ## Prompts to paste
 
@@ -211,6 +281,6 @@ One wrong pose is fine.  Say which cell it is and Claude can skip it, or Mara ca
 
 ## Handing the art over
 
-Name the files `<actor>-sheet-a.png`, `<actor>-sheet-b.png`, `<actor>-doom.png`, and `<actor>-hero.png`, for example `leaky-pete-sheet-a.png`.  Upload them to the BOOTY OR BUST! project thread.
+Name the files `<actor>-sheet-a.png`, `<actor>-sheet-b.png`, `<actor>-doom.png`, and `<actor>-hero.png`, for example `leaky-pete-sheet-a.png`.  Upload them to the BOOTY OR BUST! project thread.  Host files are `<host>-faces.png` (for example `maybelle-faces.png`) and `host-desk.png`.
 
 Claude then cuts each sheet into poses, scales the poses to match, lines up the feet, and adds the actor to the show.  The cut poses will live in `assets/booty/actors/`.

@@ -1,7 +1,7 @@
 /* BOOTY OR BUST! (booty.html): the pirate game show, drawn on one canvas.  No image files.
-   Style test: a scripted cut of Hull Hopper.  The course is a pure function of world time, so a replay is the
-   same world drawn again at another time, speed, and camera.  Numbers: `booty` in js/config.js.
-   Words: js/booty-content.js. */
+   Style test: a scripted cut of Hull Hopper.  The course and the sky are a pure function of world time, so a
+   replay is the same world drawn again at another time, speed, and camera.  The sky is drawn in depth layers
+   (the parallax).  Numbers: `booty` in js/config.js.  Words: js/booty-content.js. */
 (function () {
   'use strict';
   var OMS = window.OMS, B = OMS.CONFIG.booty, C = OMS.BOOTY, ST = OMS.CONFIG.stage;
@@ -174,36 +174,256 @@
     g.restore();
   }
 
-  // ---------- drawing: space and the course ----------
-  var stars = (function () { var r = makeRng(99), a = []; for (var i = 0; i < B.stars; i++) a.push([r() * 2400 - 240, r() * 1400 - 160, 0.6 + r() * 2.2, r()]); return a; })();
-  function sky(cam, t) {
-    var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#1b1147'); gr.addColorStop(0.55, '#3a1560'); gr.addColorStop(1, '#0a0418');
-    g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    var px = (cam.cx - W / 2) * 0.12, py = (cam.cy - H / 2) * 0.12;
-    [[420, 300, 520, 'rgba(255,63,164,.22)'], [1500, 420, 620, 'rgba(47,230,255,.16)'], [980, 980, 700, 'rgba(120,60,255,.25)']].forEach(function (n) {
-      var rg = g.createRadialGradient(n[0] - px, n[1] - py, 0, n[0] - px, n[1] - py, n[2]); rg.addColorStop(0, n[3]); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  // ---------- drawing: the sky ----------
+  // The arena floats over a gas giant's cloud sea at dusk.  Every piece of sky sits at a depth: 0 = fixed to the
+  // screen, 1 = the course, more than 1 = in front of the course.  Far pieces move and grow less than the course
+  // when the camera moves and zooms.  That difference is the parallax.  The sky runs on world time, like the
+  // course, so a replay shows the same clouds in the same place.
+  var S = B.sky, HORIZON = S.bands[0].y + 30;
+  var SKY_X = S.spare[0], SKY_Y = S.spare[1];   // spare sky past the screen edges, so a tilted camera never sees the end of it
+  function mix(a, b, p) {   // blend two '#rrggbb' colours
+    var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), o = 0;
+    for (var s = 16; s >= 0; s -= 8) o = o * 256 + Math.round(lerp((x >> s) & 255, (y >> s) & 255, p));
+    return '#' + ('00000' + o.toString(16)).slice(-6);
+  }
+  function clear(c) { var v = parseInt(c.slice(1), 16); return 'rgba(' + (v >> 16) + ',' + ((v >> 8) & 255) + ',' + (v & 255) + ',0)'; }   // the same colour, see-through
+  function mix3(list, p) { p = clamp(p, 0, 1) * (list.length - 1); var i = Math.min(Math.floor(p), list.length - 2); return mix(list[i], list[i + 1], p - i); }
+  function wrapX(x, mid) { var w = S.cloudWrap; return mid - w / 2 + (((x - mid + w / 2) % w) + w) % w; }   // drifting things come around again
+  function glowDot(rgb) {   // a soft round glow, as a small image
+    var c = document.createElement('canvas'); c.width = c.height = 128;
+    var x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(0.4, 'rgba(' + rgb + ',.4)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return c;
+  }
+  var GLOW = glowDot('255,255,255'), GLOW_RED = glowDot('255,96,136'), GLOW_GOLD = glowDot('255,214,110');
+  // The sky's fixed pieces are painted once, onto images of their own, and then only copied to the screen.
+  // sc: how many image pixels per px, so a piece the camera zooms in on stays sharp.
+  function paint(w, h, sc, fn) {
+    var c = document.createElement('canvas'), keep = g; c.width = Math.ceil(w * sc); c.height = Math.ceil(h * sc);
+    g = c.getContext('2d'); g.scale(sc, sc); fn(); g = keep; return c;
+  }
+
+  // One depth layer.  draw gets the box of the layer that can show on screen.
+  function layer(cam, t, d, draw) {
+    var sh = shakeAt(t), k = Math.min(d, 1.2), z = 1 + (cam.zoom - 1) * d, r = cam.rot || 0;
+    var cx = W / 2 + (cam.cx - W / 2) * d, cy = H / 2 + (cam.cy - H / 2) * d, co = Math.abs(Math.cos(r)), si = Math.abs(Math.sin(r));
+    var hw = (W / 2 * co + H / 2 * si + 60) / z, hh = (W / 2 * si + H / 2 * co + 60) / z;
+    g.save(); g.translate(W / 2 + sh[0] * k, H / 2 + sh[1] * k); g.rotate(r); g.scale(z, z); g.translate(-cx, -cy);
+    draw({ x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh });
+    g.restore();
+  }
+
+  // The far sky, painted once: dusk, stars, the planet's ring, the sun under the horizon, two moons.
+  var deep = (function () {
+    var c = document.createElement('canvas'); c.width = W + SKY_X * 2; c.height = H + SKY_Y * 2;
+    var x = c.getContext('2d'), r = makeRng(B.seed + 7), top = -SKY_Y, span = HORIZON - top, i;
+    x.translate(SKY_X, SKY_Y);   // from here on, 0,0 is the top left of the screen
+    var gr = x.createLinearGradient(0, top, 0, HORIZON);
+    [[top, '#070418'], [0, '#0e072e'], [HORIZON * 0.32, '#1f0f57'], [HORIZON * 0.6, '#46197f'], [HORIZON * 0.8, '#8c2f95'], [HORIZON * 0.93, '#e2589b'], [HORIZON, '#ffab7a']]
+      .forEach(function (s) { gr.addColorStop((s[0] - top) / span, s[1]); });
+    x.fillStyle = gr; x.fillRect(-SKY_X, top, c.width, c.height);
+    [[W * 0.18, HORIZON * 0.3, 560, '255,63,164', 0.13], [W * 0.8, HORIZON * 0.36, 640, '47,230,255', 0.09]].forEach(function (n) {   // two faint colour clouds
+      var rg = x.createRadialGradient(n[0], n[1], 0, n[0], n[1], n[2]); rg.addColorStop(0, 'rgba(' + n[3] + ',' + n[4] + ')'); rg.addColorStop(1, 'rgba(' + n[3] + ',0)');
+      x.fillStyle = rg; x.fillRect(-SKY_X, top, c.width, c.height);
     });
-    for (var i = 0; i < stars.length; i++) { var s = stars[i]; g.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(t * (0.6 + s[3]) + s[3] * 40)); g.fillStyle = s[3] > 0.85 ? YEL : WHITE; g.fillRect(s[0] - px * (0.5 + s[3]), s[1] - py * (0.5 + s[3]), s[2], s[2]); }
+    for (i = 0; i < S.stars; i++) {   // stars thin out toward the glow at the horizon
+      var sx = -SKY_X + r() * c.width, sy = top + Math.pow(r(), 1.5) * (span - 120), sz = 0.8 + r() * r() * 2.6, tint = r();
+      x.globalAlpha = (0.3 + 0.7 * r()) * clamp((HORIZON - 160 - sy) / 380, 0, 1); x.fillStyle = tint < 0.12 ? YEL : tint < 0.2 ? CYAN : WHITE; x.fillRect(sx, sy, sz, sz);
+    }
+    x.globalAlpha = 1;
+    [[0, 5, 0.24], [16, 20, 0.13], [36, 8, 0.3], [56, 34, 0.1], [88, 10, 0.22], [104, 4, 0.15]].forEach(function (q) {   // the ring: offset, width, strength
+      x.beginPath(); x.moveTo(-SKY_X - 100, HORIZON * 0.86 + q[0]); x.quadraticCurveTo(W * 0.36, HORIZON * 0.16 + q[0], W + SKY_X + 100, q[0] - HORIZON * 0.05);
+      x.lineWidth = q[1]; x.strokeStyle = 'rgba(255,214,235,' + q[2] + ')'; x.stroke();
+    });
+    var sun = x.createRadialGradient(W * 0.3, HORIZON + 30, 0, W * 0.3, HORIZON + 30, 780);
+    sun.addColorStop(0, 'rgba(255,230,160,.9)'); sun.addColorStop(0.3, 'rgba(255,165,120,.42)'); sun.addColorStop(1, 'rgba(255,110,160,0)');
+    x.fillStyle = sun; x.fillRect(-SKY_X, top, c.width, c.height);
+    [[W * 0.6, HORIZON * 0.24, 62], [W * 0.27, HORIZON * 0.13, 20]].forEach(function (m) {   // moons, lit from the sun's side
+      var halo = x.createRadialGradient(m[0], m[1], m[2] * 0.8, m[0], m[1], m[2] * 2.6); halo.addColorStop(0, 'rgba(255,225,235,.22)'); halo.addColorStop(1, 'rgba(255,225,235,0)');
+      x.fillStyle = halo; x.beginPath(); x.arc(m[0], m[1], m[2] * 2.6, 0, TAU); x.fill();
+      x.save(); x.beginPath(); x.arc(m[0], m[1], m[2], 0, TAU); x.fillStyle = '#ffe9dc'; x.fill(); x.clip();
+      x.beginPath(); x.arc(m[0] + m[2] * 0.46, m[1] - m[2] * 0.34, m[2] * 1.04, 0, TAU); x.fillStyle = 'rgba(38,18,92,.94)'; x.fill(); x.restore();
+    });
+    return c;
+  })();
+  var twinkles = (function () { var r = makeRng(B.seed + 9), a = []; for (var i = 0; i < S.twinkles; i++) a.push([r() * (W + SKY_X * 2) - SKY_X, -SKY_Y + Math.pow(r(), 1.4) * (HORIZON - 220 + SKY_Y), 2.5 + r() * 4.5, r()]); return a; })();
+  // Turning that big image on every frame is slow on a machine with no graphics card.  The replay tilts are known
+  // ahead of time, so each tilt gets its own copy of the far sky, turned once.
+  var FAR_X = Math.ceil((W / 2 + S.overscan) * S.depth), FAR_Y = Math.ceil(H / 2 * S.depth);   // the most the far sky ever slides
+  var FAR_PAD = Math.ceil(Math.sqrt(FAR_X * FAR_X + FAR_Y * FAR_Y)) + 2, turned = {};
+  B.replays.forEach(function (R) {
+    var rot = R.tilt * Math.PI / 180; if (!rot || turned[rot]) return;
+    turned[rot] = paint(W + FAR_PAD * 2, H + FAR_PAD * 2, 1, function () { g.translate(FAR_PAD + W / 2, FAR_PAD + H / 2); g.rotate(rot); g.translate(-W / 2, -H / 2); g.drawImage(deep, -SKY_X, -SKY_Y); });
+  });
+  function farSky(cam, wt) {   // so far away that it never grows; it only slides a little, in whole pixels
+    var x = Math.round(clamp((W / 2 - cam.cx) * S.depth, -FAR_X, FAR_X)), y = Math.round(clamp((H / 2 - cam.cy) * S.depth, -FAR_Y, FAR_Y));
+    var r = cam.rot || 0, pre = turned[r], co = Math.cos(r), si = Math.sin(r);
+    g.save();
+    if (pre) g.drawImage(pre, Math.round(x * co - y * si) - FAR_PAD, Math.round(x * si + y * co) - FAR_PAD);
+    if (r) { g.translate(W / 2, H / 2); g.rotate(r); g.translate(-W / 2, -H / 2); }
+    g.translate(x, y); if (!pre) g.drawImage(deep, -SKY_X, -SKY_Y);
+    g.fillStyle = WHITE;
+    for (var i = 0; i < twinkles.length; i++) {
+      var s = twinkles[i], a = Math.sin(wt * (1.2 + s[3] * 2.6) + s[3] * 40); if (a <= 0) continue;
+      var q = s[2] * (0.5 + 0.5 * a); g.globalAlpha = a * a; g.fillRect(s[0] - q, s[1] - 0.7, q * 2, 1.4); g.fillRect(s[0] - 0.7, s[1] - q, 1.4, q * 2);
+    }
+    g.globalAlpha = 1; g.restore();
+  }
+
+  // The cloud sea: banks of puffs, lighter and pinker far away, darker up close.
+  var SHADE = ['#a04f9e', '#5c3190', '#1e1148'], BODY = ['#d477b4', '#8448a8', '#301c66'], LIGHT = ['#ffc2c8', '#cf7fc8', '#5e3a9a'];
+  var banks = S.bands.map(function (b, i) {
+    var r = makeRng(B.seed + 31 * (i + 1)), p = S.bands.length > 1 ? i / (S.bands.length - 1) : 1, puffs = [], x = 0, f1 = r() * TAU, f2 = r() * TAU;
+    while (x < S.tile) {
+      var rad = b.puff * (0.75 + r() * 0.6), hill = b.puff * (0.45 + 0.3 * Math.sin(x / S.tile * TAU * 3 + f1) + 0.15 * Math.sin(x / S.tile * TAU * 7 + f2));
+      puffs.push([x, b.y + hill + rad, rad]); x += b.puff * (0.55 + r() * 0.5);
+    }
+    var K = { puffs: puffs, shade: mix3(SHADE, p), body: mix3(BODY, p), light: mix3(LIGHT, p), rim: mix(mix3(SHADE, p), INK, 0.4), rimW: 1.5 + 3.5 * p };
+    // One strip, S.tile wide, that repeats.  It holds the puffs and the fade to the shadow colour; under it the bank is that one flat colour.
+    K.sc = Math.min(2, 1 + b.depth * 1.2); K.top = b.y - K.rimW - 2; K.h = b.puff * S.fade + K.rimW + 2;
+    K.img = paint(S.tile + 2, K.h, K.sc, function () {
+      function rounds(dx, dy, k) { g.beginPath(); for (var c = -1; c <= 1; c++) puffs.forEach(function (q) { var rad = q[2] * k, px = q[0] + c * S.tile + q[2] * dx, py = q[1] + q[2] * dy; g.moveTo(px + rad, py); g.arc(px, py, rad, 0, TAU); }); }
+      g.translate(0, -K.top);
+      rounds(0, 0, 1); g.lineWidth = K.rimW * 2; g.strokeStyle = K.rim; g.stroke();   // the fill covers the inner half of this line
+      rounds(0, 0, 1);
+      g.moveTo(-S.tile, b.y + K.h + 9); for (var c = -1; c <= 1; c++) puffs.forEach(function (q) { g.lineTo(q[0] + c * S.tile, q[1]); }); g.lineTo(S.tile * 2, b.y + K.h + 9); g.closePath();
+      var gr = g.createLinearGradient(0, b.y, 0, b.y + b.puff * S.fade); gr.addColorStop(0, K.body); gr.addColorStop(1, K.shade);
+      g.fillStyle = gr; g.fill();
+      var lit = g.createLinearGradient(0, b.y, 0, b.y + b.puff * S.crown); lit.addColorStop(0, K.light); lit.addColorStop(0.4, K.light); lit.addColorStop(1, clear(K.light));
+      rounds(-0.2, -0.22, 0.7); g.fillStyle = lit; g.fill();   // lit crowns, on the sun's side; they fade out lower down
+    });
+    return K;
+  });
+  function bankTop(i, x, wt) {   // how high cloud bank i reaches at x
+    var b = S.bands[i], u = (((x + wt * b.drift) % S.tile) + S.tile) % S.tile, top = 1e9;
+    banks[i].puffs.forEach(function (q) { var dx = Math.abs(u - q[0]); dx = Math.min(dx, S.tile - dx); if (dx < q[2]) top = Math.min(top, q[1] - Math.sqrt(q[2] * q[2] - dx * dx)); });
+    return top;
+  }
+  function bank(i, wt, v) {
+    var b = S.bands[i], K = banks[i], off = wt * b.drift, w = K.img.width / K.sc, bottom = K.top + K.h - 1;
+    if (K.top > v.y1) return;
+    if (K.top + K.h > v.y0) for (var x = Math.floor((v.x0 + off) / S.tile) * S.tile - off; x < v.x1; x += S.tile) g.drawImage(K.img, x, K.top, w, K.img.height / K.sc);
+    if (bottom < v.y1) { g.fillStyle = K.shade; g.fillRect(v.x0, Math.max(bottom, v.y0), v.x1 - v.x0, v.y1 - Math.max(bottom, v.y0)); }
+  }
+  function buoys(i, wt) {   // marker poles standing in bank i
+    var b = S.bands[i], K = banks[i];
+    S.buoys.forEach(function (q) {
+      if (q[1] !== i) return;
+      var h = q[2], w = h * 0.13, x = q[0], top = b.y - h + Math.sin(wt * 1.1 + x) * h * 0.03, seg = h / 5, on = Math.sin(wt * 3.2 + x) > 0.1;
+      for (var j = 0; j < 9; j++) { g.fillStyle = j % 2 ? K.light : K.rim; g.fillRect(x - w / 2, top + j * seg, w, seg + 0.5); }
+      g.fillStyle = K.rim; g.fillRect(x - w, top - w * 0.3, w * 2, w * 0.5);
+      g.fillStyle = on ? '#ff6b8a' : K.rim; g.beginPath(); g.arc(x, top - w * 0.9, w * 0.8, 0, TAU); g.fill();
+      if (on) { g.globalCompositeOperation = 'lighter'; g.drawImage(GLOW_RED, x - w * 5, top - w * 5.9, w * 10, w * 10); g.globalCompositeOperation = 'source-over'; }
+    });
+  }
+
+  // Loose clouds in the upper sky: flat on the bottom, puffy on top.
+  var CLOUD_BODY = ['#3a1e72', '#5f3096'], CLOUD_LIGHT = ['#63328c', '#c86ab7'];
+  var clouds = S.clouds.map(function (c, i) {
+    var r = makeRng(B.seed + 97 * (i + 1)), n = 5 + Math.floor(r() * 3), puffs = [], x = 0, lo = 1e9, hi = 0, p = clamp((c[3] - 0.1) / 0.3, 0, 1);
+    for (var j = 0; j < n; j++) { var rad = 34 + (1 - Math.abs((j + 0.5) / n - 0.5) * 1.5) * 62 + r() * 14; puffs.push([x, rad]); lo = Math.min(lo, rad); hi = Math.max(hi, rad); if (j < n - 1) x += 50 + r() * 30; }
+    var P0 = puffs[0], P1 = puffs[n - 1], foot = lo * 0.9, body = mix(CLOUD_BODY[0], CLOUD_BODY[1], p), K = { left: P0[1] + 6, w: x, up: hi * 2 + 6, sc: c[2] * 1.6 };
+    function shape(dx, dy, k, base) {
+      g.beginPath();
+      puffs.forEach(function (q) { var rad = q[1] * k, px = q[0] + q[1] * dx, py = -q[1] + q[1] * dy; g.moveTo(px + rad, py); g.arc(px, py, rad, 0, TAU); });
+      if (base) g.roundRect(P0[0] - P0[1] * 0.6, -foot, x + (P0[1] + P1[1]) * 0.6, foot, foot / 2);
+    }
+    K.img = paint(K.left + x + P1[1] + 6, K.up + 6, K.sc, function () {
+      g.translate(K.left, K.up);
+      shape(0, 0, 1, true); g.lineWidth = 4; g.strokeStyle = mix(body, INK, 0.4); g.stroke();
+      shape(0, 0, 1, true); g.fillStyle = body; g.fill();
+      shape(-0.2, -0.22, 0.7, false); g.fillStyle = mix(CLOUD_LIGHT[0], CLOUD_LIGHT[1], p); g.fill();
+    });
+    return K;
+  });
+  function cloud(i, wt, v) {
+    var c = S.clouds[i], K = clouds[i], k = c[2] / K.sc;
+    g.drawImage(K.img, wrapX(c[0] - wt * c[4], (v.x0 + v.x1) / 2) - (K.left + K.w / 2) * c[2], c[1] - K.up * c[2], K.img.width * k, K.img.height * k);
+  }
+
+  // Crowd ships: airships full of pirates who came to watch, with searchlights on the arena.
+  var shipImg = paint(350, 232, 1.2, function () {   // 0,0 of the ship sits at 220,184 in this image
+    g.translate(220, 184);
+    g.strokeStyle = '#1c1045'; g.lineWidth = 5; g.beginPath(); g.moveTo(-64, -12); g.lineTo(-78, -44); g.moveTo(66, -12); g.lineTo(82, -44); g.stroke();   // ropes
+    g.fillStyle = '#2b1860'; g.beginPath(); g.moveTo(-132, -88); g.lineTo(-204, -134); g.lineTo(-184, -88); g.lineTo(-204, -42); g.fill();   // tail fins
+    g.beginPath(); g.ellipse(0, -88, 160, 56, 0, 0, TAU); g.fill();   // gas bag
+    g.fillStyle = '#4a2a8c'; g.beginPath(); g.ellipse(-24, -104, 112, 30, -0.04, 0, TAU); g.fill();
+    g.fillStyle = '#c2456e'; g.beginPath(); g.moveTo(0, -142); g.lineTo(0, -176); g.lineTo(44, -162); g.fill();   // pennant
+    g.fillStyle = '#1c1045'; g.beginPath(); g.moveTo(-96, -14); g.lineTo(118, -14); g.lineTo(84, 34); g.lineTo(-70, 34); g.fill();   // hull
+    g.fillStyle = '#ffd86b'; [-46, -10, 26, 62].forEach(function (px) { g.beginPath(); g.arc(px, 8, 6.5, 0, TAU); g.fill(); });   // lit portholes
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(GLOW_GOLD, -90, -36, 200, 90);
+  });
+  function ship(i, wt) {
+    var q = S.ships[i];
+    g.save(); g.translate(q[0], q[1] + Math.sin(wt * 0.9 + i * 2.1) * 6); g.scale(q[2] * q[4], q[2]);
+    var a = -1.05 + Math.sin(wt * 0.5 + i * 1.7) * 0.22, L = 1700, beam = g.createLinearGradient(104, -16, 104 + Math.cos(a) * L, -16 + Math.sin(a) * L);
+    beam.addColorStop(0, 'rgba(255,240,200,' + S.beamAlpha * 3 + ')'); beam.addColorStop(1, 'rgba(255,240,200,0)');
+    g.globalCompositeOperation = 'lighter'; g.fillStyle = beam;
+    g.beginPath(); g.moveTo(104, -16); g.lineTo(104 + Math.cos(a - 0.055) * L, -16 + Math.sin(a - 0.055) * L); g.lineTo(104 + Math.cos(a + 0.055) * L, -16 + Math.sin(a + 0.055) * L); g.fill();
+    g.globalCompositeOperation = 'source-over';
+    g.drawImage(shipImg, -220, -184, shipImg.width / 1.2, shipImg.height / 1.2);
+    g.restore();
+  }
+
+  var wispImg = paint(950, 80, 1, function () { g.drawImage(GLOW, 115, 0, 700, 60); g.drawImage(GLOW, 345, 18, 450, 43); g.drawImage(GLOW, 0, 33, 400, 35); });   // half size: it is all blur
+  function wisp(i, wt, v) {   // thin cloud that slides past in front of the camera
+    var q = S.wisps[i];
+    g.globalAlpha = S.wispAlpha; g.drawImage(wispImg, wrapX(q[0] - wt * q[3], (v.x0 + v.x1) / 2) - 950, q[1] - 80, 1900, 160); g.globalAlpha = 1;
+  }
+
+  // Where and when the falling goon goes into the clouds, and the puff it kicks up.
+  var splash = (function () {
+    var bi = -1; S.bands.forEach(function (b, i) { if (bi < 0 && b.depth >= 1) bi = i; });
+    if (bi < 0) return null;
+    for (var d = 0, w0 = fallWorldTime(); d < 3; d += 1 / 240) { var o = goonAt(goons[0], w0 + d), top = bankTop(bi, o.x, w0 + d); if (o.y - 70 > top) return { wt: w0 + d, x: o.x, y: top, band: bi }; }
+    return null;
+  })();
+  function poof(wt) {
+    if (!splash) return;
+    var a = wt - splash.wt; if (a < 0 || a > S.poofSeconds) return;
+    var p = a / S.poofSeconds, e = 1 - Math.pow(1 - p, 2.4), r = makeRng(77), K = banks[splash.band];
+    g.globalAlpha = clamp((1 - p) * 1.7, 0, 1);
+    for (var i = 0; i < 12; i++) {
+      var ang = -Math.PI * (0.06 + 0.88 * r()), sp = 150 + r() * 330, rad = (22 + r() * 30) * (0.45 + e);
+      var x = splash.x + Math.cos(ang) * sp * e, y = splash.y + 20 + Math.sin(ang) * sp * e * 0.8 + 70 * p * p;
+      g.beginPath(); g.arc(x, y, rad, 0, TAU); g.lineWidth = K.rimW * 2; g.strokeStyle = K.rim; g.stroke(); g.fillStyle = K.light; g.fill();
+      g.beginPath(); g.arc(x - rad * 0.2, y - rad * 0.22, rad * 0.62, 0, TAU); g.fillStyle = '#f6e3ff'; g.fill();
+    }
     g.globalAlpha = 1;
   }
+
+  // Everything in the sky, far to near.  The back pass draws what is behind the course, the front pass the rest.
+  var skyParts = [];
+  S.clouds.forEach(function (c, i) { skyParts.push({ d: c[3], draw: function (wt, v) { cloud(i, wt, v); } }); });
+  S.ships.forEach(function (q, i) { skyParts.push({ d: q[3], draw: function (wt) { ship(i, wt); } }); });
+  S.bands.forEach(function (b, i) { skyParts.push({ d: b.depth, draw: function (wt, v) { buoys(i, wt); bank(i, wt, v); if (splash && splash.band === i) poof(wt); } }); });
+  S.wisps.forEach(function (q, i) { skyParts.push({ d: q[2], draw: function (wt, v) { wisp(i, wt, v); } }); });
+  skyParts.sort(function (a, b) { return a.d - b.d; });
+  function sky(cam, t, wt, front) {
+    if (!front) farSky(cam, wt);
+    skyParts.forEach(function (it) { if ((it.d >= 1) === front) layer(cam, t, it.d, function (v) { it.draw(wt, v); }); });
+  }
+
+  // ---------- drawing: the course ----------
   function hazard(x, y, w, h) {   // yellow and black stripes
     g.save(); rr(x, y, w, h, 4); g.clip(); g.fillStyle = YEL; g.fillRect(x, y, w, h); g.fillStyle = INK;
     for (var i = -h; i < w + h; i += 28) { g.beginPath(); g.moveTo(x + i, y + h); g.lineTo(x + i + 14, y + h); g.lineTo(x + i + 14 + h, y); g.lineTo(x + i + h, y); g.fill(); }
     g.restore();
   }
-  function deck(x, w, right, t) {
-    var y = B.deckY;
+  function deck(right, t) {
+    var y = B.deckY, edge = right ? W - B.deckWidth : B.deckWidth, far = S.overscan + 420;   // the slab runs well past the edge of the screen
+    var x = right ? edge : -far, w = B.deckWidth + far;
     rr(x, y, w, 520, 14); outline('#4a5368'); hazard(x + 6, y + 6, w - 12, 22);
-    g.fillStyle = '#353c4f'; for (var i = 0; i < 4; i++) { rr(x + 30 + i * 62, y + 70, 40, 40, 8); g.fill(); }
+    g.fillStyle = '#353c4f'; for (var i = 0; i * 62 + 114 < w; i++) { rr(right ? edge + 30 + i * 62 : edge - 124 - i * 62, y + 70, 40, 40, 8); g.fill(); }
     // mast and flag
-    var mx = right ? x + w - 70 : x + 60;
+    var mx = right ? W - 30 : 20;
     g.fillStyle = '#8a6a48'; rr(mx - 7, y - 330, 14, 332, 4); outline('#8a6a48');
     g.beginPath(); var wv = Math.sin(t * 4) * 8, dir = right ? -1 : 1;
     g.moveTo(mx, y - 326); g.quadraticCurveTo(mx + dir * 70, y - 336 + wv, mx + dir * 140, y - 318 - wv); g.lineTo(mx + dir * 140, y - 238 - wv); g.quadraticCurveTo(mx + dir * 70, y - 256 + wv, mx, y - 246); g.closePath();
     outline(right ? YEL : INK);
     g.font = '30px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = right ? INK : WHITE;
     g.fillText(right ? C.booty : C.start, mx + dir * 72, y - 284);
-    if (right) chest(x + 110, y, 0);
+    if (right) chest(edge + 110, y, 0);
   }
   function chest(x, y, open) {
     g.save(); g.translate(x, y);
@@ -227,7 +447,7 @@
   }
   function world(wt, t) {
     bunting(wt);
-    deck(-40, B.deckWidth + 40, false, wt); deck(W - B.deckWidth, B.deckWidth + 40, true, wt);
+    deck(false, wt); deck(true, wt);
     // the void sign
     g.save(); g.translate(W / 2, B.deckY + 250); g.rotate(Math.sin(wt * 1.1) * 0.05); rr(-120, -44, 240, 88, 12); g.fillStyle = 'rgba(23,11,46,.8)'; g.fill(); g.lineWidth = 5; g.strokeStyle = RED; g.stroke();
     g.font = '50px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = RED; g.fillText('↓ ' + C.voidSign + ' ↓', 0, 4); g.restore();
@@ -350,16 +570,15 @@
     ev.forEach(function (e) { var a = t - e[0]; if (a >= 0 && a < B.shake.seconds) { var k = e[1] * (1 - a / B.shake.seconds); x += Math.sin(a * 91) * k; y += Math.cos(a * 77) * k; } });
     return [x, y];
   }
-  function withCamera(cam, t, draw) {
-    var sh = shakeAt(t);
-    g.save(); g.translate(W / 2 + sh[0], H / 2 + sh[1]); g.rotate(cam.rot || 0); g.scale(cam.zoom, cam.zoom); g.translate(-cam.cx, -cam.cy);
-    draw(); g.restore();
-  }
+  function withCamera(cam, t, draw) { layer(cam, t, 1, draw); }
   function toScreen(cam, x, y) {   // world point to screen point (ignores tilt and shake)
     return [W / 2 + (x - cam.cx) * cam.zoom, H / 2 + (y - cam.cy) * cam.zoom];
   }
-  function keepIn(cam) {   // don't show past the ends of the course when zoomed out
-    var hw = W / 2 / cam.zoom; cam.cx = clamp(cam.cx, Math.min(hw, W / 2), Math.max(W - hw, W / 2)); return cam;
+  function keepIn(cam) {   // don't look too far past the ends of the course
+    var hw = W / 2 / cam.zoom, ov = S.overscan; cam.cx = clamp(cam.cx, Math.min(hw - ov, W / 2), Math.max(W - hw + ov, W / 2)); return cam;
+  }
+  function wide(x, up) {   // the wide shot: glides a little with the goon at x, so the sky slides behind the course
+    return keepIn({ cx: W / 2 + (x - W / 2) * S.follow, cy: H / 2 - (up || 0), zoom: S.wideZoom });
   }
 
   // ---------- the scenes ----------
@@ -396,11 +615,22 @@
     caption(t);
   }
 
-  function liveScene(t, wt, cam, o) {   // o: score, wipeFace, gray
-    sky(cam, t);
-    if (o.gray) g.filter = 'grayscale(1) contrast(1.15) brightness(.82)';
+  var frozenShot = null;
+  function freezeScene(t, wt, cam) {   // once the zoom has landed, the freeze frame never changes: paint it once and keep it
+    var landed = (t - T.freeze) * 9 >= 1;
+    if (landed && frozenShot) { g.drawImage(frozenShot, 0, 0); return; }
+    liveScene(t, wt, cam, { gray: true });
+    if (landed) { frozenShot = document.createElement('canvas'); frozenShot.width = W; frozenShot.height = H; frozenShot.getContext('2d').drawImage(cv, 0, 0); }
+  }
+  function liveScene(t, wt, cam, o) {   // o.gray: the freeze frame, drained of colour
+    sky(cam, t, wt, false);
     withCamera(cam, t, function () { world(wt, t); });
-    g.filter = 'none';
+    sky(cam, t, wt, true);
+    if (o.gray) {
+      g.globalCompositeOperation = 'saturation'; g.fillStyle = '#000000'; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'multiply'; g.fillStyle = '#cfc8dc'; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'source-over';
+    }
   }
 
   function run1(t) {
@@ -412,8 +642,8 @@
     if (fell) { var d = t - T.fall; cam = keepIn({ cx: lerp(o.x, W / 2, ease(d * 5)), cy: lerp(o.y - 90, H / 2 + 60, ease(d * 5)), zoom: lerp(zoom, B.fallZoom, ease(d * 6)) }); }
     else if (frozen) cam = { cx: o.x + 60, cy: o.y - 100, zoom: lerp(zoom, B.freezeZoom, ease((t - T.freeze) * 9)), rot: -0.05 };
     else if (zoom > 1) cam = { cx: o.x + Math.sin(t * 13) * 3, cy: Math.min(o.y, B.deckY) - 100 + Math.cos(t * 11) * 3, zoom: zoom };
-    else cam = { cx: W / 2, cy: H / 2, zoom: 1 };
-    liveScene(t, wt, cam, { gray: frozen });
+    else cam = wide(o.x);
+    if (frozen) freezeScene(t, wt, cam); else liveScene(t, wt, cam, {});
 
     var sp = toScreen(cam, o.x, o.y - 95);
     if (!frozen && !fell && zoom > 1.2 && wt < 3.5) speedLines(sp[0], sp[1], t, 0.2, 'rgba(255,255,255,.55)');
@@ -456,10 +686,11 @@
     var k = 0; for (var i = 0; i < T.takes.length; i++) if (t >= T.takes[i]) k = i;
     var R = B.replays[k], a = t - T.takes[k], wt = R.from + a * R.speed, G = goons[0], o = goonAt(G, wt);
     var anchor = stop(B.runs[0].stopAt, wt);
-    var cam = { zoom: R.zoom, rot: R.tilt * Math.PI / 180, cx: lerp(anchor.x + 40, o.x, R.follow), cy: lerp(anchor.y, o.y - 70, R.follow) + R.below };
+    var cam = { zoom: R.zoom, rot: R.tilt * Math.PI / 180, cx: lerp(anchor.x + 40 - (R.aside || 0), o.x, R.follow), cy: lerp(anchor.y, o.y - 70, R.follow) + R.below };
+    if (splash) cam.cy = Math.min(cam.cy, splash.y - S.splashRoom / R.zoom);   // the camera stops at the cloud tops; the goon does not
     liveScene(t, wt, cam, {});
     var sp = toScreen(cam, o.x, o.y - 95);
-    if (R.follow >= 1) speedLines(sp[0], sp[1], t, 1, 'rgba(255,255,255,.75)');
+    if (R.follow >= 1 && !(splash && wt > splash.wt)) speedLines(sp[0], sp[1], t, 1, 'rgba(255,255,255,.75)');
     // tape look: tint, bars, badge
     g.fillStyle = 'rgba(255,63,164,.10)'; g.fillRect(0, 0, W, H);
     g.fillStyle = INK; g.fillRect(0, 0, W, 100); g.fillRect(0, H - 100, W, 100);
@@ -470,14 +701,14 @@
     telop(C.telop.take + ' ' + (k + 1) + ' / ' + B.replays.length, 240, 292, { size: 40, fill: YEL, edge: INK, rot: -0.04 });
     telop(C.telop.slow + ' ×' + R.speed, W - 220, 180, { size: 50, fill: [CYAN, WHITE], edge: INK });
     var line = C.telop.takes[k];
-    if (k < 2) stamp(line, W / 2, H - 220, a - 0.25, { size: k ? 84 : 100, fill: k ? [WHITE, CYAN] : [YEL, '#ff9a00'], rot: -0.03 });
+    if (k < 2) stamp(line, R.aside ? 600 : W / 2, H - 220, a - 0.25, { size: k ? 84 : 92, fill: k ? [WHITE, CYAN] : [YEL, '#ff9a00'], rot: -0.03 });   // a take that looks aside keeps its line clear of the fall
     else stamp(line, W / 2 + Math.sin(t * 60) * 9, 290 + Math.cos(t * 53) * 9, a - 0.2, { size: 150, fill: ['#ff7a7a', RED], rot: 0.05 });
     caption(t);
   }
 
   function run2(t) {
     var a = t - T.live2, wt = B.live2.from + a, G = goons[1], o = goonAt(G, wt), won = a >= B.winAt;
-    var cam = keepIn({ cx: lerp(W / 2, o.x, ease((a - 0.3) * 2)), cy: lerp(H / 2, B.deckY - 150, ease((a - 0.3) * 2)), zoom: lerp(1, B.live2.zoom, ease((a - 0.3) * 2)) });
+    var w0 = wide(o.x), e = ease((a - 0.3) * 2), cam = keepIn({ cx: lerp(w0.cx, Math.min(o.x, B.live2.stopX), e), cy: lerp(w0.cy, B.deckY - 150, e), zoom: lerp(w0.zoom, B.live2.zoom, e) });
     liveScene(t, wt, cam, {});
     var sp = toScreen(cam, o.x, o.y - 95);
     if (!won && a > 0.5) speedLines(sp[0], sp[1], t, 0, 'rgba(255,255,255,.35)');
@@ -492,7 +723,7 @@
 
   function run3(t) {
     var a = t - T.live3, wt = B.live3.from + a, G = goons[2], o = goonAt(G, wt), gone = a >= B.goneAt;
-    var cam = { cx: W / 2, cy: H / 2 - ease((a - 2.2) / 2.5) * 210, zoom: 1 };
+    var cam = wide(o.x, ease((a - 2.2) / 2.5) * 210);
     liveScene(t, wt, cam, {});
     if (gone) {
       var d = a - B.goneAt, sp = toScreen(cam, o.x, o.y - 100);
@@ -528,7 +759,7 @@
   // ---------- one frame ----------
   function draw(t) {
     t = ((t % T.loop) + T.loop) % T.loop;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     if (t < T.event) introCard(t);
     else if (t < T.live1) eventCard(t, t - T.event);
     else if (t < T.replay) run1(t);
@@ -550,18 +781,36 @@
   function fit() { var k = Math.min(window.innerWidth / W, window.innerHeight / H); cv.style.transform = 'translate(' + (window.innerWidth - W * k) / 2 + 'px,' + (window.innerHeight - H * k) / 2 + 'px) scale(' + k + ')'; }
   window.addEventListener('resize', fit); fit();
   var q = new URLSearchParams(location.search), still = q.get('t'), t0 = null, last = -1;
-  function restart() { t0 = null; last = -1; clips.forEach(function (c) { c.el.pause(); }); }
+  function restart() { t0 = null; last = -1; clips.forEach(function (c) { c.el.pause(); }); if (meter) { meter.last = 0; meter.now = 0; meter.low = 0; } }
   window.addEventListener('keydown', function (e) {
     if (e.key === 'f' || e.key === 'F') { soundOn = true; if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); restart(); }
     if (e.key === 'r' || e.key === 'R') restart();
   });
   window.addEventListener('click', function () { soundOn = true; restart(); });
+  // ?fps=1 shows how fast this machine draws the show: frames per second now, and the slowest second so far.
+  var meter = q.has('fps') ? { last: 0, since: 0, n: 0, skip: 1, now: 0, low: 0, where: '' } : null;
+  function sceneName(t) {
+    if (t < T.event) return 'title'; if (t < T.live1) return 'event card'; if (t < T.replay) return 'run 1';
+    if (t < T.live2) { for (var k = 0, i = 0; i < T.takes.length; i++) if (t >= T.takes[i]) k = i; return 'replay ' + (k + 1); }
+    return t < T.live3 ? 'run 2' : t < T.end ? 'run 3' : 'results';
+  }
+  function measure(now, t) {
+    var m = meter, gap = now - m.last; m.last = now;
+    if (gap > B.fpsGapMs) { m.since = now; m.n = 0; m.skip = 1; }   // the page just opened or the tab was hidden: start the count over
+    else if (++m.n && now - m.since >= 1000) {
+      if (m.skip) m.skip--; else { m.now = m.n * 1000 / (now - m.since); if (!m.low || m.now < m.low) { m.low = m.now; m.where = sceneName(t); } }
+      m.since = now; m.n = 0;
+    }
+    var text = m.now ? 'FPS ' + Math.round(m.now) + '   LOWEST ' + Math.round(m.low) + ' (' + m.where + ')' : 'FPS: counting';
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.font = '26px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';   // top middle: clear of the captions and the corner boxes
+    var w = g.measureText(text).width + 28; g.fillStyle = 'rgba(0,0,0,.8)'; g.fillRect(W / 2 - w / 2, 14, w, 46); g.fillStyle = WHITE; g.fillText(text, W / 2, 38);
+  }
   function frame(now) {
     if (t0 == null) t0 = now;
     var t = ((now - t0) / 1000) % T.loop;
     if (t < last) last = -1;
     cue(last, t); last = t;
-    draw(t); requestAnimationFrame(frame);
+    draw(t); if (meter) measure(now, t); requestAnimationFrame(frame);
   }
   function go() { if (still != null) draw(parseFloat(still)); else if (!q.has('manual')) requestAnimationFrame(frame); }
   if (document.fonts && document.fonts.load) document.fonts.load('40px "Dela Gothic One"').then(go, go); else go();

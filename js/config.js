@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.19.0';
+  OMS.VERSION = '0.19.1';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -282,12 +282,12 @@
       punchIn: [[2.1, 1.35], [2.6, 1.75], [3.6, 2.1]],             // world time, zoom: the snap zooms on run one
       freezeZoom: 2.5,
       fallZoom: 1.05,
-      replays: [                 // world time from and to, speed, zoom, tilt in degrees, px the camera looks below, follow (0 = stay on the plate, 1 = stay on the goon)
-        { from: 5.0,  to: 6.3,  speed: 0.5,  zoom: 1.5, tilt: 0,  below: 160, follow: 0 },
-        { from: 5.35, to: 6.25, speed: 0.4,  zoom: 2.2, tilt: 11, below: 40,  follow: 0.6 },
-        { from: 5.5,  to: 6.2,  speed: 0.25, zoom: 3.4, tilt: -6, below: 0,   follow: 1 }
+      replays: [                 // world time from and to, speed, zoom, tilt in degrees, px the camera looks below, follow (0 = stay on the plate, 1 = stay on the goon), aside: px the camera looks left of the plate
+        { from: 5.15, to: 6.45, speed: 0.5,  zoom: 1.5, tilt: 0,  below: 110, follow: 0, aside: 200 },
+        { from: 5.5,  to: 6.4,  speed: 0.4,  zoom: 2.2, tilt: 11, below: 40,  follow: 0.6 },
+        { from: 5.7,  to: 6.4,  speed: 0.25, zoom: 3.4, tilt: -6, below: 0,   follow: 1 }
       ],
-      live2: { from: 12, to: 18, zoom: 1.5 },
+      live2: { from: 12, to: 18, zoom: 1.5, stopX: 1480 },   // stopX: the camera stops here and lets the winner run on to the deck
       live3: { from: 20, to: 26 },
       winAt: 3.9,                // seconds into run two when HE MADE IT lands
       goneAt: 2.9,               // seconds into run three when the "gone" caption lands
@@ -295,10 +295,51 @@
       flashSeconds: 0.3,
       stampSeconds: 0.16,        // how long a telop takes to slam down
       speedLines: 46, speedLineFps: 14,
-      stars: 260,
       coins: 26,
       wipe: { x: 1740, y: 880, r: 118 },   // the crew cam circle
+      // The sky.  The arena floats over a gas giant's cloud sea at dusk.  depth: 0 = fixed to the screen,
+      // 1 = the course, more than 1 = in front of the course.  Far pieces move and grow less than the course
+      // when the camera moves and zooms.  That difference is the parallax.
+      sky: {
+        depth: 0.05,               // stars, moons, and the planet's ring
+        spare: [240, 290],         // px of far sky painted past the screen edges (sides, top and bottom): room for a replay to tilt up to 13 degrees
+        stars: 620, twinkles: 90,
+        tile: 2560,                // px width of one repeating piece of a cloud bank
+        fade: 2.3,                 // a bank darkens to its shadow colour this many puff sizes under its tops (2.3 or more: the puffs must fit above that line)
+        crown: 1.9,                // the sunlit caps on the puffs fade out this many puff sizes under the tops (less than fade)
+        // The cloud sea, far to near.  y: where the highest cloud tops sit.  puff: puff size in px.
+        // drift: px per second.  A bank at depth 1 or more is drawn over the course: goons fall into the first one.
+        bands: [
+          { depth: 0.14, y: 752,  puff: 30,  drift: 4 },
+          { depth: 0.28, y: 806,  puff: 46,  drift: 9 },
+          { depth: 0.5,  y: 872,  puff: 70,  drift: 17 },
+          { depth: 0.76, y: 946,  puff: 100, drift: 28 },
+          { depth: 1,    y: 985,  puff: 120, drift: 38 },
+          { depth: 1.22, y: 1160, puff: 150, drift: 52 }   // under the screen until the camera looks down
+        ],
+        clouds: [                  // loose clouds in the upper sky: start x, y, size, depth, drift
+          [120, 250, 0.55, 0.1, 5],  [820, 170, 0.45, 0.1, 5],   [1560, 300, 0.6, 0.1, 5],  [2300, 210, 0.5, 0.1, 5],
+          [460, 430, 0.9, 0.22, 11], [1500, 520, 1.05, 0.22, 11], [2460, 400, 0.8, 0.22, 11],
+          [980, 610, 1.35, 0.4, 22], [2250, 640, 1.2, 0.4, 22]
+        ],
+        cloudWrap: 3000,           // px before a loose cloud comes around again
+        ships: [                   // crowd ships in the distance: x, y, size, depth, facing (1 or -1)
+          [430, 420, 0.5, 0.34, 1], [1570, 370, 0.42, 0.3, -1], [770, 330, 0.3, 0.26, 1]
+        ],
+        beamAlpha: 0.05,           // searchlights from the crowd ships
+        buoys: [                   // marker poles standing in the cloud sea: x, which bank (0 = the farthest), height in px
+          [340, 1, 64], [1500, 1, 54], [880, 2, 118], [1560, 2, 100], [520, 3, 190], [1440, 3, 170]
+        ],
+        wisps: [[300, 150, 1.5, 70], [1900, 980, 1.7, 95]],   // thin cloud in front of everything: start x, y, depth, drift
+        wispAlpha: 0.16,
+        poofSeconds: 1.1,          // the puff of cloud where a goon falls in
+        splashRoom: 160,           // px under the middle of the screen where a follow shot holds the cloud tops
+        wideZoom: 1.04,            // wide shots sit a touch closer than the full course
+        follow: 0.2,               // share of the goon's travel the camera glides in a wide shot
+        overscan: 280              // px the camera may look past each end of the course
+      },
       captionY: 1010,
+      fpsGapMs: 400,             // booty.html?fps=1: a gap this long between frames means the tab was hidden, so the count starts over
       // Announcer mp3s (assets/audio/booty/).  Missing files are skipped, so the show also runs silent.
       audio: [
         { at: 0.1,  file: 'welcome' }, { at: 6.1, file: 'event' }, { at: 12.1, file: 'contestant' },

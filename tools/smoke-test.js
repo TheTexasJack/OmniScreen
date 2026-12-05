@@ -464,6 +464,22 @@ try {
     check(!/takeshi|castle/i.test(read(f)), `${f} names no other show`);
   }
   for (const c of BC.audio) check(/^[a-z]+$/.test(c.file), `booty audio cue ${c.file} is a plain file name`);
+  // the sky (v0.19.1)
+  const SK = BC.sky, ST = g.OMS.CONFIG.stage;
+  check(SK && SK.bands.length > 0 && SK.bands.every((b, i) => i === 0 || (b.depth > SK.bands[i - 1].depth && b.y > SK.bands[i - 1].y)), 'booty cloud banks are listed far to near');
+  check(SK.bands.some((b) => b.depth >= 1), 'booty has a cloud bank in front of the course for a goon to fall into');
+  check(SK.buoys.every((q) => Number.isInteger(q[1]) && q[1] >= 0 && q[1] < SK.bands.length), 'booty buoys stand in a cloud bank that exists');
+  check(SK.fade >= 2.3 && SK.crown > 0 && SK.crown < SK.fade, 'booty cloud puffs and their sunlit caps fit above the fade line');
+  check(BC.replays.every((r) => r.to > r.from && r.speed > 0 && r.zoom >= 1 && r.follow >= 0 && r.follow <= 1), 'booty replay takes are valid');
+  {
+    // The far sky is painted with spare room past the screen edges.  It must cover the screen at the steepest camera tilt.
+    const tilt = Math.max(0.06, ...BC.replays.map((r) => Math.abs(r.tilt) * Math.PI / 180));
+    const farX = Math.ceil((ST.width / 2 + SK.overscan) * SK.depth), farY = Math.ceil(ST.height / 2 * SK.depth), pad = Math.ceil(Math.hypot(farX, farY)) + 2;
+    const needX = (ST.width / 2 + pad) * Math.cos(tilt) + (ST.height / 2 + pad) * Math.sin(tilt) - ST.width / 2;
+    const needY = (ST.width / 2 + pad) * Math.sin(tilt) + (ST.height / 2 + pad) * Math.cos(tilt) - ST.height / 2;
+    check(SK.spare[0] >= needX && SK.spare[1] >= needY, `booty far sky has room for the steepest replay tilt (needs ${Math.ceil(needX)} by ${Math.ceil(needY)} px of spare sky)`);
+  }
+  check(!/window\.SKIP/.test(read('js/booty.js')), 'booty.js carries no profiling hook');
 } catch (e) { check(false, `booty checks failed: ${e.message}`); }
 
 // ---------- Pages: version stamp and local links ----------

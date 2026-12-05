@@ -2,6 +2,15 @@
 
 Newest at the top.
 
+## v0.19.1 (2026-12-05)
+
+- BOOTY OR BUST!: a new background with depth.  The arena now floats over a gas giant's cloud sea at dusk, under stars, the planet's ring, and two moons.  Loose clouds, crowd airships with searchlights, six cloud banks with blinking marker buoys, and thin wisps up front all sit at different depths, so they slide and grow at different rates when the camera moves (parallax).
+- Wide shots now glide a little with the contestant, so the layers move even in a plain shot.  The decks run on past the screen edges to allow it.
+- A contestant who falls now drops into the clouds with a puff.  The replays were re-cut to show it: the follow shot stops at the cloud tops and lets him go.
+- Faster to draw.  The sky's fixed pieces are painted once and then copied, and the freeze frame turns gray a cheaper way and is painted only once.  In testing without a graphics card, every scene draws faster than v0.19.0 except the tilted replays, which are a little slower.
+- `booty.html?fps=1` shows frames per second in the corner, plus the slowest second so far and the scene it happened in.
+- Docs: the actor brief notes the move to flat paper cutout puppets, and gains a section for the three hosts (a cutout bust with four faces each, plus a commentary desk).
+
 ## v0.19.0 (2026-12-04)
 
 - New test page: BOOTY OR BUST! (`booty.html`), a pirate game show in the style of a loud TV variety show.  This is a style test for Nathan to judge, with no button on the control page yet.  It plays a title card, the Hull Hopper event card, three contestants, a freeze frame with a red circle, three slow replays, and a results card, then loops (about 46 seconds).
