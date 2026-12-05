@@ -68,6 +68,20 @@
     return c;
   }
 
+  // A deployable as one slim line: P, name, HP, TEMP (when above 0), conditions, armor, EL.
+  function deployChip(u) {
+    var c = el('div', 'dchip'), pr = K.proto(u), t = K.temp(u);
+    if (pr !== 'off') c.appendChild(el('span', 'proto ' + pr, 'P'));
+    c.appendChild(el('b', null, u.label));
+    c.appendChild(el('span', 'dchip-k', 'HP'));
+    c.appendChild(el('span', 'dchip-v', u.hp + '/' + K.maxes(u).hp));
+    if (t > 0) c.appendChild(el('span', 'dchip-t', L.temp + ' ' + t));
+    K.conditions(u).forEach(function (x) { c.appendChild(el('span', 'chip', x)); });
+    if (K.isArmorSet(u)) c.appendChild(el('span', 'dchip-k', 'ARMOR ' + K.armor(u)));
+    c.appendChild(el('span', 'elev' + (K.elev(u) !== OMS.CONFIG.combat.elevDefault ? ' up' : ''), 'EL: ' + K.elev(u)));
+    return c;
+  }
+
   function partyCard(u) {
     if (u.deploy) return deployCard(u);
     var P = K.partyData(u);
@@ -197,7 +211,14 @@
 
     var pBox = $('cbParty');
     pBox.textContent = '';
-    party.forEach(function (u) { pBox.appendChild(partyCard(u)); });
+    lancers.forEach(function (u) { pBox.appendChild(partyCard(u)); });
+    // Deployables: one slim strip under the Lancers, so they don't add a full row of cards.
+    var deps = party.filter(function (u) { return u.deploy; });
+    if (deps.length) {
+      var strip = el('div', 'cb-deploys');
+      deps.forEach(function (u) { strip.appendChild(deployChip(u)); });
+      pBox.appendChild(strip);
+    }
 
     var eBox = $('cbEnemies');
     eBox.textContent = '';

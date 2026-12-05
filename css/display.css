@@ -146,6 +146,15 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 .ec-k{font-size:17px;letter-spacing:.16em;color:var(--dim)}
 
 .cb-party{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+/* Player deployables: one slim strip across the party row */
+.cb-deploys{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px}
+.dchip{display:flex;align-items:center;gap:10px;border:2px solid var(--line-hi);background:var(--panel);padding:3px 12px 3px 4px;font-size:18px}
+.dchip b{font-size:20px;letter-spacing:.08em;color:var(--white)}
+.dchip-k{font-size:15px;letter-spacing:.14em;color:var(--dim)}
+.dchip-v{color:var(--line-hi);font-variant-numeric:tabular-nums}
+.dchip-t{color:var(--white);letter-spacing:.1em}
+.dchip .proto{font-size:16px}
+.dchip .elev{font-size:17px}
 .pc{border:2px solid var(--line-hi);background:var(--panel);padding:12px 16px;display:flex;flex-direction:column;gap:7px;transition:opacity .4s}
 .pc-top{display:flex;justify-content:space-between;align-items:baseline}
 .pc-top b{font-size:32px;letter-spacing:.08em;color:var(--white)}

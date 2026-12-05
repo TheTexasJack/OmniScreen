@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.32.0 (2026-12-05)
+
+- Deployables on the TV are now one slim line each, in a strip under the Lancer cards: P light, name, HP, TEMP (when above 0), conditions, armor (when set), and EL.  Before, each one took a full card row and pushed the enemies down.  Three turrets now move the enemy row down by about a line of text.
+
 ## v0.31.0 (2026-12-05)
 
 - ARMOR on the control page.  Pick a unit and use the new ARMOR stepper in the action panel.  The grid has an ARMOR column.  A star marks armor you set yourself.
