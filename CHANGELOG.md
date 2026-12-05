@@ -2,6 +2,12 @@
 
 Newest at the top.
 
+## v0.24.0 (2026-12-05)
+
+- Control page: the AI row can be set on any card now, linked to Foundry or not.  Before, the AI dropdown and name box were locked until a card followed Foundry, so the dropdown sat on AUTO.  Type the AI's name and press Enter, or pick HAS AI or NO AI.  The line under it says who the unit speaks as.  RESET AI goes back to AUTO (the roster's AI name, or what Foundry finds on the sheet).
+- A name you type counts as HAS AI, so it speaks without changing the dropdown.  The setting now lives on the card, and party cards keep it through CONNECT TO FOUNDRY.  Older saved settings are still read.
+- Auto chatter itself still runs only from Foundry, so the name is used once the card follows Foundry.
+
 ## v0.23.0 (2026-12-05)
 
 - Control page: the GM can rename a Lancer's pilot callsign and mech.  Pick a party unit: the callsign box and a new MECH box sit at the top of the action panel.  Type and press Enter.  The TV card and the grid show the new names (mech name first in the frame line, like BIG IRON // KIDD).  RESET NAMES goes back to the roster callsign and the Foundry or roster mech name.

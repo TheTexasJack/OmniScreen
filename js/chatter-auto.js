@@ -43,13 +43,14 @@
   function dead(c) { return !!c.defeated || !!(c.structure && c.structure.max > 0 && c.structure.value <= 0); }
 
   // The unit's AI: the GM's setting on the control page, else what Foundry found, else the roster's name.
+  // The setting lives on the card (u.ai).  Older saves kept it by Foundry key in state.ai, still read.
+  // A name the GM typed counts as HAS AI unless the mode is NO AI.
   function aiFor(c) {
-    var set = (S().ai || {})[c.key] || {}, m = set.mode || 'auto';
+    var u = unitFor(c.key), set = (u && u.ai) || (S().ai || {})[c.key] || {}, m = set.mode || 'auto', P = null;
     if (m === 'off') return null;
-    var u = unitFor(c.key), P = null;
     if (u && u.side === 'party') OMS.ROSTER.party.forEach(function (x) { if (x.id === u.ref) P = x; });
     var rosterName = (P && P.ai) || '';
-    if (m === 'auto' && !c.ai && !rosterName) return null;
+    if (m === 'auto' && !c.ai && !rosterName && !norm(set.name)) return null;
     var kind = /NHP/i.test(c.ai || '') ? 'NHP' : 'COMP/CON';
     return { name: norm(set.name) || rosterName || (label(c) + ' // ' + kind) };
   }

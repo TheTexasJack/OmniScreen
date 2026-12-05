@@ -51,7 +51,8 @@ summary{cursor:pointer;padding:10px 0;font-size:15px;letter-spacing:.12em;color:
 .ac-text b{margin-right:6px;letter-spacing:.08em}
 .ac-empty{border:0;padding:0}
 .ap-ai{align-items:center;margin-top:6px}
-.ap-ai .ai-name{min-width:220px}
+.ap-ai .ai-name{min-width:220px;font:inherit;font-size:16px;color:#ffd6f3;background:#000;border:2px solid var(--line);min-height:36px;padding:0 8px}
+.ap-ai .ai-name.on{border-color:var(--line-hi)}
 .ap-ai .hint{margin:0}
 .hint.ok{color:var(--line-hi)} .hint.bad{color:var(--alert)}
 .layout{display:flex;align-items:flex-start;gap:0}

@@ -295,15 +295,18 @@
     P.aiName = el('input', 'ai-name');
     P.aiName.type = 'text';
     P.aiName.placeholder = 'AI name, like SON GOKU';
+    // The setting is kept on the card, so it can be set before the card is linked to Foundry.
     function aiSet(u) {
-      var all = S().ai = S().ai || {};
-      var v = { mode: P.aiMode.value, name: P.aiName.value.trim() };
-      if (v.mode === 'auto' && !v.name) delete all[u.fkey]; else all[u.fkey] = v;
+      var v = { mode: P.aiMode.value, name: P.aiName.value.trim().toUpperCase() };
+      if (v.mode === 'auto' && !v.name) delete u.ai; else u.ai = v;
+      if (u.fkey && S().ai) delete S().ai[u.fkey];
     }
-    P.aiMode.addEventListener('change', act(function (u) { if (u.fkey) aiSet(u); }));
-    P.aiName.addEventListener('change', act(function (u) { if (u.fkey) aiSet(u); }));
+    P.aiMode.addEventListener('change', act(aiSet));
+    P.aiName.addEventListener('change', act(aiSet));
     rAi.appendChild(P.aiMode);
     rAi.appendChild(P.aiName);
+    P.aiReset = btn('RESET AI', 'sm', act(function (u) { delete u.ai; if (u.fkey && S().ai) delete S().ai[u.fkey]; }));
+    rAi.appendChild(P.aiReset);
     P.aiSeen = el('span', 'hint ap-ai-seen');
     rAi.appendChild(P.aiSeen);
     box.appendChild(rAi);
@@ -429,18 +432,20 @@
 
   // The AI row: the GM's setting for this Foundry unit, and what Foundry found on the sheet.
   function drawAi(u) {
-    var on = !!u.fkey, set = (on && (S().ai || {})[u.fkey]) || {};
-    P.aiMode.disabled = P.aiName.disabled = !on;
+    var on = !!u.fkey, set = u.ai || (on && (S().ai || {})[u.fkey]) || {};
     P.aiMode.value = set.mode || 'auto';
     var rp = null;
     if (u.side === 'party') R.party.forEach(function (x) { if (x.id === u.ref) rp = x; });
     if (document.activeElement !== P.aiName) P.aiName.value = set.name || '';
+    P.aiName.classList.toggle('on', !!set.name);
     P.aiName.placeholder = rp && rp.ai ? rp.ai + ' (from the roster)' : 'AI name, like SON GOKU';
     var c = null;
     ((feed && feed.combatants) || []).forEach(function (x) { if (x.key === u.fkey) c = x; });
-    P.aiSeen.textContent = !on ? 'Link to Foundry for auto chatter.'
-      : !c || !('ai' in c) ? 'Foundry: not heard yet (update the module with git pull, then F5 Foundry).'
-      : c.ai ? 'Foundry found: ' + c.ai : 'Foundry found no AI.';
+    var found = !on ? '' : !c || !('ai' in c) ? '  Foundry: not heard yet.' : c.ai ? '  Foundry found: ' + c.ai + '.' : '  Foundry found no AI.';
+    P.aiSeen.textContent = (P.aiMode.value === 'off' ? 'No AI lines for this unit.'
+      : set.name ? 'Speaks as ' + set.name + '.'
+      : rp && rp.ai ? 'Speaks as ' + rp.ai + ' (roster).'
+      : 'AUTO: uses the AI Foundry finds on the sheet.') + found + (on ? '' : '  Auto chatter runs once the card follows Foundry.');
   }
 
   // Up and down arrows move the selection when you're not typing.
