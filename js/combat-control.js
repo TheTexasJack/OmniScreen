@@ -622,6 +622,12 @@
 
     init: function (a) {
       api = a;
+      // v0.34.0: LIVE on became the default.  Turn it on once for enemies already on a saved board.
+      var cb0 = S().combat;
+      if (CFG.combat.liveDefault && !cb0.liveDefaulted) {
+        cb0.units.forEach(function (u) { if (u.side === 'enemy') u.live = true; });
+        cb0.liveDefaulted = true;
+      }
       R.encounters.forEach(function (enc) {
         $('cbEncs').appendChild(btn('LOAD ' + enc.name, 'enc-btn', function () {
           var cb = S().combat;

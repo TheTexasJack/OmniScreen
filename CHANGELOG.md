@@ -2,6 +2,12 @@
 
 Newest at the top.
 
+## v0.34.0 (2026-12-05)
+
+- LIVE is now on by default for every enemy (Nathan's table prefers it).  New, loaded, and Foundry enemies start LIVE, and enemies already on a saved board are switched to LIVE once.  HP, heat, and structure on the TV follow the control page right away.  LIVE: OFF still freezes one enemy's numbers.
+- With LIVE on, HP, heat, and structure show on the TV from CONTACT up.  The other stats still wait for LOCKED or SCANNED.
+- The setting is `liveDefault` in js/config.js.
+
 ## v0.33.0 (2026-12-05)
 
 - Fix: changing or resetting an enemy's MAX now also fixes its frozen TV snapshot (LIVE off), so the TV no longer shows numbers from the old max, like 14/9.

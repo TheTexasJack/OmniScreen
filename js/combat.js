@@ -16,7 +16,7 @@
       destroyed: !!e.destroyed, hidden: false,
       hp: d.stats.hp, heat: 0, structure: d.stats.structure, stress: d.stats.stress,
       cond: (e.cond || []).slice(), mitosis: false,
-      reveal: 0, live: false, snap: null, intel: '', ov: {} };
+      reveal: 0, live: !!OMS.CONFIG.combat.liveDefault, snap: null, intel: '', ov: {} };
   }
 
   var UNKNOWN = { cls: 'UNKNOWN', template: '', tier: '?', faction: 'pirate',

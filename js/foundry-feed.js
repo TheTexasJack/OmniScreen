@@ -162,7 +162,7 @@
           });
           u = { uid: 'f' + cb.nextId++, side: 'enemy', ref: best || '', label: uniq(norm(c.name)),
             acted: false, destroyed: false, hidden: false, hp: 0, heat: 0, structure: 0, stress: 0,
-            cond: [], mitosis: false, reveal: 0, live: false, snap: null, intel: '', ov: {} };
+            cond: [], mitosis: false, reveal: 0, live: !!OMS.CONFIG.combat.liveDefault, snap: null, intel: '', ov: {} };
           if (!best) u.data = enemyBlock(c);
         }
         u.fkey = c.key;
