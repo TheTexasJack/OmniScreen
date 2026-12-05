@@ -44,7 +44,7 @@
     top.appendChild(el('b', null, u.label));
     top.appendChild(el('span', 'turn', u.active ? L.active : u.acted ? L.acted : L.ready));
     c.appendChild(top);
-    c.appendChild(el('div', 'pc-frame', u.frame || P.frame));
+    c.appendChild(el('div', 'pc-frame', K.frameText(u)));
     c.appendChild(bar('HP', u.hp, M.hp, 'hp'));
     c.appendChild(bar('HEAT', u.heat, M.heat, 'heat'));
     var pr = el('div', 'pc-pips');

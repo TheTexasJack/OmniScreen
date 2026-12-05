@@ -166,3 +166,6 @@ body.held .top{border-bottom-color:var(--accent)}
 .mini input.base-in{width:56px;text-align:center;font-size:16px;color:var(--accent);background:transparent;border:1px solid var(--line);padding:2px}
 .mini input.base-in.on{border-color:var(--line-hi);color:var(--line-hi)}
 .ugrid td.is-base{color:var(--line-hi)}
+/* Party names: lit when the GM's own name replaces the roster's or Foundry's. */
+.ap-head .ap-mech .uname{width:200px}
+.ap-head .uname.on{border-color:var(--line-hi)}

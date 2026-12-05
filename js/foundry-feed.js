@@ -132,8 +132,11 @@
     // Foundry sent, each linked from the start.  Party cards keep their roster callsign when the name matches.
     connect: function (state, snap) {
       var R = OMS.ROSTER, cb = state.combat, units = [], used = {}, bases = {};
-      // The GM's own max values on party cards survive the rebuild.
-      cb.units.forEach(function (u) { if (u.side === 'party' && u.ref && u.base) bases[u.ref] = u.base; });
+      // The GM's own max values and names on party cards survive the rebuild.
+      cb.units.forEach(function (u) {
+        if (u.side !== 'party' || !u.ref) return;
+        bases[u.ref] = { base: u.base, mech: u.mech, label: u.nameSet ? u.label : null };
+      });
       function uniq(label) {
         var l = label, i = 2;
         while (used[l]) l = label + ' ' + i++;
@@ -161,7 +164,12 @@
           if (!best) u.data = enemyBlock(c);
         }
         u.fkey = c.key;
-        if (party && best && bases[best.id]) u.base = bases[best.id];
+        var keep = party && best && bases[best.id];
+        if (keep) {
+          if (keep.base) u.base = keep.base;
+          if (keep.mech) u.mech = keep.mech;
+          if (keep.label) { u.label = uniq(keep.label); u.nameSet = true; }
+        }
         units.push(u);
       });
       // Party first, then the rest, in Foundry's order.

@@ -73,7 +73,7 @@
     return us.filter(function (u) { return u.side === 'party'; }).concat(us.filter(function (u) { return u.side === 'enemy'; }));
   }
   function typeText(u) {
-    if (u.side === 'party') return u.frame || K.partyData(u).frame;
+    if (u.side === 'party') return K.frameText(u);
     var D = K.enemyData(u);
     return D.cls + ' // ' + D.template + ' // T' + K.tier(u);
   }
@@ -191,8 +191,34 @@
     P.name = el('input', 'uname');
     P.name.type = 'text';
     P.name.title = 'Name on the TV';
-    P.name.addEventListener('change', act(function (u) { u.label = P.name.value.trim() || u.label; }));
+    P.name.addEventListener('change', act(function (u) {
+      var v = P.name.value.trim();
+      if (!v) return;
+      if (u.side === 'party') v = v.toUpperCase();
+      u.label = v;
+      if (u.side === 'party') u.nameSet = v !== K.rosterName(u);
+    }));
     head.appendChild(P.name);
+    // Party only: the mech's name, the first part of the frame line.  Names stay on the control page:
+    // they never go to Foundry and never change which Foundry unit a card follows.
+    P.mechW = el('span', 'mini ap-mech');
+    P.mechW.appendChild(el('span', 'mini-k', 'MECH'));
+    P.mech = el('input', 'uname');
+    P.mech.type = 'text';
+    P.mech.title = 'Mech name on the TV.  Clear it to use the roster or Foundry name.';
+    P.mech.addEventListener('change', act(function (u) {
+      var v = P.mech.value.trim().toUpperCase();
+      if (v) u.mech = v; else delete u.mech;
+      if (u.mech && K.frameText(Object.assign({}, u, { mech: '' })).split(' // ')[0] === v) delete u.mech;
+    }));
+    P.mechW.appendChild(P.mech);
+    head.appendChild(P.mechW);
+    P.nameReset = btn('RESET NAMES', 'sm', act(function (u) {
+      delete u.mech;
+      if (u.nameSet && K.rosterName(u)) u.label = K.rosterName(u);
+      delete u.nameSet;
+    }));
+    head.appendChild(P.nameReset);
     P.linked = el('span', 'hint ap-linked');
     head.appendChild(P.linked);
     box.appendChild(head);
@@ -355,8 +381,12 @@
     var isE = u.side === 'enemy';
     P.who.textContent = (isE ? 'ENEMY: ' : 'LANCER: ') + u.label;
     P.who.className = 'ap-who ' + u.side;
-    P.name.hidden = !isE;
-    if (isE && document.activeElement !== P.name) P.name.value = u.label;
+    P.name.title = isE ? 'Name on the TV' : 'Pilot callsign on the TV';
+    if (document.activeElement !== P.name) P.name.value = u.label;
+    P.mechW.hidden = P.nameReset.hidden = isE;
+    if (!isE && document.activeElement !== P.mech) P.mech.value = K.frameText(u).split(' // ')[0];
+    P.mech.classList.toggle('on', !!u.mech);
+    P.name.classList.toggle('on', !isE && !!u.nameSet);
     P.linked.hidden = !(u.fkey && S().foundry.on);
     P.linked.textContent = writes(u) ? 'FOLLOWS FOUNDRY: changes here are sent to Foundry.'
       : 'FOLLOWS FOUNDRY: WRITE is OFF, so number changes here are replaced by Foundry within a few seconds.';

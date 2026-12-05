@@ -2,6 +2,11 @@
 
 Newest at the top.
 
+## v0.23.0 (2026-12-05)
+
+- Control page: the GM can rename a Lancer's pilot callsign and mech.  Pick a party unit: the callsign box and a new MECH box sit at the top of the action panel.  Type and press Enter.  The TV card and the grid show the new names (mech name first in the frame line, like BIG IRON // KIDD).  RESET NAMES goes back to the roster callsign and the Foundry or roster mech name.
+- Names stay on the control page.  They are never written to Foundry and never change which Foundry unit a card follows.  Party cards keep their names through CONNECT TO FOUNDRY.
+
 ## v0.22.0 (2026-12-05)
 
 - Control page: the GM can now change a unit's max HP, heat cap, structure, and stress.  Pick a unit, then type a new number in the MAX row under the steppers and press Enter.  The grid marks your own max with a star.  RESET MAX (or clearing the box) goes back to the roster or Foundry number.

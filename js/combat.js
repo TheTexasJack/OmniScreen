@@ -88,6 +88,15 @@
       var P = byId(R.party, u.ref), m = u.max || {};
       return P || { id: '', callsign: u.label, frame: u.frame || '', hp: m.hp || 0, heatcap: m.heat || 0, structure: m.structure || 0, stress: m.stress || 0 };
     },
+    // The frame line for a party card: MECH NAME // FRAME.  The GM's own mech name (u.mech) replaces the first part.
+    frameText: function (u) {
+      var f = u.frame || this.partyData(u).frame || '';
+      if (!u.mech) return f;
+      var i = f.indexOf(' // ');
+      return u.mech + (i === -1 ? (f ? ' // ' + f : '') : f.slice(i));
+    },
+    // The roster's callsign for a party card, or '' when the roster doesn't know it.
+    rosterName: function (u) { var P = byId(R.party, u.ref); return P ? P.callsign : ''; },
     encounter: function (id) { return byId(R.encounters, id); },
 
     // ACTED, with the order units acted in this round (ACTED #1, #2...).
