@@ -457,13 +457,11 @@ try {
   check(BC && BC.plates > 0 && BC.runs.length === 3 && BC.replays.length > 0, 'booty numbers live in config');
   check(BW.names.length >= BC.runs.length, 'booty has a name for every contestant');
   check(BC.runs.every((r) => !r.stopAt || r.stopAt <= BC.plates), 'booty runs stop on a plate that exists');
-  check(BW.captions.every((c, i) => c.to > c.at && (i === 0 || c.at >= BW.captions[i - 1].to)), 'booty captions are in order and never overlap');
   check(BW.telop.takes.length === BC.replays.length, 'booty has one telop per replay take');
-  for (const f of ['js/booty-content.js', 'js/booty.js', 'js/booty-puppet.js', 'js/booty-actors.js', 'tools/slice-actors.py', 'docs/BOOTY-ACTORS.md'].concat(fs.readdirSync(path.join(ROOT, 'tools/actors')).map((n) => 'tools/actors/' + n))) {
+  for (const f of ['js/booty-content.js', 'js/booty.js', 'js/booty-puppet.js', 'js/booty-actors.js', 'js/booty-voice.js', 'tools/slice-actors.py', 'tools/booty-audio.py', 'docs/BOOTY-ACTORS.md'].concat(fs.readdirSync(path.join(ROOT, 'tools/actors')).map((n) => 'tools/actors/' + n))) {
     check(!/—/.test(read(f)), `no em dashes in ${f}`);
     check(!/takeshi|castle/i.test(read(f)), `${f} names no other show`);
   }
-  for (const c of BC.audio) check(/^[a-z]+$/.test(c.file), `booty audio cue ${c.file} is a plain file name`);
   // the sky (v0.19.1)
   const SK = BC.sky, ST = g.OMS.CONFIG.stage;
   check(SK && SK.bands.length > 0 && SK.bands.every((b, i) => i === 0 || (b.depth > SK.bands[i - 1].depth && b.y > SK.bands[i - 1].y)), 'booty cloud banks are listed far to near');
@@ -486,6 +484,7 @@ try {
   check(ACT && Object.keys(ACT).length > 0, 'booty has at least one cutout actor');
   check(PU && PU.levels >= 1 && PU.edge > 0 && PU.edge < 0.5 && PU.headFaces.length > 0, 'booty puppet numbers live in config');
   for (const f of Object.values(PU.faces).concat(Object.values(PU.results))) check(PU.headFaces.includes(f), `the ${f} face the show uses is on the list every head sheet needs`);
+  const hostActors = Object.values(BC.hosts).map((h) => h.actor);
   for (const [id, A] of Object.entries(ACT)) {
     check(fs.existsSync(path.join(ROOT, A.image)), `actor ${id}: ${A.image} exists`);
     check(fs.existsSync(path.join(ROOT, 'tools/actors', id + '.json')), `actor ${id}: its actor file is in tools/actors`);
@@ -496,20 +495,71 @@ try {
     check(names.every((n) => A.parts[n].looks[A.parts[n].look]), `actor ${id}: every part has its resting look`);
     check(names.every((n) => Object.values(A.parts[n].looks).every((l) => l.rect[0] >= 0 && l.rect[1] >= 0 && l.rect[0] + l.rect[2] <= A.size[0] && l.rect[1] + l.rect[3] <= A.size[1])), `actor ${id}: every piece sits inside the packed image`);
     check(A.parts.head && A.faces.every((f) => A.parts.head.looks[f]), `actor ${id}: has a head for every face it names`);
-    for (const f of PU.headFaces) check(A.faces.includes(f), `actor ${id}: has the ${f} face`);
+    if (!hostActors.includes(id)) for (const f of PU.headFaces) check(A.faces.includes(f), `actor ${id}: has the ${f} face`);   // a host has faces of its own
     check(A.tall > 0 && A.height > 0 && A.stand > 0 && A.middle > 0 && A.middle < 1, `actor ${id}: has its sizes`);
-    check(/^[A-Z][A-Z '-]+$/.test(A.name), `actor ${id}: has a show name`);
+    check(/^[A-Z][A-Z0-9 '-]+$/.test(A.name), `actor ${id}: has a show name`);
   }
-  for (const r of BC.runs.concat(BC.rehearsal.runs)) {
+  // the entrances (v0.21.0): one swagger per contestant
+  const SWG = Object.entries(BC.swagger).filter(([, w]) => typeof w === 'object');
+  check(BC.swagger.readySeconds > 0 && SWG.length > 0, 'booty swagger numbers live in config');
+  for (const [k, w] of SWG) {
+    check(w.seconds >= w.moveSeconds && w.moveSeconds > 0 && w.from > 0 && w.steps >= 0, `booty swagger ${k} has time to come on`);
+    check(w.seconds === w.moveSeconds || w.seconds - w.moveSeconds > BC.swagger.readySeconds, `booty swagger ${k} has time to get ready at the mark`);
+    check(typeof BW.swaggers[k] === 'string', `booty swagger ${k} has a label`);
+    check(new RegExp('ENTER\\.' + k + ' = ').test(read('js/booty-puppet.js')), `booty swagger ${k} has its moves in js/booty-puppet.js`);
+  }
+  check(BC.swagger.boss.stopSeconds > BC.swagger.boss.twirlSeconds + BC.swagger.readySeconds, 'the boss strut has time for its twirl and its flex');
+  for (const [a, k] of Object.entries(BC.casting)) check(ACT[a] && typeof BC.swagger[k] === 'object', `booty casting: ${a} is an actor and ${k} is a swagger`);
+  check(new Set(Object.values(BC.casting)).size === Object.keys(BC.casting).length, 'every contestant has an entrance of their own');
+  for (const id of Object.keys(ACT)) check(hostActors.includes(id) || BC.casting[id], `actor ${id} has an entrance`);
+  for (const r of BC.runs) {
     check(!r.actor || ACT[r.actor], `booty run actor ${r.actor} is a cutout actor`);
-    check(!r.swagger || (BC.swagger[r.swagger] && r.t0 - r.from >= BC.swagger[r.swagger].seconds), `booty run swagger ${r.swagger} exists and fits before the first hop`);
+    const k = r.swagger || BC.casting[r.actor];
+    check(!k || (BC.swagger[k] && r.t0 - r.from >= BC.swagger[k].seconds), `booty run of ${r.actor}: the ${k} entrance fits before the first hop`);
   }
-  for (const [k, w] of Object.entries(BC.swagger)) check(w.seconds > w.stopSeconds && w.stopSeconds > w.twirlSeconds + w.readySeconds && w.steps > 0, `booty swagger ${k} has time for its walk and its stop`);
-  const RH = BC.rehearsal;
+  const RH = BC.rehearsal, longest = Math.max(...SWG.map(([, w]) => w.seconds));
   check(RH.runs.length === 3 && RH.runs.every((r, i) => r.fate === BC.runs[i].fate), 'booty rehearsal has the same three fates as the show');
-  for (const sh of RH.shots) check(RH.runs[sh.run] && sh.to > sh.from && sh.from >= RH.runs[sh.run].from && sh.to <= RH.runs[sh.run].to && sh.zoom >= 1 && BW.rehearsal.moves[sh.move], `booty rehearsal shot ${sh.move} is valid and has a label`);
+  for (const sh of RH.shots) {
+    const r = RH.runs[sh.run], t0 = r && (sh.run === 0 ? r.from + 0.4 + longest : r.t0);   // run one waits for the actor's own entrance
+    check(r && sh.zoom >= 1 && BW.rehearsal.moves[sh.move], `booty rehearsal shot ${sh.move} has a run, a camera, and a label`);
+    if (sh.move !== 'enter') check(sh.to > sh.from && sh.from >= 0 && t0 + sh.to <= r.to, `booty rehearsal shot ${sh.move} fits inside its run`);
+  }
   check(RH.inset.length === 4 && RH.strip.length === 4 && RH.inset[0] + RH.inset[2] <= ST.width && RH.inset[1] + RH.inset[3] <= ST.height, 'booty rehearsal corner picture fits the screen');
-  check(/booty-actors\.js[^]*booty-puppet\.js[^]*booty\.js/.test(read('booty.html')), 'booty.html loads the actors, then the puppets, then the show');
+  check(/booty-actors\.js[^]*booty-voice\.js[^]*booty-puppet\.js[^]*booty\.js/.test(read('booty.html')), 'booty.html loads the actors, the voice measurements, the puppets, then the show');
+  // the hosts and their lines (v0.21.0)
+  vm.runInContext(read('js/booty-voice.js'), g, { filename: 'js/booty-voice.js' });
+  const VO = g.OMS.BOOTY_VOICE, HOSTS = BC.hosts, MOMENTS = ['intro', 'booth', 'event', 'live1', 'tip', 'fall', 'win', 'live3', 'drift', 'end'], HANDS = ['', 'point', 'shrug', 'pump', 'wave'];
+  check(VO && VO.rate > 0 && Object.keys(VO.clips).length > 0, 'booty voice measurements are in js/booty-voice.js');
+  const faceOf = (host, f) => !!(ACT[HOSTS[host].actor] && ACT[HOSTS[host].actor].parts.head.looks[f]);
+  for (const [id, h] of Object.entries(HOSTS)) {
+    check(ACT[h.actor], `host ${id}: ${h.actor} is a cutout actor`);
+    check(/^#[0-9a-f]{6}$/.test(h.color) && h.talk.length === 2 && h.talk.every((f) => faceOf(id, f)), `host ${id}: has a colour and two talking faces that are on the head sheet`);
+    check(BW.booth.hosts[id] && BW.booth.hosts[id].name && BW.booth.hosts[id].job, `host ${id}: has a name plate`);
+    check(BC.booth.x[id] > 0, `host ${id}: has a seat in the booth`);
+    check(BC.booth.flip.every((h) => HOSTS[h]), 'every mirrored seat in the booth belongs to a host');
+    check(ACT[h.actor] && ACT[h.actor].parts.mic && ACT[h.actor].parts.handL.looks.point, `host ${id}: has a microphone and a pointing hand`);
+  }
+  check(BC.script.length === Object.keys(BW.lines).length, 'every line in the words file is in the script');
+  BC.script.forEach((sc, i) => {
+    const L = BW.lines[sc.line], clip = VO.clips[sc.line];
+    check(/^[a-z0-9-]+$/.test(sc.line) && fs.existsSync(path.join(ROOT, 'assets/audio/booty', sc.line + '.mp3')), `booty line ${sc.line}: its clip is in assets/audio/booty`);
+    check(MOMENTS.includes(sc.on) && sc.at >= 0, `booty line ${sc.line}: hangs on a moment the show has`);
+    check(L && HOSTS[L.who], `booty line ${sc.line}: has its words and a host`);
+    check(clip && clip.seconds > 0 && Math.abs(clip.mouth.length - clip.seconds * VO.rate) <= 2 && /^[0-3]+$/.test(clip.mouth), `booty line ${sc.line}: is measured`);
+    if (!L || !clip) return;
+    check(L.say.length === sc.cues.length, `booty line ${sc.line}: one subtitle per cue`);
+    check(sc.cues[0] === 0 && sc.cues.every((c, k) => c < clip.seconds && (k === 0 || c > sc.cues[k - 1])), `booty line ${sc.line}: its cues are in order and inside the clip`);
+    check(!L.faces || (L.faces.length === 2 && L.faces.every((f) => faceOf(L.who, f))), `booty line ${sc.line}: its talking faces are on the host's head sheet`);
+    check(Object.entries(L.react || {}).every(([h, f]) => HOSTS[h] && h !== L.who && faceOf(h, f)), `booty line ${sc.line}: the other hosts react with faces they have`);
+    check(!L.hand || (L.hand.length === L.say.length && L.hand.every((h) => HANDS.includes(h))), `booty line ${sc.line}: one hand gesture per subtitle`);
+    const next = BC.script[i + 1];
+    if (next && next.on === sc.on) check(next.at >= sc.at + clip.seconds, `booty line ${sc.line}: is over before ${next.line} starts`);
+  });
+  check(BC.mouthOpen >= 1 && BC.mouthOpen <= 3, 'the level that opens a host\'s mouth is on the 0 to 3 scale');
+  // the cast card (v0.21.0)
+  const CC = BC.castCard;
+  check(CC.moves.length === CC.gestures.length && CC.moves.every((m) => BW.cast.moves[m]) && CC.gestures.every((h) => HANDS.includes(h)), 'booty cast card: every move has a label and a host gesture');
+  check(!/\b(audio|winAt|goneAt|crewCam|captions)\b/.test(Object.keys(BC).concat(Object.keys(BW)).join(' ')), 'the old announcer cues and captions are gone');
 } catch (e) { check(false, `booty checks failed: ${e.message}`); }
 
 // ---------- Pages: version stamp and local links ----------

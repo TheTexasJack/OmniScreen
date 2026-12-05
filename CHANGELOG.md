@@ -2,6 +2,21 @@
 
 Newest at the top.
 
+## v0.21.0 (2026-12-05)
+
+- BOOTY OR BUST!: the full cast is in.  All eight contestants are now cutout puppets with art by Mara: Leaky Pete, Scurvy Dave, Soggy Bill, Half-Tank Hattie, Mad Mags, One-Boot Greg, Tin-Ear Tina, and Gutrot Gus.  Dave and Bill play runs two and three.  The title card lines up all eight.
+- The three hosts are puppets too, each with a microphone, a pointing hand, and twelve faces of their own: Hoshino the master of ceremonies, D33ZNu75 on color commentary, and Miss Maybelle on translation.
+- The hosts now speak.  Their 18 recorded lines play in script order with the show re-timed around them, so the loop runs about 90 seconds (it was 46).  Subtitles sit at the bottom in each host's color under a name tag.  Hoshino speaks Japanese, and his subtitles say what he really says.  The old announcer captions are gone.
+- New card: the host booth.  The three hosts sit behind their desk after the title, with name plates, and whoever is talking gets the starburst.  A talking host's mouth follows the loudness of the voice, the free hand gestures, and the other two react.
+- The corner circle is now the booth cam: it shows whoever is talking, ringed in that host's color.
+- Entrances: every contestant comes on a different way before the first hop.  The boss strut (Pete), sprint and leap (Dave), the watch check (Bill), the slow march (Hattie), the floor spin (Mags), the pop star spin (Greg), the charge (Tina), and the warm-up (Gus).  Pete, Dave, and Bill show theirs in the show.  All eight show in the rehearsal reels.
+- The rehearsal reel works for every actor: `booty.html?actor=scurvy-dave` and so on.  It opens with the actor's own entrance.
+- New: the cast card, `booty.html?cast=1`.  Every actor side by side going through the same seven moves, for checking sizes and art at a glance.
+- Puppets gained knees.  The new actors have two-piece legs, so a lifted leg bends, a squat squats, and the feet stay on the floor.
+- `tools/slice-actors.py` learned to straighten a limb drawn at any angle (`hang`), mirror a piece (`flip`), and resize one piece (`size`).  An actor's head now sets the size of the body, so the whole cast matches Pete's proportions.
+- New tool: `tools/booty-audio.py` cuts the hosts' takes into clips, matches their loudness, and measures each clip for the mouths (`js/booty-voice.js`).
+- Docs: the actor brief is at v0.4, with what the full set taught us and a short list of pieces Mara could touch up.
+
 ## v0.20.0 (2026-12-05)
 
 - BOOTY OR BUST!: the first cutout puppet.  Leaky Pete, drawn by Mara, now plays run one as a flat paper puppet: fifteen loose pieces of art on hinges, and a head with twelve swappable faces.  He throws his arms up on every hop, squashes on the landing, windmills on the tipping plate, and flutters like a sheet of paper on the way down.  Each piece casts a small paper shadow.  A puppet can also win and float off, and the rehearsal reel shows both.

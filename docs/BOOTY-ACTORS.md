@@ -1,8 +1,8 @@
-# BOOTY OR BUST! actor art brief (v0.3, 2026-12-05)
+# BOOTY OR BUST! actor art brief (v0.4, 2026-12-05)
 
 For Nathan and Mara.  This lists the drawings each contestant ("actor") needs, the rules that let them drop straight into the show, and what the first test taught us.
 
-**Status: the cutout pilot works.**  Leaky Pete is in the show as a paper cutout puppet (v0.20.0).  His rehearsal reel is at `booty.html?actor=leaky-pete`: every move up close, then every face.  The other seven actors wait for Nathan's verdict on Pete.
+**Status: the full cast is in (v0.21.0).**  All eight contestants and the three hosts are paper cutout puppets in the show.  Every actor has a rehearsal reel at `booty.html?actor=<name>` (for example `booty.html?actor=mad-mags`): the entrance, every move up close, then every face.  The cast card at `booty.html?cast=1` shows all eleven side by side.  A short list of pieces Mara could touch up is under "What the full set taught us".
 
 ## The short version
 
@@ -12,7 +12,7 @@ For Nathan and Mara.  This lists the drawings each contestant ("actor") needs, t
 | Parts sheet (the body in loose pieces) | 1 |
 | Images to make | 2 |
 
-Launch cast: 8 actors, so 16 images in all.  Leaky Pete's two are done.
+Launch cast: 8 contestants and 3 hosts, so 22 images in all.  All 22 are done.
 
 The pose sheets and portraits from the first version of this brief are the fallback plan now.  They are kept at the end.
 
@@ -55,25 +55,27 @@ One landscape image.  Every body part as its own loose piece, standing apart fro
 
 | Part | Pieces | Notes |
 | --- | --- | --- |
+| Head | 1 | A size guide only: it shows how big the head is against the body.  The show uses the twelve heads from the expressions sheet |
 | Torso | 1 | Shoulders to waist, with the collar the head sits in |
 | Hips | 1 | Waist to the tops of the legs, belt included |
 | Upper arm | 2, left and right | Shoulder to elbow |
 | Forearm | 2 | Elbow to wrist |
 | Fist | 2 | With the cuff |
 | Open hand | 2 | Fingers spread, with the cuff |
-| Leg | 2 | Hip to ankle in one piece |
-| Boot | 2 | Side view, toes pointing outward |
-| Signature item | 1 or more | Anything that should swing, bounce, or come off.  Pete's is his belt pouch |
+| Thigh | 2 | Hip to knee |
+| Shin | 2 | Knee to ankle, knee pad included |
+| Boot | 2 | Side view, toes pointing outward: one left, one right |
+| Signature item | 1 or more | Anything that should swing, bounce, or come off.  Pete's is his belt pouch, Hattie's is her air tank |
 
-That is fifteen pieces for Pete.
+That is eighteen pieces and up.  A host also has a pair of pointing hands, a microphone, and anything like a tail.
 
-- **Round ends.**  The top and bottom of every limb piece end in a round cap, so a turning joint shows no corners.
+- **A ball at every joint.**  Each limb piece ends in a round ball where it meets the next piece.  The hinge goes at the middle of the ball, so a turning joint shows no corners and no gap.
 - **A little extra at the joints.**  Draw the top of each limb a bit longer than what shows, because it tucks under the part above it.
-- **Draw each piece the way it hangs** when the actor stands at rest with arms down.
+- **Any angle is fine.**  The tool turns each limb to hang straight, so arms can be laid out slanted on the sheet.
 - **All pieces on this sheet at one scale.**  The heads can be drawn at any size on their own sheet: the actor's file sets how big the head is against the body.
 - **Clear empty space** between pieces.  The tool finds each piece by the empty space around it.
 
-Pete's two sheets came from Nathan's own prompts to Mara.  Keep using those, with the changes below.
+The sheets came from Nathan's own prompts to Mara.  Keep using those.
 
 ## What the pilot taught us
 
@@ -93,6 +95,31 @@ Change for the other seven:
 3. **One pair of legs.**  Pete's parts sheet had two pairs of padded leg pieces of different lengths.  The show uses the longer pair as one-piece legs, and the shorter pair is unused.  One piece from hip to ankle is all this show needs.  For a knee that bends, draw a plain thigh and a shin with the knee pad.
 4. **Forearms the right way up.**  Pete's came with the wrist cuff on top.  The tool can turn a piece, so this one is minor.
 
+## What the full set taught us (added 2026-12-05, v0.4)
+
+Ten more actors came in one batch: seven contestants and three hosts.  All ten went into the show with no art changes.
+
+Worked well, so keep doing it:
+
+- **Two-piece legs.**  A thigh and a shin give every actor a knee.  A lifted leg bends, a squat squats, and a run looks like a run.
+- **Balls at the joints.**  The tool can find the middle of each ball on its own, which is most of the work of rigging an actor.
+- **A full-body host.**  The hosts came as whole puppets, so one rig serves the desk, the corner circle, and anything they do later.
+- **A pointing hand** for the hosts.  It is the most useful hand in the booth.
+
+What the show does about sizes: the code sets each actor's body size from the head, so every head is about 40 percent of the standing height, the same as Pete.  Several parts sheets were drawn with a smaller head than that.  It is one number per actor (`scale` on the parts sheet in the actor's file), so any actor can be made leaner or squatter without new art.
+
+Pieces Mara could touch up.  None of these stop the show, and each is a small fix:
+
+| Actor | What | What the show does today |
+| --- | --- | --- |
+| Several | A hat tip, a boot sole, or a row of heads cut off by the edge of the image | Shows the piece as it came.  The cut is a few px and hard to see |
+| One-Boot Greg | Loose effect marks drawn beside some heads | Leaves the loose marks out |
+| Gutrot Gus | Both boots point the same way | Mirrors one boot |
+| One-Boot Greg | The magboot points inward | Mirrors it, so the toe points out |
+| Half-Tank Hattie and the hosts | Fists with no ball at the wrist | Guesses the wrist from the shape of the piece |
+| Half-Tank Hattie | The air tank is drawn very large | Draws it at about three quarters size, behind her back |
+| D33ZNu75 | Two outfits came | Uses the first.  The second is kept as a spare look |
+
 ## The twelve faces
 
 Reading order: left to right, top row first.  Every actor uses the same twelve in the same order, so one set of acting works for the whole cast.
@@ -108,32 +135,34 @@ Reading order: left to right, top row first.  Every actor uses the same twelve i
 | 7 | Dizzy | The results card after a fall |
 | 8 | Stunned | The plate starts to tip, and the moment the float stops being fun |
 | 9 | Laugh | Winning, and the results card after a win |
-| 10 | Furious | Spare for now.  Good for the tussle games |
+| 10 | Furious | Storming on in the charge.  Good for the tussle games |
 | 11 | Cry | Drifting away for good, and the results card after it |
-| 12 | Sick | Spare for now.  Good for the spinning games |
+| 12 | Sick | Worn out after the warm-up.  Good for the spinning games |
 
-An actor can trade a face for one that suits them better, as long as the slot still fits its job.  Gutrot Gus might be a little green in all twelve.
+An actor can trade a face for one that suits them better, as long as the slot still fits its job.
+
+The hosts have twelve faces of their own, and each host's set is different.  The show asks for a host's faces by name: the names are in each host's file in `tools/actors/`.  A talking host flips between two of them, mouth shut and mouth open.
 
 ## Entrances (added 2026-12-05)
 
-Nathan's idea: every contestant comes on with a different swagger, so the laughs start before the run does.  The same parts do all of them, so an entrance needs no new art.  Each one lasts about five seconds.
+Nathan's idea: every contestant comes on with a different swagger, so the laughs start before the run does.  The same parts do all of them, so an entrance needs no new art.  All eight are built (v0.21.0).
 
-| Entrance | What happens | Suggested actor |
-| --- | --- | --- |
-| Boss strut | Chest out, arms swinging wide, big rocking steps, a side-eye at the camera.  At the mark: a paper twirl and a flex | Leaky Pete (built) |
-| Sprint and leap | No entrance at all.  Runs on at full speed and jumps straight for the first plate | Scurvy Dave |
-| Watch check | Walks on, stops, stares at one wrist for far too long, looks at the camera, carries on | Soggy Bill |
-| Slow march | A slow pallbearer march, shoulders dipping in time, the tank carried high | Half-Tank Hattie |
-| Breakdance | Drops to the floor, spins on the back, freezes on one hand | Mad Mags |
-| Pop star spin | Glides in backward, spins on the spot, pops up on the toes, points at the sky | One-Boot Greg |
-| The charge | Stomps in angry, fists pounding, yells at the camera | Tin-Ear Tina |
-| Warm-up | Stretches for far too long, touches the toes, shadow boxes, pulls something | Gutrot Gus |
+| Entrance | What happens | Actor | Seconds |
+| --- | --- | --- | --- |
+| Boss strut | Chest out, arms swinging wide, big rocking steps, a side-eye at the camera.  At the mark: a paper twirl and a flex | Leaky Pete | 5 |
+| Sprint and leap | No entrance at all.  Runs on at full speed and jumps straight for the first plate | Scurvy Dave | 1.1 |
+| Watch check | Walks on, stops, and stares at one wrist for far too long, tapping a foot.  Shakes the wrist, holds it up to an ear, looks at the camera, carries on | Soggy Bill | 6.6 |
+| Slow march | A slow, solemn march in step, one hand up under a heavy load that is not there, dipping on every step.  At the mark: sets it down and dusts off both hands | Half-Tank Hattie | 6.4 |
+| Floor spin | A quick shuffle on, then down onto the head and around like a top, back up, and a pose with the arms folded | Mad Mags | 5.6 |
+| Pop star spin | Glides on with one heel up and then the other, spins on the spot, goes up on the toes for the high note, and ends with a fist in the air | One-Boot Greg | 5.4 |
+| The charge | Storms on shaking both fists, skids to a stop, and pounds the chest | Tin-Ear Tina | 3.6 |
+| Warm-up | Jogs on, does side bends and two squats, and is worn out before the first hop | Gutrot Gus | 7 |
 
-The pairings are suggestions.  Nathan decides who gets which.
+The pairings are suggestions.  Nathan decides who gets which: it is one line per actor (`casting` in `js/config.js`).
 
-The boss strut is built and shows in the rehearsal reel.  The show cut has no room for it yet: it joins the cut when the timing is redone for the host voices.
+Where they show: the show's three runs play Pete's, Dave's, and Bill's.  Every actor's own entrance opens their rehearsal reel.
 
-Art notes: a signature item that should move on its own needs to be its own piece (Hattie's tank, Tina's ear trumpet).  A wristwatch drawn on one cuff would help the watch check.
+Art notes: a signature item that should move on its own needs to be its own piece (Hattie's tank).  A wristwatch drawn on one cuff would help the watch check.
 
 ## The cast
 
@@ -152,61 +181,32 @@ These are suggestions.  Nathan decides the cast.
 | One-Boot Greg | Lanky | One heavy magboot, one bare foot |
 | Half-Tank Hattie | Wide shoulders | Giant air tank on her back, gauge at half |
 
-Guest stars come later, one game at a time: the Captain and the Void Kraken.  They are outside this brief.
+All eight are drawn and in the show.  Guest stars come later, one game at a time: the Captain and the Void Kraken.  They are outside this brief.
 
-Each actor's file says how tall the actor stands, so the builds can differ.  Pete stands 200 against 150 for the code-drawn pirates.
+Each actor's file says how tall the actor stands, so the builds can differ.  Every puppet stands 200 today, against 150 for the code-drawn pirates.
 
-## The host booth (added 2026-12-05)
+## The host booth (added 2026-12-05, as built in v0.21.0)
 
-The show has three hosts.  They are heard in every game, so they are drawn small and simple: one cutout bust each (head and shoulders, hands where a face needs them), with four faces.
+The show has three hosts.  They came as full puppets, the same way as the contestants: an expressions sheet with twelve heads and a parts sheet.  All three are original characters.  Their voices are stock or designed voices, and none of them is a real person or a character from another show.
+
+| Host | Who they are | The look | In the show |
+| --- | --- | --- | --- |
+| Hoshino | The MC.  Speaks only Japanese, fast and loud.  The one professional in the booth | A round man in glasses, a maroon suit, and a gold bow tie | Subtitles in yellow, and they say what he really says |
+| D33ZNu75 | The pirate boss from REMNANT, here as a loud co-host.  Swears, understands nothing, and is sure the MC agrees with him | Green spiked hair, a purple and black jacket with a flaming skull patch.  A second outfit is kept as a spare | Subtitles in cyan |
+| Miss Maybelle | A Texan who takes no guff.  Mad that anything is bigger than Texas.  She wins every exchange | A lynx in a cowboy hat, with a tail that wags | Subtitles in pink |
+
+A host's parts sheet has what a contestant's has, plus:
+
+- **A microphone** as its own piece.  It rides in the right hand.
+- **A pair of pointing hands**, beside the fists and the open hands.
+- **Anything that should move on its own**, such as Maybelle's tail.
 
 Where the hosts show:
 
-- **The corner bubble.**  Variety shows keep the hosts in a small window in the corner, reacting to the footage.  Ours shows the bust of whoever is talking.  With three voices and one of them in Japanese, the face tells the room who is speaking.
-- **The intro card.**  All three behind a beat-up commentary desk.
+- **The host booth card**, after the title.  All three behind a desk with name plates.  The desk is drawn in code.  Whoever is talking gets a starburst.
+- **The booth cam**, the circle in the bottom right corner, through the rest of the show.  It shows whoever is talking, ringed in that host's color.  With three voices and one of them in Japanese, the face tells the room who is speaking.
 
-Size: a bust is about 240 px across in the corner bubble and up to 500 px tall on the intro card.  Draw as large as the image allows.
-
-All three are original characters.  Their voices are stock or designed voices, and none of them is a real person or a character from another show.  The looks below are suggestions, and Nathan decides.
-
-| Host | Who they are | Look (suggestion) | Four faces |
-| --- | --- | --- | --- |
-| Hoshino | The MC.  Speaks only Japanese, fast and loud.  The one professional in the booth | A dapper pirate in a sequin jacket and bow tie, slick hair, one gold tooth, a hand mic | 1. Announcer shout, mouth huge.  2. Horror, hands on cheeks.  3. Deadpan side-eye, mid sigh.  4. Pure joy, fist up |
-| D33ZNu75 | The pirate boss from REMNANT, here as a loud co-host.  Swears, understands nothing, and is sure the MC agrees with him | Nathan sets his look, since he comes from the campaign.  A streamer headset is the one thing to add | 1. Cocky smirk.  2. Blank confusion.  3. Hype scream.  4. Sulking, arms crossed |
-| Miss Maybelle | A Texas woman who takes no guff.  Mad that anything is bigger than Texas.  She wins every exchange | Big hair under a wide cattleman hat with a skull pin, bolo tie, bandana, arms crossed | 1. Unimpressed, one eyebrow up.  2. Smug grin, eyes shut.  3. Hopping mad, jabbing a finger.  4. Sweet fake smile |
-
-The rules for every image above apply here too: thick navy outline, flat colors, transparent background, three-quarter view facing right, and no text or numbers.  The code adds name tags, question marks, and sweat drops.
-
-Images to make: four.  One sheet per host, and one desk.
-
-- **Host sheet.**  One square image.  The same bust four times in a grid, 2 across and 2 down, one face each, with clear empty space around every bust.  The head is the same size in all four.
-- **The desk.**  One wide image of a beat-up commentary desk seen from the front: three mismatched microphones, hull plate patches, tape, and scorch marks.  No characters and no text.  Transparent background.
-
-When the hosts come as cutout parts, the same notes as the actors apply: one bust layer per host, plus the four faces as swaps.
-
-Pilot: one host sheet.  Miss Maybelle is a good first pick, because her four faces are the furthest apart.
-
-### Prompt 5: host sheet
-
-```
-Draw a character expression sheet for a 2D animated comedy game show.
-
-CHARACTER: [describe the host: build, costume, colors, signature item, personality]
-
-LAYOUT: One square image, as large as you can make it.  Four head-and-shoulders busts of the SAME character in a grid, 2 across and 2 down.  One bust per cell, centered, with clear empty space around every bust.  Nothing touches or overlaps.  Keep the head the same size in all four.
-
-FACES, left to right, top row then bottom row:
-1. [face 1]
-2. [face 2]
-3. [face 3]
-4. [face 4]
-
-STYLE: Chibi proportions with a big head and a big expressive face.  Thick dark navy outline of even weight.  Flat bright colors with one shadow tone at most.  No gradients, no textures, no glow.  Exaggerated anime comedy expressions.  Three-quarter view facing right.  Same costume and colors in all four.
-
-BACKGROUND: Transparent.  If you cannot make it truly transparent, use flat solid magenta #FF00FF and keep magenta and pink off the character.
-
-DO NOT DRAW: furniture, loose props, motion lines, sparkles, text, letters, numbers, borders, grid lines, or labels.  Original design only.
-```
+What the code does with a host: the mouth opens and shuts with the loudness of the voice (two faces, flipped), the free hand points, shrugs, pumps, or waves on each subtitle, and the other two hosts pull a face of their own while they listen.
 
 ## Check before sending
 
@@ -220,14 +220,14 @@ One wrong piece is fine.  Say which one it is and Claude can leave it out, or Ma
 
 ## Handing the art over
 
-Name the files `<actor>-expressions.png` and `<actor>-parts.png`, for example `scurvy-dave-parts.png`.  Upload them to the BOOTY OR BUST! project thread.  Host files are `<host>-faces.png` (for example `maybelle-faces.png`) and `host-desk.png`.
+Name the files `<actor>-expressions.png` and `<actor>-parts.png`, for example `scurvy-dave-parts.png`.  Upload them to the BOOTY OR BUST! project thread, one at a time or in a zip.  A host's files are named the same way.
 
 What happens next:
 
-1. Claude writes the actor's file, `tools/actors/<actor>.json`: which piece is which part, and where each part hinges, as points read off the sheet.
+1. Claude writes the actor's file, `tools/actors/<actor>.json`: which piece is which part, and where each part hinges, as points read off the sheet.  A part can also say which way it hangs (`hang`, so the tool straightens it), that it is mirrored (`flip`), or that it is drawn at another size (`size`).
 2. `python3 tools/slice-actors.py <actor> <folder with the sheets>` finds the pieces, lines up the twelve heads, packs everything into one image (`assets/booty/actors/<actor>.webp`), and writes the hinge points the show reads.
-3. The rehearsal reel, `booty.html?actor=<actor>`, runs the new actor through every move and every face.
-4. A line in `js/config.js` puts the actor into a run.
+3. The rehearsal reel, `booty.html?actor=<actor>`, runs the new actor through the entrance, every move, and every face.  The cast card, `booty.html?cast=1`, shows the new actor beside the rest.
+4. Two lines in `js/config.js` put the actor to work: `casting` gives the entrance, and `runs` puts the actor into a run.
 
 Mara's sheets stay in the project files.  Only the packed image goes into this repo.
 

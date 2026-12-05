@@ -2,12 +2,14 @@
    Style test: a scripted cut of Hull Hopper.  The course and the sky are a pure function of world time, so a
    replay is the same world drawn again at another time, speed, and camera.  The sky is drawn in depth layers
    (the parallax).  Everything is drawn by code except the actors: a contestant with art is a cutout puppet
-   (js/booty-puppet.js), and one without is the code-drawn pirate below.
+   (js/booty-puppet.js), and one without is the code-drawn pirate below.  Three hosts call the show: their lines
+   are mp3 clips, timed by `booty.script`, with subtitles and a mouth that moves with the voice (js/booty-voice.js).
    booty.html?actor=<name> runs the rehearsal: one actor goes through every move.
+   booty.html?cast=1 shows the cast card: every actor side by side.
    Numbers: `booty` in js/config.js.  Words: js/booty-content.js. */
 (function () {
   'use strict';
-  var OMS = window.OMS, B = OMS.CONFIG.booty, C = OMS.BOOTY, ST = OMS.CONFIG.stage, PUP = OMS.PUPPET;
+  var OMS = window.OMS, B = OMS.CONFIG.booty, C = OMS.BOOTY, ST = OMS.CONFIG.stage, PUP = OMS.PUPPET, VOICE = OMS.BOOTY_VOICE || { rate: 20, clips: {} };
   var W = ST.width, H = ST.height, TAU = Math.PI * 2;
   var cv = document.getElementById('show'), g = cv.getContext('2d');
   var FONT = '"Dela Gothic One","Arial Black","DejaVu Sans",sans-serif';
@@ -26,32 +28,57 @@
 
   var q = new URLSearchParams(location.search);
   var REH = PUP.actors[q.get('actor')] ? B.rehearsal : null;   // booty.html?actor=<name>: the rehearsal
-  var RUNS = REH ? REH.runs : B.runs;
+  var CAST = !REH && q.has('cast');                            // booty.html?cast=1: the cast card
+  // The entrance a run uses: its own, or the one its actor is cast with.
+  function swaggerOf(run, actor) { var n = run.swagger || B.casting[actor || run.actor]; return B.swagger[n] && B.swagger[n].seconds ? n : null; }
+  var RUNS = B.runs, REH_SWAGGER = null;
+  if (REH) {   // the rehearsal's own runs.  Run one starts with the actor's entrance, however long it is
+    RUNS = REH.runs.map(function (r) { var c = {}; for (var k in r) c[k] = r[k]; return c; });
+    REH_SWAGGER = swaggerOf(RUNS[0], q.get('actor'));
+    RUNS[0].t0 = RUNS[0].from + 0.4 + (REH_SWAGGER ? B.swagger[REH_SWAGGER].seconds : 0.6);
+  }
 
   // ---------- the show clock ----------
-  var L1 = B.live1, T = {};
-  T.event = B.introSeconds;
+  function tipWorld(r) { return r.t0 + (r.stopAt - 1) * (r.hop + r.pause) + r.hop; }   // world time a goon lands on the last plate they reach
+  function fallWorldTime() { return tipWorld(RUNS[0]) + RUNS[0].wobble; }
+  var L1 = B.live1, T = {}, FALL_W = fallWorldTime(), FREEZE_W = FALL_W - L1.freezeBefore;
+  var WIN_W = RUNS[1].t0 + B.plates * (RUNS[1].hop + RUNS[1].pause) + RUNS[1].hop + 0.25;   // world time the winner is home
+  var DRIFT_W = tipWorld(RUNS[2]) + RUNS[2].pause;                                          // world time the drifter lets go
+  T.booth = B.introSeconds;
+  T.event = T.booth + B.boothSeconds;
   T.live1 = T.event + B.eventSeconds;
-  T.freeze = T.live1 + L1.freezeAt;
+  T.freeze = T.live1 + (FREEZE_W - RUNS[0].from);
   T.unfreeze = T.freeze + L1.freezeSeconds;
-  T.fall = T.unfreeze + (fallWorldTime() - L1.freezeAt);
-  T.replay = T.unfreeze + (L1.until - L1.freezeAt);
+  T.fall = T.unfreeze + L1.freezeBefore;
+  T.replay = T.fall + L1.bustSeconds;
   T.takes = []; var acc = T.replay;
   B.replays.forEach(function (r) { T.takes.push(acc); acc += (r.to - r.from) / r.speed; });
   T.live2 = acc;
-  T.live3 = T.live2 + (B.live2.to - B.live2.from);
-  T.end = T.live3 + (B.live3.to - B.live3.from);
+  T.live3 = T.live2 + B.live2.seconds;
+  T.end = T.live3 + B.live3.seconds;
   T.loop = T.end + B.endSeconds;
+  // The moments the hosts' lines hang on, and the lines with their show times.
+  var MOMENT = { intro: 0, booth: T.booth, event: T.event, live1: T.live1, tip: T.live1 + (tipWorld(RUNS[0]) - RUNS[0].from), fall: T.fall,
+                 win: T.live2 + (WIN_W - RUNS[1].from), live3: T.live3, drift: T.live3 + (DRIFT_W - RUNS[2].from), end: T.end };
+  var LINES = B.script.map(function (s) {
+    var clip = VOICE.clips[s.line] || {}, L = C.lines[s.line] || {};
+    return { line: s.line, who: L.who, at: MOMENT[s.on] + s.at, seconds: clip.seconds || 0, mouth: clip.mouth || '', cues: s.cues, say: L.say || [], faces: L.faces, react: L.react || {}, hand: L.hand || [] };
+  }).filter(function (l) { return B.hosts[l.who]; }).sort(function (a, b) { return a.at - b.at; });
+  window.OMS_BOOTY_SCRIPT = LINES.map(function (l) { return { file: l.line, at: l.at, seconds: l.seconds }; });
+  window.OMS_BOOTY_CLOCK = T;
   // The rehearsal's clock: one shot after another, then the card with every face.
-  var RT = { starts: [], faces: 0, loop: 0 };
+  var RT = { starts: [], faces: 0, loop: 0 }, SHOTS = [];
   if (REH) {
-    REH.shots.forEach(function (s) { RT.starts.push(RT.faces); RT.faces += (s.to - s.from) / (s.speed || 1); });
+    SHOTS = REH.shots.map(function (s) {   // shot times are seconds after the run's first hop.  The entrance shot runs from the start of the entrance
+      var r = RUNS[s.run], c = {}; for (var k in s) c[k] = s[k];
+      if (s.move === 'enter') { c.from = r.from + 0.25; c.to = r.t0; } else { c.from = r.t0 + s.from; c.to = r.t0 + s.to; }
+      return c;
+    });
+    SHOTS.forEach(function (s) { RT.starts.push(RT.faces); RT.faces += (s.to - s.from) / (s.speed || 1); });
     RT.loop = RT.faces + PUP.actors[q.get('actor')].faces.length * REH.faceSeconds;
   }
-  var LOOP = REH ? RT.loop : T.loop;
+  var LOOP = REH ? RT.loop : CAST ? B.castCard.seconds * B.castCard.moves.length : T.loop;
   window.OMS_BOOTY_LOOP_SECONDS = LOOP;
-
-  function fallWorldTime() { var r = RUNS[0]; return r.t0 + (r.stopAt - 1) * (r.hop + r.pause) + r.hop + r.wobble; }
 
   // ---------- contestants: built from random parts ----------
   var SKIN = ['#f2c9a0', '#d9a066', '#a8744a', '#7a4e33', '#f7dcc0', '#9fd88a', '#8fb8e8'];
@@ -65,12 +92,12 @@
              patch: rng0() < 0.45, beard: rng0() < 0.4, tall: 0.9 + rng0() * 0.25 };
   });
   // A run with an actor is played by that cutout puppet, under the actor's own name.
-  goons.forEach(function (G) {
-    var A = PUP.actors[G.run.actor]; if (!A) return;
-    goons.forEach(function (o) { if (o !== G && o.name === A.name) o.name = namesLeft.shift(); });
-    G.actor = G.run.actor; G.name = A.name;
-  });
-  if (REH) goons = REH.runs.map(function (run, i) { var G = {}; for (var k in goons[i]) G[k] = goons[i][k]; G.run = run; G.actor = q.get('actor'); G.name = PUP.actors[G.actor].name; return G; });
+  goons.forEach(function (G) { var A = PUP.actors[G.run.actor]; if (A) { G.actor = G.run.actor; G.name = A.name; } });
+  if (REH) goons = RUNS.map(function (run, i) { var G = {}; for (var k in goons[i]) G[k] = goons[i][k]; G.run = run; G.actor = q.get('actor'); G.name = PUP.actors[G.actor].name; return G; });
+  // The hosts, by actor, and the contestants with art: the title card lines them up in casting order.
+  var HOST_OF = {}; Object.keys(B.hosts).forEach(function (id) { HOST_OF[B.hosts[id].actor] = id; });
+  var LINEUP = Object.keys(B.casting).filter(function (n) { return PUP.actors[n]; });
+  Object.keys(PUP.actors).forEach(function (n) { if (!HOST_OF[n] && LINEUP.indexOf(n) < 0) LINEUP.push(n); });
   var fan = { skin: SKIN[1], suit: SUIT[4], hat: 'bandana', hatColor: RED, patch: true, beard: true, tall: 1, num: 0 };
 
   // ---------- the course ----------
@@ -100,17 +127,19 @@
   function goonAt(G, wt) {
     var r = G.run, u = wt - r.t0, step = r.hop + r.pause;
     var last = r.fate === 'win' ? P + 1 : r.stopAt;
-    // act and p tell a cutout puppet more about the moment than the code-drawn pirate needs: see act() in js/booty-puppet.js
+    // act, p, swagger, and e tell a cutout puppet more about the moment than the code-drawn pirate needs: see act() in js/booty-puppet.js
     var o = { x: 0, y: 0, rot: 0, sc: 1, air: 0, land: 9, face: 'grin', arms: 'swing', gone: false, act: 'stand', p: 0 };
     if (u < 0) {
-      var s0 = stop(0, wt), E = r.swagger && B.swagger[r.swagger];
+      var s0 = stop(0, wt), name = swaggerOf(r, G.actor), E = name && B.swagger[name];
       o.x = s0.x; o.y = s0.y;
-      if (E && r.t0 - r.from >= E.seconds) {   // the walk out: the steps, then the stop at the mark
-        var e = u + E.seconds, walk = E.seconds - E.stopSeconds;
+      if (E && r.t0 - r.from >= E.seconds) {   // the entrance: on the way in, then whatever the swagger does at the mark
+        var e = u + E.seconds;                 // seconds into the entrance
         if (e < 0) { o.x -= E.from; o.gone = true; return o; }   // not on yet
-        o.act = 'strut';
-        if (e < walk) { var sn = e / walk * E.steps, sk = Math.floor(sn); o.p = e / walk; o.x -= E.from * (1 - (sk + ease((sn - sk) / 0.7)) / E.steps); }
-        else o.p = 1 + (e - walk) / E.stopSeconds;
+        o.act = 'enter'; o.swagger = name; o.e = e;
+        if (e < E.moveSeconds) {               // o.p: 0 to 1 on the way in, then 1 to 2 at the mark
+          var pr = e / E.moveSeconds, sn = pr * E.steps, sk = Math.floor(sn);
+          o.p = pr; o.x -= E.from * (1 - (E.steps ? (sk + ease((sn - sk) / 0.7)) / E.steps : pr));
+        } else o.p = 1 + (e - E.moveSeconds) / (E.seconds - E.moveSeconds);
         return o;
       }
       o.act = 'wait'; o.y -= Math.abs(Math.sin(wt * 7)) * 10; return o;
@@ -575,8 +604,38 @@
     g.restore();
   }
 
+  // ---------- the hosts: who is talking, the booth cam, the subtitles ----------
+  // Who is talking at show time t, or who spoke last.  level: how loud the voice is right now, 0 to 3.
+  // line: the line being spoken, if one is.  last: the latest line.  a: seconds since it started.
+  function speaker(t) {
+    var last = null;
+    for (var i = 0; i < LINES.length && t >= LINES[i].at; i++) last = LINES[i];
+    if (!last) return { who: LINES.length ? LINES[0].who : Object.keys(B.hosts)[0], level: 0, line: null, last: null, a: 0 };
+    var a = t - last.at, on = a < last.seconds;
+    return { who: last.who, level: on ? +last.mouth.charAt(Math.floor(a * VOICE.rate)) || 0 : 0, line: on ? last : null, last: last, a: a };
+  }
+  function phrase(l, a) { var k = 0; l.cues.forEach(function (c, i) { if (a >= c) k = i; }); return k; }   // which subtitle of a line is up
+  // What a host is doing: talking with the mouth following the voice, or listening with the face the line asks for.
+  function hostAct(id, t, sp, i) {
+    var Hh = B.hosts[id], talking = !!sp.line && sp.who === id, pair = (talking && sp.line.faces) || Hh.talk;
+    var face = talking ? pair[sp.level >= B.mouthOpen ? 1 : 0] : (sp.line && sp.line.react[id]) || Hh.talk[0];
+    return { x: 0, y: 0, rot: 0, sc: 1 / B.chibiScale, air: 0, land: 9, act: 'host', talk: talking ? sp.level / 3 : 0, seed: i * 2.1, pface: face,
+             gesture: talking ? sp.line.hand[phrase(sp.line, sp.a)] || '' : '' };
+  }
+  // The booth cam, bottom right: whoever is talking, or whoever spoke last.
+  function boothCam(t, sp) {
+    var wp = B.wipe, id = sp.who, Hh = B.hosts[id], G = { actor: Hh.actor };
+    g.save(); g.beginPath(); g.arc(wp.x, wp.y, wp.r, 0, TAU); g.fillStyle = PINK; g.fill(); g.save(); g.clip();
+    g.translate(wp.x, wp.y); g.rotate(t * 0.3); g.fillStyle = 'rgba(255,255,255,.28)'; for (var i = 0; i < 10; i++) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 200, i / 10 * TAU, (i + 0.5) / 10 * TAU); g.fill(); }
+    g.rotate(-t * 0.3);
+    if (isPuppet(G)) { g.translate(0, wp.feet); g.scale(wp.size, wp.size); chibi(G, hostAct(id, t, sp, 0), t); }
+    else { g.translate(0, 170); g.scale(1.25, 1.25); chibi(fan, { x: 0, y: 0, rot: 0, sc: 1 / B.chibiScale, air: 0, land: 9, face: sp.line ? 'joy' : 'grin', arms: 'swing' }, t); }   // no art: one of the crew
+    g.restore(); g.lineWidth = 9; g.strokeStyle = Hh.color; g.beginPath(); g.arc(wp.x, wp.y, wp.r, 0, TAU); g.stroke();   // the ring, in the colour of whoever is on
+    g.lineWidth = 3; g.strokeStyle = INK; g.beginPath(); g.arc(wp.x, wp.y, wp.r + 6, 0, TAU); g.stroke(); g.restore();
+    telop(C.booth.hosts[id].name, wp.x, wp.y + wp.r + 2, { size: 26, fill: Hh.color, edge: INK, skew: 0 });
+  }
   // ---------- the always-on corner graphics ----------
-  function hud(t, score, wipeFace) {
+  function hud(t, score) {
     // show bug, top left
     g.save(); g.translate(40, 34); rr(0, 0, 250, 104, 16); g.fillStyle = RED; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); g.restore();
     telop(C.show[0] + ' ' + C.show[1], 165, 68, { size: 34, fill: [WHITE, YEL], skew: -0.1 });
@@ -588,28 +647,36 @@
     g.fillStyle = WHITE; g.font = '23px ' + FONT; g.fillText(C.topic, 16, 76);
     g.font = '30px ' + FONT; g.fillStyle = YEL; g.fillText(C.booty + ' ' + score[0], 16, 120); g.fillStyle = '#ff6b6b'; g.fillText(C.bust + ' ' + score[1], 250, 120);
     g.restore();
-    // crew cam, bottom right: one of the crew reacting
-    var wp = B.wipe;
-    g.save(); g.beginPath(); g.arc(wp.x, wp.y, wp.r, 0, TAU); g.fillStyle = PINK; g.fill(); g.save(); g.clip();
-    g.translate(wp.x, wp.y); g.rotate(t * 0.3); g.fillStyle = 'rgba(255,255,255,.28)'; for (var i = 0; i < 10; i++) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 200, i / 10 * TAU, (i + 0.5) / 10 * TAU); g.fill(); }
-    g.rotate(-t * 0.3); g.translate(-wp.x, -wp.y);
-    var bob = wipeFace === 'joy' ? Math.abs(Math.sin(t * 9)) * 16 : wipeFace === 'scream' ? Math.sin(t * 40) * 3 : 0;
-    g.translate(wp.x, wp.y + 170 - bob); g.scale(1.25, 1.25);
-    chibi(fan, { x: 0, y: 0, rot: 0, sc: 1 / B.chibiScale, air: 0, land: 9, face: wipeFace, arms: wipeFace === 'joy' ? 'up' : wipeFace === 'grin' ? 'swing' : 'flail' }, t);
-    g.restore(); g.lineWidth = 9; g.strokeStyle = YEL; g.stroke(); g.lineWidth = 3; g.strokeStyle = INK; g.beginPath(); g.arc(wp.x, wp.y, wp.r + 6, 0, TAU); g.stroke(); g.restore();
-    telop(C.crewCam, wp.x, wp.y + wp.r + 2, { size: 26, fill: WHITE, edge: PINK, skew: 0 });
+    boothCam(t, speaker(t));
   }
-  function caption(t) {
-    for (var i = 0; i < C.captions.length; i++) {
-      var c = C.captions[i];
-      if (t >= c.at && t < c.to) { telop(c.text, W / 2 - 60, B.captionY, { size: 46, fill: YEL, edge: INK, skew: 0, sc: 1 + 0.12 * Math.exp(-(t - c.at) * 14) }); return; }
+  // The subtitles: what the host is saying, in the host's colour, under a name plate.  A long subtitle takes two lines.
+  function wrap(text, width) {
+    if (g.measureText(text).width <= width) return [text];
+    var words = text.split(' '), best = null;
+    for (var i = 1; i < words.length; i++) {
+      var a = words.slice(0, i).join(' '), b2 = words.slice(i).join(' '), w = Math.max(g.measureText(a).width, g.measureText(b2).width);
+      if (!best || w < best.w) best = { w: w, lines: [a, b2] };
     }
+    return best ? best.lines : [text];
+  }
+  function caption(t, sp, mid) {   // mid: the middle of the subtitle, for a card with no booth cam in the corner
+    sp = sp || speaker(t);
+    var l = sp.last, K = B.caption, cx = mid || K.x; if (!l || sp.a >= l.seconds + K.tail) return;
+    var k = phrase(l, sp.a), text = l.say[k]; if (!text) return;
+    var Hh = B.hosts[l.who], name = C.booth.hosts[l.who].name, age = sp.a - l.cues[k];
+    g.font = K.size + 'px ' + FONT;
+    var lines = wrap(text, K.width), y0 = B.captionY - (lines.length - 1) * K.lineGap, wide0 = 0;
+    lines.forEach(function (s) { wide0 = Math.max(wide0, g.measureText(s).width); });
+    g.font = '24px ' + FONT; var nw = g.measureText(name).width + 34, nx = cx - wide0 / 2 - 6, ny = y0 - K.size * 0.5 - 46;
+    g.save(); rr(nx, ny, nw, 38, 9); g.fillStyle = Hh.color; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
+    g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, nx + nw / 2, ny + 21); g.restore();
+    lines.forEach(function (s, i) { telop(s, cx, y0 + i * K.lineGap, { size: K.size, fill: Hh.color, edge: INK, skew: 0, sc: 1 + 0.1 * Math.exp(-age * 14) }); });
   }
 
   // ---------- camera ----------
   function shakeAt(t) {
     if (REH) return [0, 0];
-    var ev = [[T.fall, B.shake.bust], [B.logoStampAt[0], B.shake.stamp], [B.logoStampAt[1], B.shake.stamp], [B.logoStampAt[2], B.shake.stamp * 1.6], [T.event + B.eventStampAt, B.shake.stamp * 1.4], [T.live2 + B.winAt + 0.5, B.shake.stamp]];
+    var ev = [[T.fall, B.shake.bust], [B.logoStampAt[0], B.shake.stamp], [B.logoStampAt[1], B.shake.stamp], [B.logoStampAt[2], B.shake.stamp * 1.6], [T.event + B.eventStampAt, B.shake.stamp * 1.4], [MOMENT.win + B.live2.bootyAfter, B.shake.stamp]];
     var x = 0, y = 0;
     ev.forEach(function (e) { var a = t - e[0]; if (a >= 0 && a < B.shake.seconds) { var k = e[1] * (1 - a / B.shake.seconds); x += Math.sin(a * 91) * k; y += Math.cos(a * 77) * k; } });
     return [x, y];
@@ -624,25 +691,61 @@
   function wide(x, up) {   // the wide shot: glides a little with the goon at x, so the sky slides behind the course
     return keepIn({ cx: W / 2 + (x - W / 2) * S.follow, cy: H / 2 - (up || 0), zoom: S.wideZoom });
   }
+  function enterCam(G, o, h) {   // the camera on an entrance: close on the start deck, then out to the wide shot for the first hop.  h: seconds to the first hop, below zero
+    var near = keepIn({ cx: o.x + 80, cy: B.deckY - midOf(G) - 30, zoom: B.enterZoom }), far = wide(o.x), e = ease((h + 0.4) / 0.4);
+    return { cx: lerp(near.cx, far.cx, e), cy: lerp(near.cy, far.cy, e), zoom: lerp(near.zoom, far.zoom, e) };
+  }
 
   // ---------- the scenes ----------
   function introCard(t) {
     sunburst(t, '#ff3b2f', '#ff8a1f', 16);
-    skull(W / 2, 420, 2.5 + Math.sin(t * 3) * 0.04);
+    skull(W / 2, 390, 2.4 + Math.sin(t * 3) * 0.04);
     g.globalAlpha = 0.5; g.fillStyle = INK; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
-    telop(C.network, W / 2, 120, { size: 42, fill: WHITE, edge: INK, skew: 0 });
+    telop(C.network, W / 2, 84, { size: 42, fill: WHITE, edge: INK, skew: 0 });
     var s = B.logoStampAt;
-    if (t > s[2]) burst(W / 2 + 150, 640, 420 + Math.sin(t * 9) * 14, t, YEL, WHITE, 20);
-    stamp(C.show[0], W / 2 - 60, 330, t - s[0], { size: 240, fill: [YEL, '#ff9a00'], rot: -0.06 });
-    stamp(C.show[1], W / 2 - 560, 610, t - s[1], { size: 120, fill: [WHITE, CYAN], rot: -0.1 });
-    stamp(C.show[2], W / 2 + 150, 640, t - s[2], { size: 270, fill: ['#ff5a5a', '#c40018'], rot: -0.05 });
-    // goons bouncing along the bottom
-    goons.concat([fan]).forEach(function (G, i) {
+    if (t > s[2]) burst(W / 2 + 150, 560, 400 + Math.sin(t * 9) * 14, t, YEL, WHITE, 20);
+    stamp(C.show[0], W / 2 - 60, 270, t - s[0], { size: 230, fill: [YEL, '#ff9a00'], rot: -0.06 });
+    stamp(C.show[1], W / 2 - 560, 530, t - s[1], { size: 116, fill: [WHITE, CYAN], rot: -0.1 });
+    stamp(C.show[2], W / 2 + 150, 560, t - s[2], { size: 258, fill: ['#ff5a5a', '#c40018'], rot: -0.05 });
+    // the contestants bouncing along the bottom: the whole cast when their art is in, or three goons and a fan
+    var cast = LINEUP.filter(function (n) { return PUP.ready(n); }), Q = B.lineup;
+    if (cast.length > 3) cast.forEach(function (n, i) {
+      var hop = Math.abs(Math.sin(t * 5 + i * 1.3));
+      g.save(); g.translate(Q[0] + i * Q[2] * 7 / Math.max(7, cast.length - 1), Q[1] - hop * 40); g.scale(Q[3], Q[3]);
+      chibi({ actor: n }, { x: 0, y: 0, rot: Math.sin(t * 5 + i) * 0.1, sc: 1 / B.chibiScale, air: hop > 0.3 ? 1 : 0, land: 9, face: 'joy', arms: 'up', act: 'cheer' }, t + i * 0.37); g.restore();
+    });
+    else goons.concat([fan]).forEach(function (G, i) {
       var x = 300 + i * 440, hop = Math.abs(Math.sin(t * 5 + i * 1.3));
-      g.save(); g.translate(x, H - 20 - hop * 60); g.scale(1.5, 1.5);
+      g.save(); g.translate(x, Q[1] - hop * 60); g.scale(1.5, 1.5);
       chibi(G, { x: 0, y: 0, rot: Math.sin(t * 5 + i) * 0.12, sc: 1 / B.chibiScale, air: hop > 0.3 ? 1 : 0, land: 9, face: 'joy', arms: 'up' }, t); g.restore();
     });
-    caption(t);
+    caption(t, null, W / 2);
+  }
+  // The host booth: the three hosts behind their desk.  Whoever is talking gets the starburst.
+  function boothCard(t, a) {
+    var K = B.booth, sp = speaker(t), ids = Object.keys(K.x);
+    sunburst(t, '#a3167f', '#e0358f', 16);
+    stamp(C.booth.title, W / 2, 104, a - 0.1, { size: 104, fill: [WHITE, YEL], rot: -0.02 });
+    ids.forEach(function (id, i) {
+      var Hh = B.hosts[id], G = { actor: Hh.actor }, talking = !!sp.line && sp.who === id, x = K.x[id];
+      if (talking) burst(x, K.deskY - K.burst[0], K.burst[1] + Math.sin(t * 9) * 10, t, Hh.color, WHITE, 18);
+      if (!isPuppet(G)) return;
+      var o = hostAct(id, t, sp, i); o.flip = K.flip.indexOf(id) >= 0;
+      g.save(); g.translate(x, K.feet); g.scale(K.size, K.size); chibi(G, o, t); g.restore();
+    });
+    rr(90, K.deskY, W - 180, 420, 26); outline('#4a5368'); hazard(98, K.deskY + 8, W - 196, 24);   // the desk
+    rr(124, K.deskY + 52, W - 248, 360, 18); g.fillStyle = '#353c4f'; g.fill();
+    ids.forEach(function (id, i) {   // name plates
+      var age = a - K.tagAt - i * K.tagEvery; if (age < 0) return;
+      var Hh = B.hosts[id], N = C.booth.hosts[id], pop = 1 + 0.3 * Math.exp(-age * 12) * Math.cos(age * 20);
+      g.save(); g.translate(K.x[id], K.deskY + 84); g.scale(pop, pop); g.rotate(-0.02);
+      rr(-205, -46, 410, 92, 14); g.fillStyle = Hh.color; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+      g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '42px ' + FONT;
+      var fit = Math.min(1, 370 / g.measureText(N.name).width);   // a long name is set smaller, so it stays on its plate
+      g.font = Math.floor(42 * fit) + 'px ' + FONT; g.fillText(N.name, 0, -11);
+      g.font = '21px ' + FONT; g.fillText(N.job, 0, 25); g.restore();
+    });
+    caption(t, sp, W / 2);
   }
   function eventCard(t, a) {
     sunburst(t, '#2a3bff', '#7a2bff', 16);
@@ -656,7 +759,7 @@
     var hop = Math.abs(Math.sin(a * 4.2));
     g.save(); g.translate(1690, 800 - hop * 110); g.scale(1.6, 1.6); chibi(goons[0], { x: 0, y: 0, rot: 0, sc: 1 / B.chibiScale, air: hop > 0.25 ? 1 : 0, land: 9, face: 'grin', arms: hop > 0.25 ? 'up' : 'swing' }, t); g.restore();
     g.save(); g.translate(1690, 808); rr(-110, 0, 220, 40, 10); outline('#7d879c'); hazard(-104, 6, 208, 11); g.restore();
-    caption(t);
+    caption(t, null, W / 2);
   }
 
   var frozenShot = null;
@@ -678,24 +781,25 @@
   }
 
   function run1(t) {
-    var a = t - T.live1, frozen = t >= T.freeze && t < T.unfreeze;
-    var wt = t < T.freeze ? a : frozen ? L1.freezeAt : L1.freezeAt + (t - T.unfreeze);
-    var G = goons[0], o = goonAt(G, wt), fell = t >= T.fall;
-    var zoom = 1; B.punchIn.forEach(function (pz) { if (wt >= pz[0]) zoom = pz[1]; });
+    var r = RUNS[0], a = t - T.live1, frozen = t >= T.freeze && t < T.unfreeze;
+    var wt = t < T.freeze ? r.from + a : frozen ? FREEZE_W : FREEZE_W + (t - T.unfreeze);
+    var G = goons[0], o = goonAt(G, wt), fell = t >= T.fall, h = wt - r.t0, tip = tipWorld(r) - r.t0;   // h: seconds after the first hop.  tip: when the last plate starts to go
+    var zoom = 1; B.punchIn.forEach(function (pz) { if (h >= pz[0]) zoom = pz[1]; });
     var cam;
     if (fell) { var d = t - T.fall; cam = keepIn({ cx: lerp(o.x, W / 2, ease(d * 5)), cy: lerp(o.y - midOf(G) + 5, H / 2 + 60, ease(d * 5)), zoom: lerp(zoom, B.fallZoom, ease(d * 6)) }); }
     else if (frozen) cam = { cx: o.x + 60, cy: o.y - midOf(G) - 5, zoom: lerp(zoom, B.freezeZoom, ease((t - T.freeze) * 9)), rot: -0.05 };
+    else if (h < 0) cam = enterCam(G, o, h);
     else if (zoom > 1) cam = { cx: o.x + Math.sin(t * 13) * 3, cy: Math.min(o.y, B.deckY) - midOf(G) - 5 + Math.cos(t * 11) * 3, zoom: zoom };
     else cam = wide(o.x);
     if (frozen) freezeScene(t, wt, cam); else liveScene(t, wt, cam, {});
 
-    var sp = toScreen(cam, o.x, o.y - midOf(G));
-    if (!frozen && !fell && zoom > 1.2 && wt < 3.5) speedLines(sp[0], sp[1], t, 0.2, 'rgba(255,255,255,.55)');
-    if (wt >= B.punchIn[0][0] && wt < 3.5) stamp(C.telop.confidence, 560, 440, wt - B.punchIn[0][0], { size: 92, fill: [YEL, '#ff9a00'], rot: -0.08 });
+    var sp = toScreen(cam, o.x, o.y - midOf(G)), calm = h < tip - 0.05, oh = h - tip - B.ohNo.after;
+    if (!frozen && !fell && zoom > 1.2 && calm) speedLines(sp[0], sp[1], t, 0.2, 'rgba(255,255,255,.55)');
+    if (h >= B.punchIn[0][0] && calm) stamp(C.telop.confidence, 560, 440, h - B.punchIn[0][0], { size: 92, fill: [YEL, '#ff9a00'], rot: -0.08 });
     // OH NO, piling up while he wobbles
-    if (wt > 3.75 && !frozen && !fell) {
+    if (oh > 0 && !frozen && !fell) {
       [[1380, 300, 150, 0.1], [520, 420, 110, -0.12], [1500, 620, 96, 0.06], [420, 760, 130, 0.08]].forEach(function (q, i) {
-        var age = wt - 3.75 - i * 0.38; if (age < 0) return;
+        var age = oh - i * B.ohNo.every; if (age < 0) return;
         stamp(C.telop.ohno, q[0] + Math.sin(t * 40 + i) * 5, q[1] + Math.cos(t * 37 + i) * 5, age, { size: q[2], fill: [CYAN, '#4b6bff'], rot: q[3] });
       });
     }
@@ -722,14 +826,14 @@
       stamp(C.telop.bust, W / 2 + Math.sin(t * 50) * 6, 470, fd, { size: 380, fill: ['#ff5a5a', '#b80018'], rot: -0.07 });
       g.fillStyle = 'rgba(255,255,255,' + clamp(1 - fd / B.flashSeconds, 0, 1) + ')'; g.fillRect(0, 0, W, H);
     }
-    hud(t, [0, fell ? 1 : 0], fell ? 'scream' : frozen || wt > 4.3 ? 'panic' : wt > 3.75 ? 'worry' : 'grin');
+    hud(t, [0, fell ? 1 : 0]);
     caption(t);
   }
 
   function replay(t) {
     var k = 0; for (var i = 0; i < T.takes.length; i++) if (t >= T.takes[i]) k = i;
-    var R = B.replays[k], a = t - T.takes[k], wt = R.from + a * R.speed, G = goons[0], o = goonAt(G, wt);
-    var anchor = stop(B.runs[0].stopAt, wt);
+    var R = B.replays[k], a = t - T.takes[k], wt = FALL_W + R.from + a * R.speed, G = goons[0], o = goonAt(G, wt);
+    var anchor = stop(RUNS[0].stopAt, wt);
     var cam = { zoom: R.zoom, rot: R.tilt * Math.PI / 180, cx: lerp(anchor.x + 40 - (R.aside || 0), o.x, R.follow), cy: lerp(anchor.y, o.y - midOf(G) + 25, R.follow) + R.below };
     if (splash) cam.cy = Math.min(cam.cy, splash.y - S.splashRoom / R.zoom);   // the camera stops at the cloud tops; the goon does not
     liveScene(t, wt, cam, {});
@@ -745,58 +849,58 @@
     telop(C.telop.take + ' ' + (k + 1) + ' / ' + B.replays.length, 240, 292, { size: 40, fill: YEL, edge: INK, rot: -0.04 });
     telop(C.telop.slow + ' ×' + R.speed, W - 220, 180, { size: 50, fill: [CYAN, WHITE], edge: INK });
     var line = C.telop.takes[k];
-    if (k < 2) stamp(line, R.aside ? 600 : W / 2, H - 220, a - 0.25, { size: k ? 84 : 92, fill: k ? [WHITE, CYAN] : [YEL, '#ff9a00'], rot: -0.03 });   // a take that looks aside keeps its line clear of the fall
+    if (k < 2) stamp(line, R.aside ? 600 : 800, H - 250, a - 0.25, { size: k ? 80 : 92, fill: k ? [WHITE, CYAN] : [YEL, '#ff9a00'], rot: -0.03 });   // a take that looks aside keeps its line clear of the fall, and every line stays clear of the booth cam
     else stamp(line, W / 2 + Math.sin(t * 60) * 9, 290 + Math.cos(t * 53) * 9, a - 0.2, { size: 150, fill: ['#ff7a7a', RED], rot: 0.05 });
+    boothCam(t, speaker(t));
     caption(t);
   }
 
   function run2(t) {
-    var a = t - T.live2, wt = B.live2.from + a, G = goons[1], o = goonAt(G, wt), won = a >= B.winAt;
+    var r = RUNS[1], a = t - T.live2, wt = r.from + a, G = goons[1], o = goonAt(G, wt), d = wt - WIN_W, won = d >= 0;
     var w0 = wide(o.x), e = ease((a - 0.3) * 2), cam = keepIn({ cx: lerp(w0.cx, Math.min(o.x, B.live2.stopX), e), cy: lerp(w0.cy, B.deckY - 150, e), zoom: lerp(w0.zoom, B.live2.zoom, e) });
     liveScene(t, wt, cam, {});
     var sp = toScreen(cam, o.x, o.y - midOf(G));
     if (!won && a > 0.5) speedLines(sp[0], sp[1], t, 0, 'rgba(255,255,255,.35)');
     if (won) {
-      var d = a - B.winAt;
       stamp(C.telop.madeIt, 600, 290, d, { size: 120, fill: [WHITE, CYAN], rot: -0.06 });
-      if (d > 0.5) { burst(640, 620, 340 + Math.sin(t * 20) * 14, t, '#ff9a00', YEL, 20); stamp(C.telop.booty, 640, 620, d - 0.5, { size: 230, fill: ['#fff7a0', '#ffb400'], rot: -0.05 }); }
+      if (d > B.live2.bootyAfter) { burst(640, 620, 340 + Math.sin(t * 20) * 14, t, '#ff9a00', YEL, 20); stamp(C.telop.booty, 640, 620, d - B.live2.bootyAfter, { size: 230, fill: ['#fff7a0', '#ffb400'], rot: -0.05 }); }
     }
-    hud(t, [won ? 1 : 0, 1], won ? 'joy' : 'grin');
+    hud(t, [won ? 1 : 0, 1]);
     caption(t);
   }
 
   function run3(t) {
-    var a = t - T.live3, wt = B.live3.from + a, G = goons[2], o = goonAt(G, wt), gone = a >= B.goneAt;
-    var cam = wide(o.x, ease((a - 2.2) / 2.5) * 210);
+    var r = RUNS[2], L3 = B.live3, a = t - T.live3, wt = r.from + a, G = goons[2], o = goonAt(G, wt), w = wt - DRIFT_W, gone = w >= L3.goneAfter, h = wt - r.t0;
+    var cam = h < 0 ? enterCam(G, o, h) : wide(o.x, ease((w - 0.3) / L3.riseSeconds) * L3.rise);
     liveScene(t, wt, cam, {});
     if (gone) {
-      var d = a - B.goneAt, sp = toScreen(cam, o.x, o.y - midOf(G) - 5);
-      telop(C.telop.gone, W / 2, 745, { size: 70, fill: WHITE, edge: INK, skew: 0, alpha: clamp(d * 3, 0, 1) });
-      if (d > 1) {   // a small arrow that keeps tracking him
+      var d = w - L3.goneAfter, sp = toScreen(cam, o.x, o.y - midOf(G) - 5);
+      telop(C.telop.gone, W / 2, 745, { size: 70, fill: WHITE, edge: INK, skew: 0, alpha: clamp(d * 3, 0, 1) * clamp((4.5 - d) * 2, 0, 1) });
+      if (d > L3.arrowAfter) {   // a small arrow that keeps tracking him
         g.save(); g.strokeStyle = YEL; g.fillStyle = YEL; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(sp[0] - 250, sp[1] + 60); g.lineTo(sp[0] - 120, sp[1] + 14); g.stroke();
         g.beginPath(); g.moveTo(sp[0] - 96, sp[1] + 4); g.lineTo(sp[0] - 138, sp[1] - 6); g.lineTo(sp[0] - 124, sp[1] + 36); g.fill(); g.restore();
         telop(C.telop.stillGoing, sp[0] - 380, sp[1] + 80, { size: 44, fill: YEL, edge: INK, rot: -0.05 });
       }
     }
-    hud(t, [1, gone ? 2 : 1], gone ? 'blank' : a > 1.9 ? 'worry' : 'grin');
+    hud(t, [1, gone ? 2 : 1]);
     caption(t);
   }
 
   function endCard(t, a) {
     sunburst(t, '#12b886', '#0b7a8a', 16);
-    telop(C.telop.results, W / 2, 100, { size: 80, fill: WHITE, edge: INK });
-    var fates = [C.bust, C.booty, C.bust];
+    telop(C.telop.results, W / 2, 84, { size: 76, fill: WHITE, edge: INK });
     goons.forEach(function (G, i) {
-      var x = 400 + i * 560, win = fates[i] === C.booty, age = a - 0.3 - i * 0.35;
+      var x = 400 + i * 560, win = G.run.fate === 'win', age = a - B.resultAt[0] - i * B.resultAt[1];
       if (age < 0) return;
-      g.save(); g.translate(x, 600); g.scale(1.7, 1.7); chibi(G, { x: 0, y: -Math.abs(Math.sin(t * 6)) * (win ? 30 : 0), rot: win ? 0 : 0.25, sc: 1 / B.chibiScale, air: 0, land: age, face: win ? 'joy' : i ? 'blank' : 'scream', pface: B.puppet.results[G.run.fate], arms: win ? 'up' : 'swing' }, t); g.restore();
-      telop(G.name, x, 660, { size: 40, fill: WHITE, edge: INK, skew: 0 });
-      stamp(fates[i], x + 150, 250, age - 0.25, { size: 96, fill: win ? ['#fff7a0', '#ffb400'] : ['#ff7a7a', RED], rot: -0.16 });
+      g.save(); g.translate(x, 540); g.scale(1.6, 1.6); chibi(G, { x: 0, y: -Math.abs(Math.sin(t * 6)) * (win ? 30 : 0), rot: win ? 0 : 0.25, sc: 1 / B.chibiScale, air: 0, land: age, face: win ? 'joy' : i ? 'blank' : 'scream', pface: B.puppet.results[G.run.fate], arms: win ? 'up' : 'swing' }, t); g.restore();
+      telop(G.name, x, 596, { size: 40, fill: WHITE, edge: INK, skew: 0 });
+      stamp(win ? C.booty : C.bust, x + 150, 210, age - 0.25, { size: 92, fill: win ? ['#fff7a0', '#ffb400'] : ['#ff7a7a', RED], rot: -0.16 });
     });
-    if (a > 2) {
-      g.save(); g.translate(W / 2, 770); rr(-190, -34, 380, 68, 12); g.fillStyle = YEL; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); g.font = '42px ' + FONT; g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(C.telop.nextKicker, 0, 3); g.restore();
-      stamp(C.telop.nextName, W / 2, 900, a - 2.6, { size: 124, fill: [WHITE, YEL], rot: -0.03 });
+    if (a > B.nextAt[0]) {
+      g.save(); g.translate(B.caption.x, 690); rr(-190, -34, 380, 68, 12); g.fillStyle = YEL; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); g.font = '42px ' + FONT; g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(C.telop.nextKicker, 0, 3); g.restore();
+      stamp(C.telop.nextName, B.caption.x, 812, a - B.nextAt[1], { size: 116, fill: [WHITE, YEL], rot: -0.03 });   // clear of the booth cam and the subtitles
     }
+    boothCam(t, speaker(t));
     caption(t);
   }
 
@@ -818,7 +922,7 @@
       stamp(label, 1420, 560, age, { size: 120, fill: [WHITE, YEL], rot: -0.04 });
       telop((n + 1) + ' / ' + A.faces.length, 1420, 930, { size: 70, fill: [CYAN, WHITE], edge: INK });
     } else {
-      var shot = REH.shots[k], a = t - RT.starts[k], wt = shot.from + a * (shot.speed || 1);
+      var shot = SHOTS[k], a = t - RT.starts[k], wt = shot.from + a * (shot.speed || 1);
       G = goons[shot.run];
       var o = goonAt(G, wt), up = tallOf(G) * B.chibiScale * 0.5;
       liveScene(t, wt, wide(o.x), {});
@@ -831,14 +935,14 @@
       cam.zoom = shot.zoom / (o.sc || 1); cam.cy += shot.down || 0;   // a goon who shrinks into the distance stays full size in the close shot
       if (shot.speed && splash) cam.cy = Math.min(cam.cy, splash.y - S.splashRoom / shot.zoom);
       noTags = true; liveScene(t, wt, keepIn(cam), {}); noTags = false;
-      face = PUP.act(o, wt).face; label = R.moves[shot.move]; age = a;
+      face = PUP.act(o, wt).face; label = (shot.move === 'enter' && C.swaggers[REH_SWAGGER]) || R.moves[shot.move]; age = a;
       var I = REH.inset;
       rr(I[0] - 9, I[1] - 9, I[2] + 18, I[3] + 18, 14); g.fillStyle = INK; g.fill();
       g.drawImage(insetCv, I[0], I[1]);
       rr(I[0] - 3, I[1] - 3, I[2] + 6, I[3] + 6, 8); g.lineWidth = 6; g.strokeStyle = YEL; g.stroke();
       telop(R.wide, I[0] + I[2] / 2, I[1] + I[3] + 6, { size: 30, fill: WHITE, edge: INK, skew: 0 });
       stamp(label, W / 2, 960, age, { size: 100, fill: [YEL, '#ff9a00'], rot: -0.03 });
-      telop((k + 1) + ' / ' + (REH.shots.length + 1), W / 2 + 640, 990, { size: 44, fill: [CYAN, WHITE], edge: INK });
+      telop((k + 1) + ' / ' + (SHOTS.length + 1), W / 2 + 640, 990, { size: 44, fill: [CYAN, WHITE], edge: INK });
     }
     // the tag, top left
     g.save(); g.translate(150, 30); rr(0, 0, 420, 104, 16); g.fillStyle = RED; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); g.restore();
@@ -854,12 +958,44 @@
     });
   }
 
+  // ---------- the cast card (booty.html?cast=1): every actor side by side, going through the same moves ----------
+  function castPose(move, a, i) {   // what contestant number i is doing, a seconds into this move
+    var o = { x: 0, y: 0, rot: 0, sc: 1 / B.chibiScale, air: 0, land: 9, face: 'grin', arms: 'swing', act: move, p: 0 }, K = B.castCard;
+    if (move === 'stand') o.land = a;
+    else if (move === 'hop') { var u = (a + i * 0.11) % 0.9; if (u < 0.55) { o.p = u / 0.55; o.air = 1; o.y = -B.hopArc * 4 * o.p * (1 - o.p) / B.chibiScale; } else { o.act = 'stand'; o.land = u - 0.55; } }
+    else if (move === 'teeter') { o.p = a / K.seconds; o.rot = Math.sin(a * 8.5 + i) * 0.1 * (1 + o.p * 2); o.face = o.p < 0.45 ? 'worry' : 'panic'; }
+    else if (move === 'fall') { o.p = a; o.rot = 0.62 + a * 7; o.face = 'scream'; o.air = 1; o.y = -90; }
+    else if (move === 'cheer') { var j = a * 7.5 / Math.PI + i * 0.3; o.y = -Math.abs(Math.sin(j * Math.PI)) * 60; o.face = 'joy'; o.air = 0.5; }
+    else if (move === 'float') { o.p = a * 1.6; o.rot = Math.sin(a * 1.2 + i) * 0.3; o.air = 1; o.y = -40; }
+    return o;
+  }
+  function castCard(t) {
+    var K = B.castCard, k = Math.floor(t / K.seconds) % K.moves.length, a = t - k * K.seconds, move = K.moves[k];
+    var con = LINEUP, hosts = Object.keys(B.booth.x).map(function (id) { return B.hosts[id].actor; }).filter(function (n) { return PUP.actors[n]; });
+    sunburst(t, '#2a3bff', '#7a2bff', 16);
+    function one(n, x, y, size, o, lower) {
+      var G = { actor: n, name: PUP.actors[n].name, tall: 1 };
+      g.save(); g.translate(x, y); g.scale(size, size); chibi(G, o, t); g.restore();
+      telop(G.name, x, y + 30 + (lower ? 34 : 0), { size: 24, fill: WHITE, edge: INK, skew: 0 });
+    }
+    hosts.forEach(function (n, i) {
+      var Hh = B.hosts[HOST_OF[n]], talk = Math.sin(t * 13 + i * 2) > 0 && Math.sin(t * 2.3 + i * 2) > -0.3 ? 1 : 0;
+      one(n, K.hostRow[0] + i * K.hostRow[2], K.hostRow[1], K.hostRow[3], { x: 0, y: 0, rot: 0, sc: 1 / B.chibiScale, air: 0, land: 9, act: 'host', talk: talk, gesture: K.gestures[(k + i) % K.gestures.length], seed: i * 2.1, pface: Hh.talk[talk] });
+    });
+    con.forEach(function (n, i) { one(n, K.row[0] + i * K.row[2], K.row[1], K.row[3], castPose(move, a, i), i % 2); });
+    telop(C.cast.title, 330, 62, { size: 64, fill: [YEL, '#ff9a00'], rot: -0.03 });
+    stamp(C.cast.moves[move], W / 2 + 200, 66, a, { size: 60, fill: [WHITE, CYAN], rot: -0.02 });
+    telop(C.cast.hosts, 250, K.hostRow[1] - 200, { size: 44, fill: WHITE, edge: PINK, rot: -0.05 });
+  }
+
   // ---------- one frame ----------
   function draw(t) {
     t = ((t % LOOP) + LOOP) % LOOP;
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     if (REH) { rehearsal(t); return; }
-    if (t < T.event) introCard(t);
+    if (CAST) { castCard(t); return; }
+    if (t < T.booth) introCard(t);
+    else if (t < T.event) boothCard(t, t - T.booth);
     else if (t < T.live1) eventCard(t, t - T.event);
     else if (t < T.replay) run1(t);
     else if (t < T.live2) replay(t);
@@ -867,14 +1003,14 @@
     else if (t < T.end) run3(t);
     else endCard(t, t - T.end);
     // a quick white pop on every cut
-    [T.event, T.live1, T.live2, T.live3, T.end].forEach(function (c) { var a = t - c; if (a >= 0 && a < 0.12) { g.fillStyle = 'rgba(255,255,255,' + (1 - a / 0.12) + ')'; g.fillRect(0, 0, W, H); } });
+    [T.booth, T.event, T.live1, T.live2, T.live3, T.end].forEach(function (c) { var a = t - c; if (a >= 0 && a < 0.12) { g.fillStyle = 'rgba(255,255,255,' + (1 - a / 0.12) + ')'; g.fillRect(0, 0, W, H); } });
   }
   window.OMS_BOOTY_DRAW = draw;
 
-  // ---------- sound: announcer lines, if the files are there ----------
-  var clips = B.audio.map(function (c) { var a = new Audio(); a.preload = 'auto'; a.src = 'assets/audio/booty/' + c.file + '.mp3'; a.onerror = function () { a.dead = true; }; return { at: c.at, el: a }; });
+  // ---------- sound: the hosts' lines, if the files are there ----------
+  var clips = REH || CAST ? [] : LINES.map(function (l) { var a = new Audio(); a.preload = 'auto'; a.src = 'assets/audio/booty/' + l.line + '.mp3?v=' + OMS.VERSION; a.onerror = function () { a.dead = true; }; return { at: l.at, el: a }; });
   var soundOn = false;
-  function cue(prev, now) { if (!soundOn || REH) return; clips.forEach(function (c) { if (!c.el.dead && c.at > prev && c.at <= now) { c.el.currentTime = 0; c.el.play().catch(function () {}); } }); }
+  function cue(prev, now) { if (!soundOn) return; clips.forEach(function (c) { if (!c.el.dead && c.at > prev && c.at <= now) { c.el.currentTime = 0; c.el.play().catch(function () {}); } }); }
 
   // ---------- run ----------
   function fit() { var k = Math.min(window.innerWidth / W, window.innerHeight / H); cv.style.transform = 'translate(' + (window.innerWidth - W * k) / 2 + 'px,' + (window.innerHeight - H * k) / 2 + 'px) scale(' + k + ')'; }
@@ -889,8 +1025,8 @@
   // ?fps=1 shows how fast this machine draws the show: frames per second now, and the slowest second so far.
   var meter = q.has('fps') ? { last: 0, since: 0, n: 0, skip: 1, now: 0, low: 0, where: '' } : null;
   function sceneName(t) {
-    if (REH) return 'rehearsal';
-    if (t < T.event) return 'title'; if (t < T.live1) return 'event card'; if (t < T.replay) return 'run 1';
+    if (REH) return 'rehearsal'; if (CAST) return 'cast card';
+    if (t < T.booth) return 'title'; if (t < T.event) return 'host booth'; if (t < T.live1) return 'event card'; if (t < T.replay) return 'run 1';
     if (t < T.live2) { for (var k = 0, i = 0; i < T.takes.length; i++) if (t >= T.takes[i]) k = i; return 'replay ' + (k + 1); }
     return t < T.live3 ? 'run 2' : t < T.end ? 'run 3' : 'results';
   }
@@ -917,6 +1053,8 @@
   var waiting = 2, cast = [];
   function one() { if (!--waiting) { window.OMS_BOOTY_READY = true; go(); } }
   goons.forEach(function (G) { if (G.actor && cast.indexOf(G.actor) < 0) cast.push(G.actor); });
+  if (CAST) cast = Object.keys(PUP.actors);
+  else if (!REH) LINEUP.concat(Object.keys(HOST_OF)).forEach(function (n) { if (PUP.actors[n] && cast.indexOf(n) < 0) cast.push(n); });   // the show: the whole cast for the title card, and the hosts
   PUP.load(cast, one);
   if (document.fonts && document.fonts.load) document.fonts.load('40px "Dela Gothic One"').then(one, one); else one();
 })();

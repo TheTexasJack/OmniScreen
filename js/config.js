@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.20.0';
+  OMS.VERSION = '0.21.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -258,12 +258,16 @@
     // Show times are seconds on the show clock.  World times are seconds on the course clock (replays rewind it).
     booty: {
       seed: 1207,                // picks the three contestants (looks and names)
-      introSeconds: 5.6,         // title card
-      eventSeconds: 6.3,         // "tonight's event" card
-      logoStampAt: [3.4, 4.1, 4.7],   // when BOOTY, OR, BUST! slam onto the title card
-      eventStampAt: 1.7,         // when the event name slams onto its card
-      ruleAt: [2.9, 4.1],        // when the two rule lines pop in
-      endSeconds: 6,             // closing card
+      introSeconds: 4.7,         // title card
+      logoStampAt: [2.55, 3.1, 3.45],   // when BOOTY, OR, BUST! slam onto the title card: on the MC's shout
+      lineup: [190, 928, 220, 1.05],    // title card: the contestants along the bottom: x of the first, y of the feet, step, size
+      boothSeconds: 12.15,       // the host booth card
+      eventSeconds: 8.75,        // "tonight's event" card
+      eventStampAt: 1.35,        // when the event name slams onto its card: as the MC says it
+      ruleAt: [4.35, 5.35],      // when the two rule lines pop in: as they are read out
+      endSeconds: 10.3,          // closing card
+      resultAt: [0.3, 0.35],     // closing card: when the first result lands, and the gap to the next
+      nextAt: [2, 2.82],         // closing card: when NEXT TIME and the next game's name land
       plates: 6,                 // hull plates between the decks
       deckWidth: 300,            // px, each deck
       deckY: 660,                // px, the top of the decks and plates
@@ -277,6 +281,7 @@
       // draws the code-drawn pirate.
       puppet: {
         levels: 4,                 // an actor's image is kept at full size and 3 smaller sizes, each half the one before
+        shadeFrom: 1,              // the shadow copies start at this size (0 = full size, 1 = half).  A shadow is soft, so half is plenty, and it saves memory
         sharp: 0.2,                // 0 to 1: when to switch to a smaller copy.  Higher is softer; lower is crisper but can shimmer
         edge: 0.07,                // a puppet turned edge-on still shows this share of its width: paper has a thickness
         shadow: [0.007, 0.011],    // each part's shadow falls this far right and down, as a share of the actor's height
@@ -287,54 +292,105 @@
         flutterSnap: 0.4,          // 1: turns evenly.  Less: snaps through edge-on, so the face shows longer
         floatHappy: 1.1,           // seconds a drifting puppet enjoys the ride before the doubt sets in
         spinEvery: 3,              // a winner spins like a card on every third victory jump
+        knee: 0.6,                 // an actor with knees: the shin swings back this share of the way to straight down when the leg swings out
         // The faces every actor's head sheet needs, in any order.  The moves ask for them by name.
         headFaces: ['smug', 'excited', 'angry', 'side-eye', 'surprised', 'scream', 'dizzy', 'stunned', 'laugh', 'furious', 'cry', 'sick'],
         // The code-drawn pirate's six faces, by the names on the actor's head sheet.
         faces: { grin: 'smug', joy: 'laugh', worry: 'stunned', panic: 'surprised', scream: 'scream', blank: 'side-eye' },
         results: { fall: 'dizzy', win: 'laugh', drift: 'cry' }   // the face on the results card, by how the run ended
       },
-      // Swaggers: how a contestant walks out before the first hop.  A run needs at least `seconds` between
-      // from and t0 to fit one.  Angles are radians.
+      // Swaggers: how a contestant comes on before the first hop.  Every contestant has their own (see `casting`).
+      // seconds: the whole entrance.  moveSeconds: the part spent coming in; the rest happens at the mark.
+      // from: px left of the mark where the entrance starts.  steps: steps on the way in (0 = a glide or a run).
+      // A run needs at least `seconds` between from and t0 to fit its entrance.  Angles are radians.
       swagger: {
+        readySeconds: 0.22,        // the last moment of every entrance: down into the ready stance
         boss: {                    // the boss strut: chest out, elbows wide, a bounce on every step
-          seconds: 5,              // the whole entrance: the walk, then the stop at the mark
+          seconds: 5, moveSeconds: 3.65, from: 520, steps: 8,
           stopSeconds: 1.35,       // at the mark: the twirl, the flex, and down into the ready stance
-          twirlSeconds: 0.4, readySeconds: 0.22,
-          steps: 8,                // steps in the walk
-          from: 520,               // px left of the mark where the walk starts
+          twirlSeconds: 0.4,
           rock: 0.15,              // how far the body rocks from foot to foot
           bounce: 0.045,           // how high each step bounces, as a share of the actor's height
           arm: [0.9, 0.5],         // upper arms: the middle of the swing, and the swing
           fore: [-0.8, 0.45],      // forearms, bent in at the elbow: the middle, and the swing
           kick: 0.42               // the lifted leg swings this far out
+        },
+        sprint: {                  // sprint and leap: no entrance at all.  Runs on at full speed and jumps straight for the first plate
+          seconds: 1.1, moveSeconds: 1.1, from: 680, steps: 0,
+          stride: 5.5,             // strides per second
+          lean: 0.2                // how far the runner leans into it
+        },
+        watch: {                   // the watch check: walks on, stops, stares at one wrist for far too long, looks at the camera, carries on
+          seconds: 6.6, moveSeconds: 1.5, from: 430, steps: 5,
+          stareSeconds: 3.5,       // looking at the wrist
+          shakeAt: 1.4,            // seconds after stopping: shakes the wrist
+          listenAt: 2.0, listenSeconds: 0.95,   // then holds it up to an ear
+          glanceSeconds: 0.9,      // looking at the camera
+          tap: 3.2                 // toe taps per second while he waits
+        },
+        march: {                   // the slow march: solemn, in step, one hand up under something heavy that is not there
+          seconds: 6.4, moveSeconds: 5.4, from: 430, steps: 8,
+          dip: 0.035               // how far each step dips, as a share of the actor's height
+        },
+        breakdance: {              // the floor spin: a quick shuffle on, then down on the head and around
+          seconds: 5.6, moveSeconds: 1.5, from: 400, steps: 4,
+          dropSeconds: 0.35,       // down onto the head, and later back up
+          spinSeconds: 2.2, spin: 13,   // the head spin, and how fast (radians per second)
+          freezeSeconds: 0.8       // the pose at the end
+        },
+        popstar: {                 // the pop star spin: glides on backwards, spins, up on the toes for the high note
+          seconds: 5.4, moveSeconds: 2.3, from: 460, steps: 0,
+          slide: 4,                // foot swaps per second in the glide
+          spinSeconds: 0.55, toeSeconds: 1.1, pointSeconds: 0.9
+        },
+        charge: {                  // the charge: storms on shaking both fists, skids to a stop, pounds the chest
+          seconds: 3.6, moveSeconds: 1.5, from: 700, steps: 0,
+          stride: 5,               // stomps per second
+          pound: 5.5               // chest pounds per second
+        },
+        warmup: {                  // the warm-up: jogs on, side bends, two squats, and is worn out before the first hop
+          seconds: 7, moveSeconds: 2, from: 430, steps: 6,
+          bendSeconds: 1.8, squatSeconds: 2, squat: 0.75   // squat: how far the knees go out
         }
+      },
+      // Who comes on how.  An actor with no entry here walks straight to the mark.
+      casting: {
+        'leaky-pete': 'boss', 'scurvy-dave': 'sprint', 'soggy-bill': 'watch', 'half-tank-hattie': 'march',
+        'mad-mags': 'breakdance', 'one-boot-greg': 'popstar', 'tin-ear-tina': 'charge', 'gutrot-gus': 'warmup'
       },
       // The three runs.  from/to: when the goon is on the course.  t0: first hop.  stopAt: last plate reached.
       // actor: the cutout puppet that plays this run (a name in js/booty-actors.js).
+      // The gap between from and t0 is the entrance: it has to fit the actor's swagger.
       runs: [
-        { fate: 'fall',  from: 0,    to: 10, t0: 0.3,  hop: 0.55, pause: 0.35, stopAt: 4, wobble: 2.05, actor: 'leaky-pete' },
-        { fate: 'win',   from: 11.5, to: 19, t0: 12,   hop: 0.42, pause: 0.12 },
-        { fate: 'drift', from: 19.5, to: 27, t0: 20.2, hop: 0.55, pause: 0.3,  stopAt: 2, driftX: 95, driftY: 150 }
+        { fate: 'fall',  from: 0,  to: 18, t0: 5.4,  hop: 0.55, pause: 0.35, stopAt: 4, wobble: 4.1, actor: 'leaky-pete' },
+        { fate: 'win',   from: 20, to: 32, t0: 21.2, hop: 0.42, pause: 0.12, actor: 'scurvy-dave' },
+        { fate: 'drift', from: 40, to: 60, t0: 46.8, hop: 0.55, pause: 0.3,  stopAt: 2, driftX: 60, driftY: 85, actor: 'soggy-bill' }
       ],
-      live1: { until: 7.3, freezeAt: 5.45, freezeSeconds: 1.3 },   // world times; the freeze frame holds the show
-      punchIn: [[2.1, 1.35], [2.6, 1.75], [3.6, 2.1]],             // world time, zoom: the snap zooms on run one
+      enterZoom: 1.7,            // the camera on an entrance, before the first hop
+      // Run one, live.  The scene starts when the run does.  The freeze frame holds the show clock.
+      live1: {
+        freezeBefore: 0.15,        // the freeze frame comes this long before the fall
+        freezeSeconds: 2.05,
+        bustSeconds: 1.7           // the BUST shot holds this long after the fall, then the replays start
+      },
+      punchIn: [[1.8, 1.35], [2.3, 1.75], [3.3, 2.1], [5.25, 2.3]],   // seconds after the first hop, zoom: the snap zooms on run one
+      ohNo: { after: 0.2, every: 0.8, panicAfter: 0.75 },   // OH NO piles up: seconds after the plate tips, and between one and the next.  panicAfter: when the faces turn
       freezeZoom: 2.5,
       fallZoom: 1.05,
-      replays: [                 // world time from and to, speed, zoom, tilt in degrees, px the camera looks below, follow (0 = stay on the plate, 1 = stay on the goon), aside: px the camera looks left of the plate
-        { from: 5.15, to: 6.45, speed: 0.5,  zoom: 1.5, tilt: 0,  below: 110, follow: 0, aside: 200 },
-        { from: 5.5,  to: 6.4,  speed: 0.4,  zoom: 2.2, tilt: 11, below: 40,  follow: 0.6 },
-        { from: 5.7,  to: 6.4,  speed: 0.25, zoom: 3.4, tilt: -6, below: 0,   follow: 1 }
+      replays: [                 // from and to: seconds before (minus) and after the fall.  Then speed, zoom, tilt in degrees, px the camera looks below, follow (0 = stay on the plate, 1 = stay on the goon), aside: px the camera looks left of the plate
+        { from: -0.625, to: 0.85, speed: 0.4,  zoom: 1.5, tilt: 0,  below: 110, follow: 0, aside: 200 },
+        { from: -0.1,   to: 0.8,  speed: 0.4,  zoom: 2.2, tilt: 11, below: 40,  follow: 0.6 },
+        { from: 0.1,    to: 0.8,  speed: 0.25, zoom: 3.4, tilt: -6, below: 0,   follow: 1 }
       ],
-      live2: { from: 12, to: 18, zoom: 1.5, stopX: 1480 },   // stopX: the camera stops here and lets the winner run on to the deck
-      live3: { from: 20, to: 26 },
-      winAt: 3.9,                // seconds into run two when HE MADE IT lands
-      goneAt: 2.9,               // seconds into run three when the "gone" caption lands
+      // Runs two and three, live.  Each scene starts when its run does and lasts `seconds`.
+      live2: { seconds: 10.05, zoom: 1.5, stopX: 1480, bootyAfter: 0.5 },   // stopX: the camera stops here and lets the winner run on to the deck.  bootyAfter: seconds from HE MADE IT to BOOTY!!
+      live3: { seconds: 18.7, rise: 520, riseSeconds: 9, goneAfter: 2.9, arrowAfter: 1 },   // rise: px the camera climbs after the drifter.  goneAfter: seconds adrift before the "gone" caption.  arrowAfter: then the arrow
       shake: { bust: 34, stamp: 16, seconds: 0.45 },   // px
       flashSeconds: 0.3,
       stampSeconds: 0.16,        // how long a telop takes to slam down
       speedLines: 46, speedLineFps: 14,
       coins: 26,
-      wipe: { x: 1740, y: 880, r: 118 },   // the crew cam circle
+      wipe: { x: 1740, y: 880, r: 118, size: 2.3, feet: 372 },   // the booth cam circle: whoever is talking.  size: the host in it.  feet: px under the middle of the circle where the host stands
       // The sky.  The arena floats over a gas giant's cloud sea at dusk.  depth: 0 = fixed to the screen,
       // 1 = the course, more than 1 = in front of the course.  Far pieces move and grow less than the course
       // when the camera moves and zooms.  That difference is the parallax.
@@ -376,23 +432,82 @@
         follow: 0.2,               // share of the goon's travel the camera glides in a wide shot
         overscan: 280              // px the camera may look past each end of the course
       },
+      // The hosts.  actor: the cutout puppet (a name in js/booty-actors.js).  color: the host's subtitle colour.
+      // talk: the two faces a talking host flips between, mouth shut and mouth open.
+      hosts: {
+        hoshino:  { actor: 'hoshino',       color: '#ffe500', talk: ['smile', 'happy'] },
+        deez:     { actor: 'd33znu75',      color: '#2fe6ff', talk: ['smirk', 'grin'] },
+        maybelle: { actor: 'miss-maybelle', color: '#ff9ad5', talk: ['smile', 'talk'] }
+      },
+      caption: { size: 44, width: 1380, lineGap: 56, tail: 0.25, x: 880 },   // subtitles: text px, the widest a line may be, px between two lines, seconds a subtitle stays after its line ends, the middle
+      mouthOpen: 2,              // a host's mouth is open when the voice is this loud or louder, on the 0 to 3 scale in js/booty-voice.js
+      // The hosts' lines, in script order.  Each is one mp3 in assets/audio/booty/, cut by tools/booty-audio.py,
+      // which also measures the clip (js/booty-voice.js).  A missing file is skipped, so the show also runs silent.
+      // on: the moment the line hangs on.  at: seconds after that moment.
+      // cues: when each subtitle of the line comes up, in seconds into the clip (the words are in js/booty-content.js).
+      // Moments: intro (title card), booth, event, live1 (run one starts), tip (the plate tips), fall, win,
+      // live3 (run three starts), drift (he floats off), end (closing card).
+      script: [
+        { line: 'h1-welcome',   on: 'intro', at: 0.4,  cues: [0, 2.15] },
+        { line: 'd1-noidea',    on: 'booth', at: 0.05, cues: [0, 2.83, 4.25] },
+        { line: 'm1-deal',      on: 'booth', at: 5.5,  cues: [0, 1.89, 4.72] },
+        { line: 'h2-event',     on: 'event', at: 0.25, cues: [0, 2.38] },
+        { line: 'd2-rules',     on: 'event', at: 4.3,  cues: [0, 1.03, 2.51] },
+        { line: 'm2-pete',      on: 'live1', at: 0.15, cues: [0, 2.05, 3.91] },
+        { line: 'h3-ohno',      on: 'tip',   at: 0.15, cues: [0] },
+        { line: 'd3-fine',      on: 'tip',   at: 2,    cues: [0, 1.99] },
+        { line: 'h4-bust',      on: 'fall',  at: 0,    cues: [0] },
+        { line: 'm3-seethere',  on: 'fall',  at: 1.75, cues: [0, 1.04, 2.49, 3.85, 5.30] },
+        { line: 'h5-madeit',    on: 'win',   at: 0.05, cues: [0, 0.88] },
+        { line: 'd4-letsgo',    on: 'win',   at: 2.5,  cues: [0, 1.44, 2.70] },
+        { line: 'm4-boot',      on: 'live3', at: 2.45, cues: [0, 4.47] },
+        { line: 'h6-where',     on: 'drift', at: 0.5,  cues: [0] },
+        { line: 'm5-yonder',    on: 'drift', at: 2.9,  cues: [0] },
+        { line: 'm6-texas',     on: 'drift', at: 4.6,  cues: [0, 2.61, 3.99] },
+        { line: 'h7-next',      on: 'end',   at: 2,    cues: [0, 2.31] },
+        { line: 'd5-subscribe', on: 'end',   at: 5.9,  cues: [0, 2.20, 3.15] }
+      ],
+      // The host booth card: the three hosts behind their desk.
+      booth: {
+        deskY: 780,                // the top of the desk
+        feet: 1130, size: 3.9,     // where the hosts stand (px, hidden behind the desk) and how big they are
+        burst: [300, 310],         // the starburst behind whoever is talking: px above the desk, and its size
+        x: { deez: 470, hoshino: 960, maybelle: 1450 },
+        flip: ['deez'],            // hosts drawn mirrored, so the free hand points in at the others
+        tagAt: 0.5, tagEvery: 0.3, // when the first name plate lands, and the gap to the next
+        pose: {
+          mic: [0.3, -2.6, 0, 0.5],  // the arm that holds the microphone: upper arm, forearm, hand, and the tilt of the microphone (radians)
+          nod: 11, nodBy: 0.05,      // a talking host nods this fast (radians per second) and this far
+          bounce: 0.006,             // and bounces this high, as a share of the host's height
+          tail: [-0.5, 0.25]         // a host with a tail: where it rests, and how far it wags
+        }
+      },
+      // The cast card (booty.html?cast=1): every actor side by side, going through the same moves.
+      castCard: {
+        seconds: 2.6,              // each move
+        moves: ['stand', 'wait', 'hop', 'teeter', 'fall', 'cheer', 'float'],
+        gestures: ['', 'point', 'shrug', 'pump', 'wave', 'point', ''],   // what the hosts' free hands do during each move
+        row: [150, 560, 232, 1.5],       // the contestants: x of the first, y of the feet, step, size
+        hostRow: [560, 1000, 400, 1.6]   // the hosts, the same way
+      },
       // The rehearsal (booty.html?actor=leaky-pete): one actor goes through every move, for checking new art.
       // runs: the same three fates as the show.  shots: what to show, in order.  from and to are world times.
       rehearsal: {
-        runs: [
-          { fate: 'fall',  from: 0,  to: 14, t0: 5.4,  hop: 0.55, pause: 0.35, stopAt: 4, wobble: 2.05, swagger: 'boss' },
-          { fate: 'win',   from: 20, to: 28, t0: 20.3, hop: 0.42, pause: 0.12 },
-          { fate: 'drift', from: 30, to: 39, t0: 30.3, hop: 0.55, pause: 0.3,  stopAt: 2, driftX: 60, driftY: 105 }
+        runs: [                    // run one's first hop (t0) is set by the code: the actor's own entrance comes first
+          { fate: 'fall',  from: 0,  to: 30, t0: 0,    hop: 0.55, pause: 0.35, stopAt: 4, wobble: 2.05 },
+          { fate: 'win',   from: 40, to: 48, t0: 40.3, hop: 0.42, pause: 0.12 },
+          { fate: 'drift', from: 50, to: 59, t0: 50.3, hop: 0.55, pause: 0.3,  stopAt: 2, driftX: 60, driftY: 105 }
         ],
-        shots: [                   // move: the label.  zoom: the close camera.  speed: 1 is live.  stay: the camera holds still.
-                                   // down: px the camera looks below the actor.  followY: 0 to 1, how closely the camera follows him up and down
-          { move: 'strut',  run: 0, from: 0.3,   to: 5.4,   zoom: 1.9 },
-          { move: 'hop',    run: 0, from: 5.4,   to: 8.65,  zoom: 1.9 },
-          { move: 'teeter', run: 0, from: 8.65,  to: 10.7,  zoom: 2.3 },
-          { move: 'fall',   run: 0, from: 10.7,  to: 11.9,  zoom: 1.25, stay: 1, down: 150 },
-          { move: 'slow',   run: 0, from: 10.55, to: 11.45, zoom: 3,   speed: 0.3, followY: 1 },
-          { move: 'win',    run: 1, from: 22.9,  to: 26.9,  zoom: 1.9 },
-          { move: 'drift',  run: 2, from: 31.2,  to: 37.4,  zoom: 1.7, followY: 1 }
+        shots: [                   // move: the label.  from and to: seconds after the run's first hop.  zoom: the close camera.
+                                   // speed: 1 is live.  stay: the camera holds still.  down: px the camera looks below the actor.
+                                   // followY: 0 to 1, how closely the camera follows him up and down
+          { move: 'enter',  run: 0, zoom: 1.9 },   // the whole entrance, however long the actor's swagger runs
+          { move: 'hop',    run: 0, from: 0,    to: 3.25, zoom: 1.9 },
+          { move: 'teeter', run: 0, from: 3.25, to: 5.3,  zoom: 2.3 },
+          { move: 'fall',   run: 0, from: 5.3,  to: 6.5,  zoom: 1.25, stay: 1, down: 150 },
+          { move: 'slow',   run: 0, from: 5.15, to: 6.05, zoom: 3,   speed: 0.3, followY: 1 },
+          { move: 'win',    run: 1, from: 2.6,  to: 6.6,  zoom: 1.9 },
+          { move: 'drift',  run: 2, from: 0.9,  to: 7.1,  zoom: 1.7, followY: 1 }
         ],
         faceSeconds: 0.75,         // the closing card holds each face this long
         inset: [1380, 36, 504, 400],   // the piece of the wide shot in the corner, at the size the show uses: x, y, width, height
@@ -400,12 +515,6 @@
       },
       captionY: 1010,
       fpsGapMs: 400,             // booty.html?fps=1: a gap this long between frames means the tab was hidden, so the count starts over
-      // Announcer mp3s (assets/audio/booty/).  Missing files are skipped, so the show also runs silent.
-      audio: [
-        { at: 0.1,  file: 'welcome' }, { at: 6.1, file: 'event' }, { at: 12.1, file: 'contestant' },
-        { at: 15.6, file: 'ohno' }, { at: 18.7, file: 'bust' }, { at: 20.6, file: 'again' },
-        { at: 32.1, file: 'madeit' }, { at: 37.1, file: 'gone' }, { at: 40.6, file: 'next' }
-      ]
     },
 
     missionMap: {

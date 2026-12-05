@@ -31,7 +31,7 @@ SEARCH = 4           # px: how far a head may sit off its neighbors on the sheet
 QUALITY = 92         # WebP quality of the packed image
 
 
-def find_pieces(im, grow):
+def find_pieces(im, grow, speck=None):
     """Every separate piece on a sheet: its box in sheet pixels and its own image."""
     solid = im.getchannel('A').point(lambda v: 255 if v > ALPHA_MIN else 0)
     grown = solid.filter(ImageFilter.MaxFilter(2 * grow + 1)) if grow else solid   # loose bits stay with their part
@@ -68,7 +68,7 @@ def find_pieces(im, grow):
         groups.setdefault(find(lab), []).append((y, s, e))
     pieces = []
     for rs in groups.values():
-        if sum(e - s for _, s, e in rs) < MIN_AREA:
+        if sum(e - s for _, s, e in rs) < (MIN_AREA if speck is None else speck):
             continue
         x0, y0 = min(s for _, s, _ in rs), min(y for y, _, _ in rs)
         x1, y1 = max(e for _, _, e in rs), max(y for y, _, _ in rs) + 1
@@ -97,13 +97,31 @@ def piece_at(pieces, pt, what):
 
 
 def turn_image(img, turn):
-    return {0: img, 90: img.transpose(Image.ROTATE_270), 180: img.transpose(Image.ROTATE_180), 270: img.transpose(Image.ROTATE_90)}[turn]
+    """The piece turned clockwise by any number of degrees, trimmed back to the art."""
+    turn %= 360
+    if turn == 0:
+        return img, None
+    if turn % 90 == 0:
+        out = {90: img.transpose(Image.ROTATE_270), 180: img.transpose(Image.ROTATE_180), 270: img.transpose(Image.ROTATE_90)}[turn]
+    else:   # colours are weighted by how solid they are while the piece turns, so the edges stay clean
+        out = img.convert('RGBa').rotate(-turn, resample=Image.BICUBIC, expand=True).convert('RGBA')
+    box = out.getbbox()
+    return out.crop(box), (out.size, box[:2])
 
 
-def turn_point(pt, size, turn):
-    """Where a point lands when its piece is turned clockwise by 0, 90, 180, or 270 degrees."""
-    (x, y), (w, h) = pt, size
-    return {0: (x, y), 90: (h - y, x), 180: (w - x, h - y), 270: (y, w - x)}[turn]
+def turn_point(pt, size, turn, turned):
+    """Where a point lands when its piece is turned clockwise by any number of degrees."""
+    if not turned:
+        return pt
+    (x, y), (w, h), ((nw, nh), (cx, cy)) = pt, size, turned
+    c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    dx, dy = x - w / 2, y - h / 2
+    return (dx * c - dy * s + nw / 2 - cx, dx * s + dy * c + nh / 2 - cy)
+
+
+def hang_turn(pivot, to):
+    """Degrees clockwise that bring the point `to` straight under the pivot."""
+    return round(90 - math.degrees(math.atan2(to[1] - pivot[1], to[0] - pivot[0])), 1) % 360
 
 
 def line_up(heads, sheet_size):
@@ -193,7 +211,7 @@ def main():
     sheets, pieces = {}, {}
     for key, sh in spec['sheets'].items():
         sheets[key] = Image.open(folder / sh['file']).convert('RGBA')
-        pieces[key] = find_pieces(sheets[key], sh.get('grow', 3))
+        pieces[key] = find_pieces(sheets[key], sh.get('grow', 3), sh.get('speck', MIN_AREA))
         print(f"{key}: {sh['file']} {sheets[key].size[0]}x{sheets[key].size[1]}, {len(pieces[key])} pieces")
 
     items, parts, marks = [], {}, {k: [] for k in sheets}
@@ -226,13 +244,19 @@ def main():
             sheet = V.get('sheet', 'parts')
             pc = piece_at(pieces[sheet], V['at'], f'{name} {look}'.strip())
             x0, y0 = pc['box'][:2]
-            turn = V.get('turn', 0)
             pts = {'pivot': V['pivot']}
             pts.update({f'j:{j}': q for j, q in V.get('joints', {}).items()})
+            turn = V.get('turn', 0)
+            if 'hang' in V:   # hang: the joint, or the sheet point, that sits straight under the pivot when the part hangs at rest
+                turn = hang_turn(V['pivot'], pts[f"j:{V['hang']}"] if isinstance(V['hang'], str) else V['hang'])
             for n, q in pts.items():
                 marks[sheet].append(('pivot' if n == 'pivot' else 'joint', q, f'{name} {look}'.strip() if n == 'pivot' else n[2:]))
-            local = {n: turn_point((q[0] - x0, q[1] - y0), pc['img'].size, turn) for n, q in pts.items()}
-            img, local = scaled(turn_image(pc['img'], turn), local, spec['sheets'][sheet].get('scale', 1))
+            src, local = pc['img'], {n: (q[0] - x0, q[1] - y0) for n, q in pts.items()}
+            if V.get('flip'):   # flip: mirror the piece left to right (a boot drawn facing the wrong way)
+                src, local = src.transpose(Image.FLIP_LEFT_RIGHT), {n: (src.size[0] - q[0], q[1]) for n, q in local.items()}
+            img, turned = turn_image(src, turn)
+            local = {n: turn_point(q, src.size, turn, turned) for n, q in local.items()}
+            img, local = scaled(img, local, spec['sheets'][sheet].get('scale', 1) * V.get('size', 1))   # size: this piece alone, bigger or smaller
             it = {'img': img, 'pivot': local['pivot'], 'joints': {n[2:]: q for n, q in local.items() if n != 'pivot'}}
             items.append(it)
             looks[look] = it
@@ -348,4 +372,5 @@ def main():
         print(f"  wrote {flags['preview']}")
 
 
-main()
+if __name__ == '__main__':
+    main()

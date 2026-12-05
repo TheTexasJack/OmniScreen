@@ -1,0 +1,41 @@
+{
+  "name": "ONE-BOOT GREG",
+  "notes": [
+    "Art by Mara, 2026-12-05: a sheet of 12 heads and a sheet of loose parts.  Hinge points drafted from the round joint ends, then checked by eye.",
+    "Every point is a sheet pixel.  at: any point inside the piece.  pivot: where the part hinges on its parent.  joints: where its own children hinge.",
+    "hang: the joint (or sheet point) that sits straight under the pivot when the part hangs at rest.  The tool turns the piece to suit.",
+    "The parts sheet's own head is not used: the head comes from the expressions sheet.  parts scale keeps the head near 40% of the standing height, like Leaky Pete."
+  ],
+  "tall": 200,
+  "middle": 0.45,
+  "sheets": {
+    "faces": {"file": "expressions.png", "scale": 1, "grow": 0},
+    "parts": {"file": "parts.png", "scale": 0.457}
+  },
+  "faces": {
+    "sheet": "faces", "parent": "torso", "joint": "neck", "pivot": [183, 334], "rest": "smug",
+    "names": ["smug", "excited", "angry", "side-eye", "surprised", "scream", "dizzy", "stunned", "laugh", "furious", "cry", "sick"]
+  },
+  "parts": {
+    "hips": { "at": [686, 546], "pivot": [686, 463], "joints": {"waist": [686, 463], "hipL": [534, 558], "hipR": [838, 558]} },
+    "torso": { "parent": "hips", "joint": "waist", "at": [691, 222], "pivot": [694, 405], "joints": {"neck": [694, 39], "shoulderL": [532, 138], "shoulderR": [856, 138]} },
+    "armL": { "parent": "torso", "joint": "shoulderL", "at": [1067, 159], "hang": "elbow", "pivot": [1040, 59], "joints": {"elbow": [1094, 237]} },
+    "foreL": { "parent": "armL", "joint": "elbow", "at": [1037, 358], "hang": "wrist", "pivot": [964, 312], "joints": {"wrist": [1128, 380]} },
+    "handL": { "parent": "foreL", "joint": "wrist", "rest": "fist", "looks": {
+      "fist": { "at": [1100, 507], "hang": [1100, 507], "pivot": [1047, 500] },
+      "open": { "at": [1071, 652], "hang": [1071, 652], "pivot": [1153, 670] } } },
+    "legL": { "parent": "hips", "joint": "hipL", "at": [116, 797], "hang": "knee", "pivot": [141, 648], "joints": {"knee": [116, 958]} },
+    "shinL": { "parent": "legL", "joint": "knee", "at": [573, 810], "hang": "ankle", "pivot": [582, 685], "joints": {"ankle": [565, 944]} },
+    "bootL": { "parent": "shinL", "joint": "ankle", "at": [1084, 902], "flip": true, "pivot": [1086, 832] },
+    "armR": { "parent": "torso", "joint": "shoulderR", "at": [1297, 158], "hang": "elbow", "pivot": [1328, 56], "joints": {"elbow": [1265, 250]} },
+    "foreR": { "parent": "armR", "joint": "elbow", "at": [1343, 359], "hang": "wrist", "pivot": [1415, 312], "joints": {"wrist": [1252, 382]} },
+    "handR": { "parent": "foreR", "joint": "wrist", "rest": "fist", "looks": {
+      "fist": { "at": [1317, 507], "hang": [1317, 507], "pivot": [1368, 499] },
+      "open": { "at": [1340, 657], "hang": [1340, 657], "pivot": [1255, 670] } } },
+    "legR": { "parent": "hips", "joint": "hipR", "at": [350, 795], "hang": "knee", "pivot": [344, 650], "joints": {"knee": [335, 959]} },
+    "shinR": { "parent": "legR", "joint": "knee", "at": [783, 818], "hang": "ankle", "pivot": [784, 691], "joints": {"ankle": [775, 965]} },
+    "bootR": { "parent": "shinR", "joint": "ankle", "at": [1388, 922], "pivot": [1381, 833] }
+  },
+  "order": ["legL", "legR", "shinL", "shinR", "bootL", "bootR", "hips", "torso", "head", "foreL", "foreR", "armL", "armR", "handL", "handR"],
+  "feet": ["bootL", "bootR"]
+}

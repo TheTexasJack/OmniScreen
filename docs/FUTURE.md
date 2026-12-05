@@ -107,6 +107,18 @@ Run the same steps, in order, for every campaign:
 | **Voiced barks and an SFX bank** | 8 to 10 sound cues for big moments (not one per attack), plus a few voiced barks.  Pre-rendered mp3 files live in the repo.  An API key never goes in this public site.  A later option is a local helper on the laptop that holds the key, the same pattern as LM Studio | Tabled |
 | **D33ZNu75 chatter presets** | Autofill presets that make this NPC extra annoying: L33T trash talk, brain-rot slang, chain-mail copypasta.  The draft lines stay in the private project files, not in this repo | Noted only |
 
+### BOOTY OR BUST!
+
+The game show style test (`booty.html`).  Its main line of work is step 13 in [TASKS.md](TASKS.md).  These are the loose ideas around it.
+
+| Idea | Why | Status |
+| --- | --- | --- |
+| **A new cast every loop** | The show plays three of the eight contestants.  Picking a different three on each loop would put all eight entrances on screen over time, and no two loops would match | Idea.  Needs lines that do not name a contestant, or a name clip for each |
+| **Riffs on Miss Maybelle** | D33ZNu75 and Hoshino take shots at her, and she wins every exchange.  The cut has two quiet stretches with room for it: about 2.5 seconds before the plate tips, and about 6 seconds while the second contestant runs | Planned for the next script |
+| **A second outfit for D33ZNu75** | His art came in two outfits.  The spare could be his look for a second game, or a costume change between loops | Idea |
+| **Sound effects** | Hops, the bust, the splash into the clouds, and a sting for the stamps, under the hosts' voices | Idea.  Same rule as the voices: pre-rendered files only |
+| **From a scripted cut to a real game** | The cut is scripted today: the same three results every loop.  A real game would roll each run, and the hosts would call it from a bank of lines | Idea.  Wait for Nathan's verdict on the style |
+
 ### Ideas from the REMNANT table
 
 The Jolly Roger tracker and the work-order queue are written up in [DIRECTION.md](DIRECTION.md#ideas-from-the-remnant-table).
