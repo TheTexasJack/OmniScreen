@@ -70,7 +70,7 @@ The control page can be the stale one too, and then the TV matches it and nothin
 
 ## Foundry bridge
 
-Foundry serves this whole folder as the module `omniscreen`, so the pages open at `http://localhost:30000/modules/omniscreen/` and share an address with the GM's Foundry tab.  The bridge in that tab posts a snapshot of the combat tracker (hidden combatants and hidden tokens left out) on the `omniscreen` channel.  The control page merges it into `state.combat` for every card linked to a Foundry combatant (`u.fkey`), then publishes as usual.  The TV never hears Foundry directly.  `state.foundry.on` is the FOUNDRY FEED switch.  Install, test, and linking rules: [FOUNDRY.md](FOUNDRY.md).
+Foundry serves this whole folder as the module `omniscreen`, so the pages open at `http://localhost:30000/modules/omniscreen/` and share an address with the GM's Foundry tab.  The bridge in that tab posts a snapshot of the combat tracker (hidden combatants and hidden tokens left out) on the `omniscreen` channel.  The control page merges it into `state.combat` for every card linked to a Foundry combatant (`u.fkey`), then publishes as usual.  The TV never hears Foundry directly.  `state.foundry.on` is the FOUNDRY FEED switch.  Install, test, and linking rules: [FOUNDRY.md](FOUNDRY.md).  A card can also carry the GM's own max values (`u.base`, the MAX row): they win over Foundry's and the roster's max and are never written to Foundry.
 
 ## Planetary scan
 
