@@ -135,7 +135,7 @@
       // The GM's own max values and names on party cards survive the rebuild.
       cb.units.forEach(function (u) {
         if (u.side !== 'party' || !u.ref) return;
-        bases[u.ref] = { base: u.base, mech: u.mech, ai: u.ai, label: u.nameSet ? u.label : null };
+        bases[u.ref] = { base: u.base, mech: u.mech, ai: u.ai, elev: u.elev, label: u.nameSet ? u.label : null };
       });
       function uniq(label) {
         var l = label, i = 2;
@@ -169,6 +169,7 @@
           if (keep.base) u.base = keep.base;
           if (keep.mech) u.mech = keep.mech;
           if (keep.ai) u.ai = keep.ai;
+          if (keep.elev) u.elev = keep.elev;
           if (keep.label) { u.label = uniq(keep.label); u.nameSet = true; }
         }
         units.push(u);

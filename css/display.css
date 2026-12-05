@@ -168,6 +168,12 @@ body{color:var(--text);font-family:var(--f-mono);-webkit-font-smoothing:antialia
 .pips i.on{background:var(--line-hi)}
 .pip-row.ss .pips i{border-color:var(--accent)} .pip-row.ss .pips i.on{background:var(--accent)}
 .conds{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}
+/* Card footer: conditions left, elevation bottom right */
+.card-foot{display:flex;align-items:flex-end;gap:10px;margin-top:auto}
+.card-foot .conds{flex:1}
+.elev{font-size:20px;letter-spacing:.1em;color:var(--dim);white-space:nowrap}
+.elev.up{color:var(--white)}
+.ec .elev{font-size:1.25em}
 .chip{font-size:16px;letter-spacing:.1em;padding:2px 8px;border:2px solid var(--accent);color:var(--accent)}
 .chip.lock{border-color:var(--alert);color:var(--alert)}
 .chip.res{border-color:var(--line-hi);color:var(--line-hi)}

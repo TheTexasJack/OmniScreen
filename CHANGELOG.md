@@ -2,6 +2,12 @@
 
 Newest at the top.
 
+## v0.26.0 (2026-12-05)
+
+- Elevation on every Lancer and enemy.  Each card on the TV combat HUD shows "EL: 1" in its bottom right corner.  It starts at 1 and goes up to 13.  Anything above 1 shows brighter.
+- On the control page, pick a unit and use the new EL stepper next to STRESS.  The grid has an EL column too.
+- Elevation stays in OMNISCREEN and is not sent to Foundry.  Party cards keep it through CONNECT TO FOUNDRY.  Destroyed enemies don't show it.
+
 ## v0.25.0 (2026-12-05)
 
 - NPC chatter works without Foundry.  New row on the NPC chatter card: PICK A LINE.  Choose who speaks (any card on the board, TACNET, or REMNANT), what just happened (got hit, big hit, killed target, fight starts, and so on), and who it's about, then press GET LINE.  The line waits in the list with SEND, SWAP, and X, same as the Foundry lines.

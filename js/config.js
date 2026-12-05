@@ -4,7 +4,7 @@
   'use strict';
   var OMS = root.OMS = root.OMS || {};
 
-  OMS.VERSION = '0.25.0';
+  OMS.VERSION = '0.26.0';
 
   OMS.CONFIG = {
     // The TV is drawn on a fixed stage, then scaled to fit the window.  16:9 for a 1080p TV.
@@ -532,7 +532,10 @@
 
     // Combat HUD
     combat: {
-      baseMax: 99,             // highest MAX the GM can type for HP, heat, structure, or stress on the control page
+      baseMax: 99,
+      elevDefault: 1,          // elevation every unit starts at ("EL: 1" on the TV card)
+      elevMin: 1,
+      elevMax: 13,             // highest MAX the GM can type for HP, heat, structure, or stress on the control page
       hideOnHud: ['SYS'],      // chatter speakers hidden on the HUD unless the GM turns them back on
       enemyColumns: 3,         // enemy cards per row when there are more than enemyColumnsMax
       enemyColumnsMax: 4,      // up to this many enemies sit in one row

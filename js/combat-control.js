@@ -94,10 +94,10 @@
     return C.combat.levels[u.reveal] + (u.live ? ' + LIVE' : u.snap ? ' (R' + u.snap.round + ')' : '');
   }
 
-  var COLS = ['NAME', 'TYPE', 'HP', 'HEAT', 'STRUCT', 'STRESS', 'STATUS', 'TURN', 'REVEAL', 'FOUNDRY'];
+  var COLS = ['NAME', 'TYPE', 'HP', 'HEAT', 'STRUCT', 'STRESS', 'EL', 'STATUS', 'TURN', 'REVEAL', 'FOUNDRY'];
   function buildGridRow(u) {
     var uid = u.uid, tr = el('tr', 'g-' + u.side), cells = {};
-    ['name', 'type', 'hp', 'heat', 'structure', 'stress', 'status', 'turn', 'reveal'].forEach(function (k) {
+    ['name', 'type', 'hp', 'heat', 'structure', 'stress', 'elev', 'status', 'turn', 'reveal'].forEach(function (k) {
       cells[k] = el('td', 'c-' + k);
       tr.appendChild(cells[k]);
     });
@@ -114,6 +114,7 @@
         cells[k].textContent = x[k] + '/' + m[k] + (K.isBase(x, k) ? '*' : '');
         cells[k].classList.toggle('is-base', K.isBase(x, k));
       });
+      cells.elev.textContent = K.elev(x);
       cells.status.textContent = statusText(x);
       cells.turn.textContent = turnText(x);
       cells.reveal.textContent = revealText(x);
@@ -246,6 +247,15 @@
       P.steps[k] = out;
       r1.appendChild(w);
     });
+    // Elevation: OMNISCREEN only, never sent to Foundry.
+    var we = el('span', 'mini'), eo = el('output');
+    we.appendChild(el('span', 'mini-k', 'EL'));
+    function elStep(u, by) { var E = CFG.combat; u.elev = clamp(K.elev(u) + by, E.elevMin, E.elevMax); }
+    we.appendChild(btn('-', 'sm', act(function (u) { elStep(u, -1); })));
+    we.appendChild(eo);
+    we.appendChild(btn('+', 'sm', act(function (u) { elStep(u, 1); })));
+    P.elev = eo;
+    r1.appendChild(we);
     box.appendChild(r1);
 
     // MAX: the GM's own max for each number.  Blank (or 0) goes back to Foundry's or the roster's max.
@@ -397,6 +407,7 @@
     P.mito.classList.toggle('on', !!u.mitosis);
     var m = maxes(u);
     Object.keys(P.steps).forEach(function (k) { P.steps[k].textContent = u[k] + '/' + m[k]; });
+    P.elev.textContent = K.elev(u);
     Object.keys(P.base).forEach(function (k) {
       if (document.activeElement !== P.base[k]) P.base[k].value = m[k];
       P.base[k].classList.toggle('on', K.isBase(u, k));

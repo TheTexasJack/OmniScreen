@@ -36,6 +36,14 @@
     return w;
   }
 
+  // Bottom row of a card: conditions on the left, elevation in the bottom right.
+  function foot(u) {
+    var f = el('div', 'card-foot'), n = K.elev(u);
+    f.appendChild(conds(u));
+    f.appendChild(el('span', 'elev' + (n !== OMS.CONFIG.combat.elevDefault ? ' up' : ''), 'EL: ' + n));
+    return f;
+  }
+
   function partyCard(u) {
     var P = K.partyData(u);
     var M = K.maxes(u);
@@ -51,7 +59,7 @@
     pr.appendChild(pips('STRUCT', u.structure, M.structure, 'st'));
     pr.appendChild(pips('STRESS', u.stress, M.stress, 'ss'));
     c.appendChild(pr);
-    c.appendChild(conds(u));
+    c.appendChild(foot(u));
     return c;
   }
 
@@ -95,7 +103,7 @@
         intel.appendChild(document.createTextNode(' ' + u.intel));
         c.appendChild(intel);
       }
-      c.appendChild(conds(u));
+      c.appendChild(foot(u));
     }
     return c;
   }

@@ -133,6 +133,7 @@ body.held .top{border-bottom-color:var(--accent)}
 .ugrid th{font-size:12px;letter-spacing:.12em;color:var(--dim);text-align:left;font-weight:400;padding:4px 8px;border-bottom:1px solid var(--line)}
 .ugrid td{padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer}
 .ugrid td.c-status{white-space:normal;min-width:120px;color:var(--accent)}
+.ugrid td.c-elev{text-align:center}
 .ugrid td.c-hp,.ugrid td.c-heat,.ugrid td.c-structure,.ugrid td.c-stress{text-align:right;font-variant-numeric:tabular-nums}
 .ugrid td.c-type{color:var(--dim);font-size:13px}
 .ugrid td.c-foundry{cursor:default}

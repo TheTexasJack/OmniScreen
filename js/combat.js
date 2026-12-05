@@ -64,6 +64,9 @@
       return b;
     },
 
+    // Elevation: the GM's number, kept on the card (never sent to Foundry).  Shown as "EL: n" on the TV card.
+    elev: function (u) { var E = OMS.CONFIG.combat; return Math.max(E.elevMin, Math.min(E.elevMax, u.elev || E.elevDefault)); },
+
     // Is this max the GM's own number (not the roster's or Foundry's)?
     isBase: function (u, k) { return !!(u.base && u.base[k] > 0); },
 
