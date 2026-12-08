@@ -2,6 +2,10 @@
 
 Newest at the top.
 
+## v0.34.1 (2026-12-08)
+
+- New: a small "Created by Pyric Seed Software" credit with the Pyric Seed wordmark at the very bottom of the GM control page.  It never shows on the TV.
+
 ## v0.34.0 (2026-12-05)
 
 - LIVE is now on by default for every enemy (Nathan's table prefers it).  New, loaded, and Foundry enemies start LIVE, and enemies already on a saved board are switched to LIVE once.  HP, heat, and structure on the TV follow the control page right away.  LIVE: OFF still freezes one enemy's numbers.
