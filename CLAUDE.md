@@ -15,12 +15,14 @@ A TTRPG screen interface for the Foundry VTT Nathan is building. No build step. 
 - **Commit straight to `main`.**  No branches or pull requests.  Pull before starting: other sessions (the cloud Claude, Mara) push to this repo too.
 - **Every code change:** bump `OMS.VERSION` in `js/config.js`, run `node tools/stamp.js`, add a `CHANGELOG.md` entry, run `node tools/smoke-test.js`, then commit and push.  Keep the docs current.
 - **Every number lives in `js/config.js`.**
+- **No standard Discord release notes.**  OMNISCREEN is Nathan's own table, so versions here skip the release note that OMNISHARK writes.  Nathan may now and then ask for **open public notes**.  Those follow different criteria: they are written for the wider public (players and anyone at the store), branded "Pyric Seed Omnisystem", with no links, no repo, business, or private details, and no secrets or spoilers.  Same style rules as all prose (no em dashes, two spaces after periods, no "Not X, it's Y").  Hand them to Nathan to post; never post them yourself.
 - Ideas are drafts until Nathan approves them.  He wants honest pushback, and his words followed exactly.
 
-## Where things stand (2026-12-05, v0.34.0)
+## Where things stand (2026-12-09, v0.36.2)
 
 - v1 is complete and in use.  The repo is also the Foundry module `omniscreen`, and Nathan runs the local copy inside Foundry v13 on Beast.  Details: [docs/HANDOFF.md](docs/HANDOFF.md).
 - The Saturday 5 December deadline is solved.  Work is design improvement, one approved step at a time.
+- Since v0.34.0: REPAIR cap and DUPLICATE enemy (also in OMNISHARK), and the GM control credit "Created By:" plus the PYRIC SEED wordmark only (logo and wordmark never pair).  Brand kit: `brand/pyric-seed/`.  Phone plan: [docs/PLAN-PHONE.md](docs/PLAN-PHONE.md), next up is Phase 0, the alignment pass with OMNISHARK.
 - BOOTY OR BUST! (`booty.html`) has ended.  Leave it as it is, and don't build on it unless Nathan restarts it.  A restart is a fresh start.
 - Doc-only changes skip the version, stamp, and smoke-test steps.
 

@@ -14,7 +14,7 @@ Boundaries (D-007): no map, player-facing only, and read-only first.
 
 ## Status
 
-*Updated 5 December 2026, v0.34.0.*  v1 is complete and in use at the table.  The control page reads from Foundry VTT and can write back to it, and the screen still works by hand with no Foundry at all (D-005).  Work now goes in small steps that Nathan approves one at a time.  What stands where: `docs/HANDOFF.md`.  What is next: `docs/TASKS.md`.  Ideas: `docs/FUTURE.md`.  Settled calls: `docs/DECISIONS.md`.
+*Updated 9 December 2026, v0.36.2.*  v1 is complete and in use at the table.  The control page reads from Foundry VTT and can write back to it, and the screen still works by hand with no Foundry at all (D-005).  Work now goes in small steps that Nathan approves one at a time.  What stands where: `docs/HANDOFF.md`.  What is next: `docs/TASKS.md`.  Ideas: `docs/FUTURE.md`.  Settled calls: `docs/DECISIONS.md`.
 
 **Run it with Foundry.**  This repo is also the Foundry module OMNISCREEN Bridge.  Install it into Foundry's modules folder, then open the control page from Foundry's own address in the same browser as your GM login.  Steps: `docs/FOUNDRY.md`.
 

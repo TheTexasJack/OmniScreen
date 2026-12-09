@@ -1,4 +1,4 @@
-<p align="center"><img src="../assets/pyric-seed-logo.svg" alt="Pyric Seed Software logo" width="120"></p>
+<p align="center"><img src="../brand/pyric-seed/assets/Logos/pyric-seed-logo-pss-v1.1.svg" alt="Pyric Seed Software logo" width="120"></p>
 
 # Plan: phone interface and local server
 
