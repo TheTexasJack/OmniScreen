@@ -4,7 +4,7 @@ A living backlog of ideas for OMNISCREEN after REMNANT.  Nathan and Claude add t
 
 Each item has three parts: the idea, why it matters, and its status.
 
-*Started 2026-12-03.  Updated 2026-12-05 (v0.34.0).*
+*Started 2026-12-03.  Updated 2026-12-09 (v0.36.0).*
 
 ## Campaign packs
 
@@ -128,6 +128,20 @@ Spotted while building v0.22 to v0.34.  Also listed in [TASKS.md](TASKS.md#noted
 | **A second outfit for D33ZNu75** | His art came in two outfits.  The spare could be his look for a second game, or a costume change between loops | Idea |
 | **Sound effects** | Hops, the bust, the splash into the clouds, and a sting for the stamps, under the hosts' voices | Idea.  Same rule as the voices: pre-rendered files only |
 | **From a scripted cut to a real game** | The cut is scripted today: the same three results every loop.  A real game would roll each run, and the hosts would call it from a bank of lines | Idea, ended with the effort |
+
+### Phones, dice, and minigames
+
+From Jarrett's table on 12/8.  These sit after the phone plan in [PLAN-PHONE.md](PLAN-PHONE.md), and most need its local server first.
+
+| Idea | Why | Status |
+| --- | --- | --- |
+| **Effect icons for every status** | A small icon per status on the HUD, for example fire for Burn | Idea |
+| **Bowling-alley crit animations** | A big, silly celebration on a crit, past the simple hurray in the plan | Idea.  Builds on the dice overlay |
+| **Three arcade minigames** | Players play on their phones between turns.  Three starters, each with our own spin and our own names: a rock-field shooter, a diving swarm shooter, and maybe a mech lander.  Original games only, never remakes | Idea |
+| **Minigame saves and leaderboards** | Saves and a leaderboard per campaign, kept on the laptop and shown on HOLD and Idle | Idea.  Goes with the minigames |
+| **High-score trash talk** | An alert on the TV when someone takes a high score | Idea |
+| **Minigame table controls** | A GM switch that turns games off, a turn kick that pauses a player's game when their turn comes up, and a "<pilot> is playing ___ in their mech!" alert to the table | Idea.  Goes with the minigames |
+| **On-rails mech shooter** | An original on-rails shooter for the phones | Idea |
 
 ### Ideas from the REMNANT table
 

@@ -1,6 +1,6 @@
 # Tasks
 
-What is in progress and what is next.  *Updated 2026-12-05, v0.34.0.*
+What is in progress and what is next.  *Updated 2026-12-09, v0.36.0.*
 
 The Saturday 5 December deadline is solved.  Work now goes one small, approved step at a time.  Ideas that are not approved yet live in [FUTURE.md](FUTURE.md).  REMNANT session prep lives in [remnant/sessions/](remnant/sessions/).
 
@@ -11,6 +11,7 @@ The Saturday 5 December deadline is solved.  Work now goes one small, approved s
 | Table rig: Foundry on the laptop, the Cheese Block, the TV window, dry run ([TABLE-RIG.md](TABLE-RIG.md)) | Pending.  Steps 1 and 3 are written, the rest get written as Nathan works through them.  Beast stays the master copy until then |
 | Mission Map step 2: the REMNANT map redesign that replaces the old scan atlas | Not started |
 | Scene takeover (90s motion comic, panel sequences) | In discussion, not started |
+| Phone interface and local server, Phases 0 to 5 ([PLAN-PHONE.md](PLAN-PHONE.md)) | Plan approved 12/8.  Next up: Phase 0, the alignment pass with OMNISHARK.  One work order per item |
 | Campaign packs, then Regulators | Plan agreed (see [FUTURE.md](FUTURE.md#campaign-packs)).  Not scheduled, no code yet |
 
 ## Noted follow-ups (not requested yet)
