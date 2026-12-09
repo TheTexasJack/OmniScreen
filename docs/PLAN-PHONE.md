@@ -1,3 +1,5 @@
+<p align="center"><img src="../assets/pyric-seed-logo.svg" alt="Pyric Seed Software logo" width="120"></p>
+
 # Plan: phone interface and local server
 
 *Approved by Nathan 2026-12-08.  Written down 2026-12-09.  Docs only: no phase has started.*
