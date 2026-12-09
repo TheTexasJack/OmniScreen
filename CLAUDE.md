@@ -39,9 +39,11 @@ A TTRPG screen interface for the Foundry VTT Nathan is building. No build step. 
 - No contrastive negation ("Not X, it's Y").
 - Plain English.  Other GMs read these docs, and some are not developers.
 
-### Sister project
+### Sister projects
 
 [TheTexasJack/omnislate](https://github.com/TheTexasJack/omnislate).  Read it for conventions before proposing new ones.  Do not edit it from work in this repo.  OMNISCREEN backlog IDs will be `SCRN-###` once a backlog exists.
+
+**Dual copy: [TheTexasJack/Omnishark](https://github.com/TheTexasJack/Omnishark).**  OMNISCREEN and OMNISHARK are two copies of the same engine, each set up for one table: OMNISCREEN for Nathan's REMNANT table, OMNISHARK for Jarrett's Landsharks table.  Keep the shared code aligned, so the two differ only in skin and campaign content.  When a change touches shared mechanics in either copy, consider it for the other one too, and note it in that repo's TASKS.md.  OMNISHARK has its own CLAUDE.md and rules: nothing from REMNANT goes there.  Big shared work is built here first, then ported (see [docs/PLAN-PHONE.md](docs/PLAN-PHONE.md)).
 
 ### Safety
 
