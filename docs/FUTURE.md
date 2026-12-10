@@ -101,6 +101,16 @@ Spotted while building v0.22 to v0.34.  Also listed in [TASKS.md](TASKS.md#noted
 | **Elevation synced with Foundry** | EL lives only in OMNISCREEN.  Foundry tokens have their own elevation, so the two can drift | Idea, not requested |
 | **Labels on the P buttons** | The protocol buttons are bare G, Y, R, OFF.  Nathan's meaning: green available, yellow active, red used | Idea, not requested |
 
+### Downtime and enemy gear
+
+Nathan, 12/10.  Discuss how before building either one.  Both may apply to OMNISHARK too.
+
+| Idea | Why | Status |
+| --- | --- | --- |
+| **Downtime actions page** | A page the GM can put on the TV that lists the downtime actions players can pick between missions.  All wording is our own, short and plain.  The book's text is wordy and can't be copied, and the rules invite GMs to make their own downtime actions | Idea, discuss first |
+| **Enemy equipment** | A way to give each NPC its equipment and mark when an item has been used (charges, limited uses, recharge).  Foundry does this by dragging items onto the NPC, so first check what the Lancer system (3.1.3) stores for NPC items and uses, and whether the bridge can read it.  Today the bridge reads stats and conditions only | Idea, discuss first |
+| **NPC equipment reference list** | A list of each NPC class and template and the few items it can take.  Names, stats, and tags are fine under the Lancer Third Party License.  Effect text gets rewritten short in our own words, which also fixes how wordy the book is | Idea.  Goes with enemy equipment |
+
 ### Screens and moments
 
 | Idea | Why | Status |
